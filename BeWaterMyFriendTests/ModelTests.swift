@@ -83,7 +83,7 @@ final class ModelTests: XCTestCase {
         nutrients.magnesiumMg = 1.5
 
         do {
-            let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self,
+            let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self, DayGoal.self,
                                                configurations: ModelConfiguration(url: url))
             let context = ModelContext(container)
             context.insert(DrinkEntry(timestamp: date(2026, 10, 16, 8), name: "Espresso", category: .coffee,
@@ -94,7 +94,7 @@ final class ModelTests: XCTestCase {
             try context.save()
         }
 
-        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self,
+        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self, DayGoal.self,
                                            configurations: ModelConfiguration(url: url))
         let entries = try ModelContext(container).fetch(FetchDescriptor<DrinkEntry>(sortBy: [SortDescriptor(\.timestamp)]))
 
@@ -109,7 +109,7 @@ final class ModelTests: XCTestCase {
 
     func testDefaultPresetsAreSeededOnlyOnce() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
-        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self,
+        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self, DayGoal.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)
 

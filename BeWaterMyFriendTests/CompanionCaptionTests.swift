@@ -39,14 +39,14 @@ final class CompanionCaptionTests: XCTestCase {
         var entries: [DrinkEntry] = []
         for d in 20...23 { entries.append(water(2000, on: d)) }
         for d in 24...25 { entries.append(water(1000, on: d)) }
-        let r = StatsCalculator.report(entries: entries, days: 7, goalML: 2000, today: date(2026, 10, 26), boundary: boundary)
+        let r = StatsCalculator.report(entries: entries, days: 7, goals: .constant(2000), today: date(2026, 10, 26), boundary: boundary)
         let s = try XCTUnwrap(StatsInsight.sentence(report: r, entries: entries, calendar: zurich))
         XCTAssertEqual(s, "You drink 50 % less on weekends than on weekdays.")
     }
 
     func testNoInsightWithTooLittleData() {
         let entries = [water(2000, on: 26)]
-        let r = StatsCalculator.report(entries: entries, days: 7, goalML: 2000, today: date(2026, 10, 26), boundary: boundary)
+        let r = StatsCalculator.report(entries: entries, days: 7, goals: .constant(2000), today: date(2026, 10, 26), boundary: boundary)
         XCTAssertNil(StatsInsight.sentence(report: r, entries: entries, calendar: zurich))
     }
 
@@ -58,7 +58,7 @@ final class CompanionCaptionTests: XCTestCase {
             entries.append(water(2000, on: d))
             entries.append(DrinkEntry(timestamp: date(2026, 10, d, 17), name: "Coffee", category: .coffee, volumeML: 250, nutrientsPer100ml: n))
         }
-        let r = StatsCalculator.report(entries: entries, days: 7, goalML: 2000, today: date(2026, 10, 26), boundary: boundary)
+        let r = StatsCalculator.report(entries: entries, days: 7, goals: .constant(2000), today: date(2026, 10, 26), boundary: boundary)
         let s = try XCTUnwrap(StatsInsight.sentence(report: r, entries: entries, calendar: zurich))
         XCTAssertTrue(s.contains("after 4 pm"), s)
     }
@@ -69,7 +69,7 @@ final class CompanionCaptionTests: XCTestCase {
         for d in 20...23 { entries.append(water(2000, on: d)) }
         entries.append(water(1200, on: 24))  // Saturday
         entries.append(water(800, on: 25))   // Sunday
-        let r = StatsCalculator.report(entries: entries, days: 7, goalML: 2000, today: date(2026, 10, 26), boundary: boundary)
+        let r = StatsCalculator.report(entries: entries, days: 7, goals: .constant(2000), today: date(2026, 10, 26), boundary: boundary)
         let insight = try XCTUnwrap(StatsInsight.make(report: r, entries: entries, calendar: zurich))
         XCTAssertEqual(insight.target, .weekday(1))  // Sunday
 
@@ -82,7 +82,7 @@ final class CompanionCaptionTests: XCTestCase {
             late.append(DrinkEntry(timestamp: date(2026, 10, d, 17), name: "Coffee", category: .coffee,
                                    volumeML: d == 24 ? 500 : 250, nutrientsPer100ml: coffee))
         }
-        let r2 = StatsCalculator.report(entries: late, days: 7, goalML: 2000, today: date(2026, 10, 26), boundary: boundary)
+        let r2 = StatsCalculator.report(entries: late, days: 7, goals: .constant(2000), today: date(2026, 10, 26), boundary: boundary)
         XCTAssertEqual(StatsInsight.make(report: r2, entries: late, calendar: zurich)?.target, .caffeine(date(2026, 10, 24)))
     }
 

@@ -84,14 +84,14 @@ enum Summaries {
     }
 
     /// One summary per month that has logged days, newest month first.
-    static func monthly(days: [DaySummary], goalML: Double, calendar: Calendar) -> [MonthSummary] {
+    static func monthly(days: [DaySummary], goals: DayGoals, calendar: Calendar) -> [MonthSummary] {
         var byMonth: [Date: MonthSummary] = [:]
         for day in days {
             let comps = calendar.dateComponents([.year, .month], from: day.day)
             let month = calendar.date(from: comps)!
             var summary = byMonth[month] ?? MonthSummary(month: month)
             summary.loggedDays += 1
-            if day.goalReached(goalML: goalML) { summary.daysGoalReached += 1 }
+            if day.goalReached(goalML: goals.goal(for: day.day)) { summary.daysGoalReached += 1 }
             summary.goalFluidML += day.goalFluidML
             summary.totalFluidML += day.totalFluidML
             summary.caffeineMg += day.caffeineMg

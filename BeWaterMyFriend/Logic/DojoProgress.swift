@@ -138,9 +138,9 @@ struct DojoArchive: Codable, Equatable, Sendable {
 
     /// Adds the days after `throughDay` up to and including `newThrough`.
     /// `days` are the summaries for that range (days without entries may be missing).
-    func advanced(through newThrough: Date, days: [DaySummary], goalML: Double, calendar: Calendar) -> DojoArchive {
+    func advanced(through newThrough: Date, days: [DaySummary], goals: DayGoals, calendar: Calendar) -> DojoArchive {
         var result = self
-        let goalDates = Set(days.filter { $0.goalReached(goalML: goalML) }.map(\.day))
+        let goalDates = Set(days.filter { $0.goalReached(goalML: goals.goal(for: $0.day)) }.map(\.day))
         // Start the day after the old boundary; on the first run, at the first logged day.
         guard var cursor = throughDay.flatMap({ calendar.date(byAdding: .day, value: 1, to: $0) })
                 ?? days.map(\.day).min() else {
@@ -164,10 +164,10 @@ struct DojoArchive: Codable, Equatable, Sendable {
 
 enum DojoProgress {
     /// Stats from the archive plus the recent days after it.
-    static func stats(recentDays: [DaySummary], archive: DojoArchive, goalML: Double,
+    static func stats(recentDays: [DaySummary], archive: DojoArchive, goals: DayGoals,
                       today: Date, calendar: Calendar) -> DojoStats {
         let recent = recentDays.filter { archive.throughDay == nil || $0.day > archive.throughDay! }
-        let goalDates = Set(recent.filter { $0.goalReached(goalML: goalML) }.map(\.day))
+        let goalDates = Set(recent.filter { $0.goalReached(goalML: goals.goal(for: $0.day)) }.map(\.day))
         var stats = DojoStats(goalDays: archive.goalDays + goalDates.count, currentStreak: 0, bestStreak: archive.bestStreak)
 
         // Walk from the day after the archive to today, continuing the archived run.
@@ -191,8 +191,8 @@ enum DojoProgress {
     /// - Parameters:
     ///   - days: daily summaries (only days with entries).
     ///   - today: the current logical day (midnight of its calendar date).
-    static func stats(days: [DaySummary], goalML: Double, today: Date, calendar: Calendar) -> DojoStats {
-        let goalDates = Set(days.filter { $0.goalReached(goalML: goalML) }.map(\.day))
+    static func stats(days: [DaySummary], goals: DayGoals, today: Date, calendar: Calendar) -> DojoStats {
+        let goalDates = Set(days.filter { $0.goalReached(goalML: goals.goal(for: $0.day)) }.map(\.day))
         var stats = DojoStats(goalDays: goalDates.count)
 
         // Best streak: walk the goal dates in order.

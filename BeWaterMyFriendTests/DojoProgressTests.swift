@@ -57,25 +57,25 @@ final class DojoProgressTests: XCTestCase {
 
     func testCountsOnlyGoalDays() {
         let days = [day(20, ml: 2000), day(21, ml: 1500), day(22, ml: 2500)]
-        let stats = DojoProgress.stats(days: days, goalML: 2000, today: date(2026, 10, 22), calendar: zurich)
+        let stats = DojoProgress.stats(days: days, goals: .constant(2000), today: date(2026, 10, 22), calendar: zurich)
         XCTAssertEqual(stats.goalDays, 2)
     }
 
     func testCurrentStreakIncludesToday() {
         let days = [day(20, ml: 2000), day(21, ml: 2000), day(22, ml: 2000)]
-        let stats = DojoProgress.stats(days: days, goalML: 2000, today: date(2026, 10, 22), calendar: zurich)
+        let stats = DojoProgress.stats(days: days, goals: .constant(2000), today: date(2026, 10, 22), calendar: zurich)
         XCTAssertEqual(stats.currentStreak, 3)
     }
 
     func testTodayNotReachedYetDoesNotBreakStreak() {
         let days = [day(20, ml: 2000), day(21, ml: 2000), day(22, ml: 500)]
-        let stats = DojoProgress.stats(days: days, goalML: 2000, today: date(2026, 10, 22), calendar: zurich)
+        let stats = DojoProgress.stats(days: days, goals: .constant(2000), today: date(2026, 10, 22), calendar: zurich)
         XCTAssertEqual(stats.currentStreak, 2)
     }
 
     func testMissedDayEndsStreak() {
         let days = [day(18, ml: 2000), day(19, ml: 2000), day(21, ml: 2000)]
-        let stats = DojoProgress.stats(days: days, goalML: 2000, today: date(2026, 10, 22), calendar: zurich)
+        let stats = DojoProgress.stats(days: days, goals: .constant(2000), today: date(2026, 10, 22), calendar: zurich)
         XCTAssertEqual(stats.currentStreak, 1)
         XCTAssertEqual(stats.bestStreak, 2)
     }
@@ -83,7 +83,7 @@ final class DojoProgressTests: XCTestCase {
     func testStreakAcrossMonthAndDaylightSavingChange() {
         // 25 Oct 2026 has 25 hours; 31 Oct → 1 Nov crosses a month.
         let days = (24...31).map { day($0, ml: 2000) } + [day(1, ml: 2000, month: 11)]
-        let stats = DojoProgress.stats(days: days, goalML: 2000, today: date(2026, 11, 1), calendar: zurich)
+        let stats = DojoProgress.stats(days: days, goals: .constant(2000), today: date(2026, 11, 1), calendar: zurich)
         XCTAssertEqual(stats.currentStreak, 9)
         XCTAssertEqual(stats.bestStreak, 9)
     }

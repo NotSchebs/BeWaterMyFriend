@@ -5,7 +5,7 @@ import XCTest
 @MainActor
 final class BackupTests: XCTestCase {
     private func makeContext() throws -> ModelContext {
-        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self,
+        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self, DayGoal.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         return ModelContext(container)
     }

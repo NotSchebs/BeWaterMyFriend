@@ -13,6 +13,8 @@ enum BackgroundJobs {
         await syncHealth(context: context)
         try? await Task.sleep(for: .seconds(2))
         await GoalService.shared.refresh()
+        DayGoalRecorder.recordToday(context: context)
+        await DayGoalRecorder.fillMissing(context: context)
         try? await Task.sleep(for: .seconds(2))
         await ReminderScheduler.shared.reschedule(context: context)
         WidgetBridge.publish(context: context)
@@ -20,6 +22,8 @@ enum BackgroundJobs {
         while !Task.isCancelled {
             await syncHealth(context: context)
             await GoalService.shared.refresh()  // new workouts, a new day (weather is cached)
+            DayGoalRecorder.recordToday(context: context)
+            await DayGoalRecorder.fillMissing(context: context)
             WidgetBridge.publish(context: context)  // does nothing if nothing changed
             try? await Task.sleep(for: .seconds(60))
         }

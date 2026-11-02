@@ -8,9 +8,12 @@ struct StatsView: View {
     /// The last 10 weeks cover every chart (30 days + the 30 before for the
     /// trend, 8 weeks of averages); older drinks aren't loaded (performance).
     @Query private var entries: [DrinkEntry]
+    @Query private var dayGoals: [DayGoal]
 
     init() {
         let cutoff = Calendar.current.date(byAdding: .day, value: -70, to: .now) ?? .now
+        let cutoffKey = DayGoals.key(for: cutoff, calendar: .current)
+        _dayGoals = Query(filter: #Predicate<DayGoal> { $0.dayKey >= cutoffKey })
         _entries = Query(filter: #Predicate<DrinkEntry> { $0.timestamp >= cutoff }, sort: \DrinkEntry.timestamp)
     }
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
@@ -42,10 +45,11 @@ struct StatsView: View {
         NavigationStack {
             let boundary = DayBoundary(dayEndMinutes: dayEndMinutes)
             let today = boundary.logicalDay(for: .now)
-            let report = StatsCalculator.report(entries: entries, days: period.days, goalML: goalML,
+            let goals = DayGoals.make(rows: dayGoals, todayGoal: goalML, today: today, calendar: boundary.calendar)
+            let report = StatsCalculator.report(entries: entries, days: period.days, goals: goals,
                                                 today: today, boundary: boundary)
             let weekdays = StatsCalculator.weekdays(report.points, calendar: boundary.calendar)
-            let spot = StatsCompanion.spot(pin: pin, report: report, weekdays: weekdays, entries: entries, goalML: goalML,
+            let spot = StatsCompanion.spot(pin: pin, report: report, weekdays: weekdays, entries: entries,
                                            calendar: boundary.calendar, today: today, taps: taps)
             List {
                 Section {
@@ -68,19 +72,32 @@ struct StatsView: View {
                     Text("Trend compares the average with the \(period == .week ? "week" : "30 days") before. Days without entries are left out, not counted as zero.")
                 }
 
-                Section("Daily amount") {
+                Section {
                     dailyChart(report, spot: spot, calendar: boundary.calendar)
+                } header: {
+                    Text("Daily amount")
+                } footer: {
+                    Text("The red mark is that day's own goal.")
                 }
 
                 if period == .month {
-                    Section("Weekly average") {
-                        weeklyChart(StatsCalculator.weeks(entries: entries, weeks: 8, goalML: goalML, today: today, boundary: boundary))
+                    Section {
+                        weeklyChart(StatsCalculator.weeks(entries: entries, weeks: 8, goals: goals, today: today, boundary: boundary))
+                    } header: {
+                        Text("Weekly average")
+                    } footer: {
+                        Text("The red band shows how far your goal moved that week, from lowest to highest.")
                     }
                 }
 
                 if weekdays.count > 1 {
-                    Section("By weekday") {
+                    Section {
                         weekdayChart(weekdays, spot: spot, calendar: boundary.calendar)
+                    } header: {
+                        Text("By weekday")
+                    } footer: {
+                        Text(period == .week ? "The red mark is that day's own goal."
+                             : "The red band shows your lowest to highest goal on that weekday.")
                     }
                 }
 
@@ -92,7 +109,9 @@ struct StatsView: View {
 
                 Section("Caffeine") {
                     perDayChart(report.points.map { ($0.day, $0.caffeineMg) }, kind: .caffeine, spot: spot,
-                                calendar: boundary.calendar, color: DrinkTint.coffee.color, unit: "mg")
+                                calendar: boundary.calendar, color: DrinkTint.coffee.color, unit: "mg",
+                                trend: report.caffeineTrend)
+                    trendCaption(report.caffeineTrend)
                     LabeledContent("In total", value: Format.mg(report.totalCaffeineMg))
                     LabeledContent("Per day with caffeine",
                                    value: Format.mg(average(report.points.map(\.caffeineMg))))
@@ -100,7 +119,9 @@ struct StatsView: View {
 
                 Section {
                     perDayChart(report.points.map { ($0.day, $0.standardDrinks) }, kind: .alcohol, spot: spot,
-                                calendar: boundary.calendar, color: DrinkTint.beer.color, unit: "std. drinks")
+                                calendar: boundary.calendar, color: DrinkTint.beer.color, unit: "std. drinks",
+                                trend: report.alcoholTrend)
+                    trendCaption(report.alcoholTrend)
                     LabeledContent("Standard drinks in total", value: Format.standardDrinks(report.totalStandardDrinks))
                     LabeledContent("Days with alcohol",
                                    value: "\(report.points.filter { $0.standardDrinks > 0 }.count) of \(period.days)")
@@ -134,19 +155,19 @@ struct StatsView: View {
     // MARK: Charts
 
     private func dailyChart(_ report: StatsReport, spot: StatsCompanion.Spot?, calendar: Calendar) -> some View {
-        let top = max(report.points.compactMap(\.ml).max() ?? 0, goalML)
+        // Days with drinks and today have a goal to show; other days are "no data".
+        let withGoal = report.points.filter { $0.ml != nil || $0.id == report.points.last?.id }
+        let top = max(report.points.compactMap(\.ml).max() ?? 0, withGoal.map(\.goalML).max() ?? 0)
         return Chart {
             ForEach(report.points) { point in
                 BarMark(x: .value("Day", point.day, unit: .day), y: .value("ml", point.ml ?? 0))
                     .foregroundStyle(point.goalReached ? Color.accentColor : Color.accentColor.opacity(0.45))
                     .cornerRadius(4)
             }
-            RuleMark(y: .value("Goal", goalML))
-                .foregroundStyle(Dojo.seal)
-                .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                .annotation(position: .top, alignment: .leading) {
-                    Text("Goal").font(.caption2).foregroundStyle(Dojo.seal)
-                }
+            ForEach(withGoal) { point in
+                RectangleMark(x: .value("Day", point.day, unit: .day), y: .value("Goal", point.goalML), height: 2.5)
+                    .foregroundStyle(Dojo.seal)
+            }
         }
         .chartXAxis {
             if period == .week {
@@ -163,26 +184,33 @@ struct StatsView: View {
         .frame(height: 200)
         .padding(.vertical, 6)
         .padding(.top, spot?.chart == .daily ? bubbleSpace : 0)
-        .accessibilityLabel("Daily amounts against your goal")
+        .accessibilityLabel("Daily amounts against each day's own goal")
     }
 
     private func weeklyChart(_ weeks: [WeekPoint]) -> some View {
         Chart {
             ForEach(weeks) { week in
+                if let range = week.goalRange {
+                    // At least a thin mark: a week with one goal has no height of its own.
+                    RectangleMark(x: .value("Week", week.weekStart, unit: .weekOfYear),
+                                  yStart: .value("Lowest goal", range.lowerBound),
+                                  yEnd: .value("Highest goal", range.upperBound), width: .ratio(0.9))
+                        .foregroundStyle(Dojo.seal.opacity(0.2))
+                    if range.lowerBound == range.upperBound {
+                        RectangleMark(x: .value("Week", week.weekStart, unit: .weekOfYear),
+                                      y: .value("Goal", range.lowerBound), width: .ratio(0.9), height: 2.5)
+                            .foregroundStyle(Dojo.seal.opacity(0.5))
+                    }
+                }
                 if let avg = week.averageML {
-                    LineMark(x: .value("Week", week.weekStart, unit: .weekOfYear), y: .value("ml", avg))
-                        .interpolationMethod(.catmullRom)
-                        .foregroundStyle(Color.accentColor)
-                    PointMark(x: .value("Week", week.weekStart, unit: .weekOfYear), y: .value("ml", avg))
-                        .foregroundStyle(Color.accentColor)
+                    BarMark(x: .value("Week", week.weekStart, unit: .weekOfYear), y: .value("ml", avg), width: .ratio(0.5))
+                        .foregroundStyle(week.goalRange.map { avg >= $0.lowerBound } == true ? Color.accentColor : Color.accentColor.opacity(0.45))
+                        .cornerRadius(4)
                         .annotation(position: .top) {
                             Text("\(week.goalDays)✓").font(.system(size: 9)).foregroundStyle(.secondary)
                         }
                 }
             }
-            RuleMark(y: .value("Goal", goalML))
-                .foregroundStyle(Dojo.seal.opacity(0.7))
-                .lineStyle(StrokeStyle(lineWidth: 1, dash: [5, 4]))
         }
         .chartXAxis {
             AxisMarks(values: .stride(by: .weekOfYear, count: 2)) { _ in AxisValueLabel(format: .dateTime.day().month(.abbreviated)) }
@@ -193,9 +221,19 @@ struct StatsView: View {
 
     private func weekdayChart(_ points: [WeekdayPoint], spot: StatsCompanion.Spot?, calendar: Calendar) -> some View {
         let symbols = calendar.shortWeekdaySymbols
-        let top = max(points.map(\.averageML).max() ?? 0, 1)
+        let top = max(points.map(\.averageML).max() ?? 0, points.map(\.goalRange.upperBound).max() ?? 0, 1)
         return Chart(points) { point in
-            BarMark(x: .value("Weekday", symbols[point.weekday - 1]), y: .value("ml", point.averageML))
+            let weekday = symbols[point.weekday - 1]
+            RectangleMark(x: .value("Weekday", weekday), yStart: .value("Lowest goal", point.goalRange.lowerBound),
+                          yEnd: .value("Highest goal", point.goalRange.upperBound), width: .ratio(0.9))
+                .foregroundStyle(Dojo.seal.opacity(0.2))
+            // At least a thin mark: one goal has no height of its own.
+            if point.goalRange.lowerBound == point.goalRange.upperBound {
+                RectangleMark(x: .value("Weekday", weekday), y: .value("Goal", point.goalRange.lowerBound),
+                              width: .ratio(0.9), height: 2.5)
+                    .foregroundStyle(Dojo.seal.opacity(0.5))
+            }
+            BarMark(x: .value("Weekday", weekday), y: .value("ml", point.averageML), width: .ratio(0.5))
                 .foregroundStyle(Dojo.water.gradient)
                 .cornerRadius(4)
         }
@@ -280,12 +318,21 @@ struct StatsView: View {
 
     /// Small bar chart per day (caffeine, alcohol).
     private func perDayChart(_ values: [(Date, Double)], kind: StatsCompanion.Chart, spot: StatsCompanion.Spot?, calendar: Calendar,
-                             color: Color, unit: String) -> some View {
+                             color: Color, unit: String, trend: IntakeTrend) -> some View {
         let top = max(values.map(\.1).max() ?? 0, kind == .alcohol ? 1 : 50)
-        return Chart(values, id: \.0) { day, value in
-            BarMark(x: .value("Day", day, unit: .day), y: .value(unit, value))
-                .foregroundStyle(color)
-                .cornerRadius(3)
+        return Chart {
+            ForEach(values, id: \.0) { day, value in
+                BarMark(x: .value("Day", day, unit: .day), y: .value(unit, value))
+                    .foregroundStyle(color)
+                    .cornerRadius(3)
+            }
+            // `.primary`: stays readable whatever colours the palette gives the bars.
+            ForEach(trend.line) { point in
+                LineMark(x: .value("Day", calendar.date(byAdding: .hour, value: 12, to: point.day) ?? point.day),
+                         y: .value("7-day average", point.value))
+                    .foregroundStyle(Color.primary)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            }
         }
         .chartXAxis(.hidden)
         .chartYAxisLabel(unit)
@@ -297,6 +344,15 @@ struct StatsView: View {
         .frame(height: 110)
         .padding(.vertical, 6)
         .padding(.top, spot?.chart == kind ? bubbleSpace : 0)
+    }
+
+    @ViewBuilder
+    private func trendCaption(_ trend: IntakeTrend) -> some View {
+        if let text = trend.caption(days: period.days) {
+            Text(text)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
     }
 
     // MARK: The drop in the charts

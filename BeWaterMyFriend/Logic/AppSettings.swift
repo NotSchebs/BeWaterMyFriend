@@ -35,6 +35,8 @@ enum SettingsKey {
     static let coldExtraML = "coldExtraML"
     static let temperatureUnit = "temperatureUnit"
     static let goalBreakdown = "goalBreakdown"
+    /// Days before this are done for `DayGoalRecorder.fillMissing`.
+    static let dayGoalsFilledUntil = "dayGoalsFilledUntil"
     static let selectedPalette = "selectedPalette"
     /// Encoded [DrinkPalette], as text so backups can carry it.
     static let customPalettes = "customPalettes"

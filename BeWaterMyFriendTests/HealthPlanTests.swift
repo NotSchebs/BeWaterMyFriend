@@ -93,7 +93,7 @@ final class HealthPlanTests: XCTestCase {
 
     func testDeletingAWrittenEntryQueuesItsHealthSamples() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
-        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self,
+        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self, DayGoal.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)
         let written = DrinkEntry(name: "Water", category: .water, volumeML: 250)

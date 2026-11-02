@@ -5,6 +5,7 @@ struct ContentView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(SettingsKey.appearance) private var appearanceRaw = Appearance.system.rawValue
+    @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @State private var selectedTab = AppTab.today
     @State private var saveWork: Task<Void, Never>?
     private var router = AppRouter.shared
@@ -79,6 +80,10 @@ struct ContentView: View {
             } else if phase == .background {
                 WidgetBridge.publish(context: context)
             }
+        }
+        .onChange(of: goalML) {
+            guard !AppEnvironment.isUITest else { return }
+            DayGoalRecorder.recordToday(context: context)
         }
         // Background work (Health, goal, reminders): see BackgroundJobs. Skipped in UI tests.
         .task(id: scenePhase) {

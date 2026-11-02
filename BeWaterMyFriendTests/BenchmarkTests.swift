@@ -15,7 +15,7 @@ final class BenchmarkTests: XCTestCase {
                 try? FileManager.default.removeItem(at: URL(fileURLWithPath: url.path + suffix))
             }
         }
-        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self,
+        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self, DayGoal.self,
                                            configurations: ModelConfiguration(url: url))
         let context = ModelContext(container)
         let calendar = Calendar.current
@@ -67,13 +67,13 @@ final class BenchmarkTests: XCTestCase {
         let limit = DojoArchive.archiveLimit(today: today, calendar: boundary.calendar)
         let archiveStart = Date.now
         let archive = DojoArchive().advanced(through: limit, days: summaries.filter { $0.day <= limit },
-                                             goalML: 2000, calendar: boundary.calendar)
+                                             goals: .constant(2000), calendar: boundary.calendar)
         let archiveTime = Date.now.timeIntervalSince(archiveStart)
         let cutoff = Calendar.current.date(byAdding: .day, value: -(DojoArchive.liveDays + 3), to: .now)!
         let updateStart = Date.now
         let recent = try context.fetch(FetchDescriptor<DrinkEntry>(predicate: #Predicate { $0.timestamp >= cutoff }))
         _ = DojoProgress.stats(recentDays: Summaries.daily(entries: recent, boundary: boundary), archive: archive,
-                               goalML: 2000, today: today, calendar: boundary.calendar)
+                               goals: .constant(2000), today: today, calendar: boundary.calendar)
         let updateTime = Date.now.timeIntervalSince(updateStart)
         let healthStart = Date.now
         let candidates = try context.fetch(HealthSync.candidates(now: .now))

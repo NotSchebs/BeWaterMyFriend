@@ -5,6 +5,7 @@ struct TodayView: View {
     @Environment(\.modelContext) private var context
     /// Only recent drinks (performance): older days live in the stored `DojoArchive`.
     @Query private var entries: [DrinkEntry]
+    @Query private var dayGoals: [DayGoal]
     @Query(sort: [SortDescriptor(\DrinkPreset.sortOrder), SortDescriptor(\DrinkPreset.name)])
     private var presets: [DrinkPreset]
     @AppStorage(SettingsKey.dojoArchive) private var archiveData = Data()
@@ -12,6 +13,8 @@ struct TodayView: View {
     init() {
         // A bit more than the live days, so a gap before the archive catches up is covered.
         let cutoff = Calendar.current.date(byAdding: .day, value: -(DojoArchive.liveDays + 3), to: .now) ?? .now
+        let cutoffKey = DayGoals.key(for: cutoff, calendar: .current)
+        _dayGoals = Query(filter: #Predicate<DayGoal> { $0.dayKey >= cutoffKey })
         _entries = Query(filter: #Predicate<DrinkEntry> { $0.timestamp >= cutoff },
                          sort: \DrinkEntry.timestamp, order: .reverse)
     }
@@ -113,7 +116,8 @@ struct TodayView: View {
         let summary = Summaries.summary(forLogicalDay: today, entries: todaysEntries, boundary: boundary)
         let progress = summary.progress(goalML: goalML)
         let stats = DojoProgress.stats(recentDays: Summaries.daily(entries: entries, boundary: boundary),
-                                       archive: archive, goalML: goalML, today: today, calendar: boundary.calendar)
+                                       archive: archive, goals: DayGoals.make(rows: dayGoals, todayGoal: goalML, today: today, calendar: boundary.calendar),
+                                       today: today, calendar: boundary.calendar)
         let goalDays = DojoProgress.rankGoalDays(bestTotal: bestGoalDays, currentTotal: stats.goalDays,
                                                  prestigeBase: prestigeBase)
         let belt = Belt.belt(forGoalDays: goalDays)
@@ -222,7 +226,8 @@ struct TodayView: View {
             updateRank(goalDays: newValue)
         }
         // Once a day (and on first launch), move finished days into the archive.
-        .task(id: today) { advanceArchive(today: today, boundary: boundary) }
+        // Also when the archive was cleared to be counted again.
+        .task(id: [today.timeIntervalSince1970, archiveData.isEmpty ? 0 : 1]) { advanceArchive(today: today, boundary: boundary) }
         .onChange(of: todaysEntries.count) { old, new in
             if new > old { reactionCount += 1 }
         }
@@ -241,8 +246,11 @@ struct TodayView: View {
         let to = boundary.interval(forLogicalDay: limit).end
         let descriptor = FetchDescriptor<DrinkEntry>(predicate: #Predicate { $0.timestamp >= from && $0.timestamp < to })
         let old = (try? context.fetch(descriptor)) ?? []
+        // All of them: this is rare, and `dayGoals` only holds the recent ones.
+        let rows = (try? context.fetch(FetchDescriptor<DayGoal>())) ?? []
+        let goals = DayGoals.make(rows: rows, todayGoal: goalML, today: today, calendar: boundary.calendar)
         let next = current.advanced(through: limit, days: Summaries.daily(entries: old, boundary: boundary),
-                                    goalML: goalML, calendar: boundary.calendar)
+                                    goals: goals, calendar: boundary.calendar)
         archiveData = (try? JSONEncoder().encode(next)) ?? Data()
     }
 

@@ -27,10 +27,9 @@ enum StatsCompanion {
     /// The tapped bar (`pin`), or the insight's spot when nothing is tapped.
     /// nil when there's nothing to stand on (too little data, a bar without data).
     static func spot(pin: Pin?, report: StatsReport, weekdays: [WeekdayPoint], entries: [DrinkEntry],
-                     goalML: Double, calendar: Calendar, today: Date, taps: Int) -> Spot? {
+                     calendar: Calendar, today: Date, taps: Int) -> Spot? {
         if let pin {
-            return spot(for: pin, text: nil, report: report, weekdays: weekdays, goalML: goalML,
-                        calendar: calendar, seed: taps)
+            return spot(for: pin, text: nil, report: report, weekdays: weekdays, calendar: calendar, seed: taps)
         }
         guard let insight = StatsInsight.make(report: report, entries: entries, calendar: calendar,
                                               seed: CompanionLines.daySeed(today, calendar: calendar)) else { return nil }
@@ -39,29 +38,28 @@ enum StatsCompanion {
         case .weekday(let weekday): Pin(chart: .weekday, weekday: weekday)
         case .caffeine(let day): Pin(chart: .caffeine, day: day)
         }
-        return spot(for: target, text: insight.text, report: report, weekdays: weekdays, goalML: goalML,
-                    calendar: calendar, seed: taps)
+        return spot(for: target, text: insight.text, report: report, weekdays: weekdays, calendar: calendar, seed: taps)
     }
 
     private static func spot(for pin: Pin, text: String?, report: StatsReport, weekdays: [WeekdayPoint],
-                             goalML: Double, calendar: Calendar, seed: Int) -> Spot? {
+                             calendar: Calendar, seed: Int) -> Spot? {
         if pin.chart == .weekday {
             guard let weekday = pin.weekday, let point = weekdays.first(where: { $0.weekday == weekday }) else { return nil }
             return Spot(chart: .weekday, weekday: weekday,
                         text: text ?? CompanionLines.statsWeekday(ml: point.averageML,
                                                                   weekdayText: calendar.weekdaySymbols[weekday - 1], seed: seed),
-                        mood: .calm, progress: goalML > 0 ? point.averageML / goalML : 0)
+                        mood: .calm, progress: point.averageGoalML > 0 ? point.averageML / point.averageGoalML : 0)
         }
         guard let day = pin.day, let point = report.points.first(where: { calendar.isDate($0.day, inSameDayAs: day) }) else { return nil }
         let dayText = point.day.formatted(.dateTime.weekday(.abbreviated).day().month())
         let line: String = switch pin.chart {
         case .caffeine: CompanionLines.statsCaffeine(mg: point.caffeineMg, dayText: dayText, seed: seed)
         case .alcohol: CompanionLines.statsAlcohol(standardDrinks: point.standardDrinks, dayText: dayText, seed: seed)
-        default: CompanionLines.statsDay(ml: point.ml, goalML: goalML, dayText: dayText, seed: seed)
+        default: CompanionLines.statsDay(ml: point.ml, goalML: point.goalML, dayText: dayText, seed: seed)
         }
         return Spot(chart: pin.chart, day: point.day, text: text ?? line,
                     mood: CompanionLogic.dayMood(standardDrinks: point.standardDrinks, caffeineMg: point.caffeineMg),
-                    progress: goalML > 0 ? (point.ml ?? 0) / goalML : 0)
+                    progress: point.goalML > 0 ? (point.ml ?? 0) / point.goalML : 0)
     }
 
     /// Which donut slice a tap hit: the angle from 12 o'clock, clockwise (the

@@ -4,7 +4,7 @@ import SwiftUI
 /// In-memory sample data for SwiftUI previews.
 enum PreviewData {
     @MainActor static let container: ModelContainer = {
-        let container = try! ModelContainer(for: DrinkEntry.self, DrinkPreset.self,
+        let container = try! ModelContainer(for: DrinkEntry.self, DrinkPreset.self, DayGoal.self,
                                             configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = container.mainContext
         DefaultPresets.make().forEach { context.insert($0) }

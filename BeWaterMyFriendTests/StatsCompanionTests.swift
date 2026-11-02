@@ -11,7 +11,7 @@ final class StatsCompanionTests: XCTestCase {
     }
 
     private func setup(_ entries: [DrinkEntry]) -> (StatsReport, [WeekdayPoint]) {
-        let report = StatsCalculator.report(entries: entries, days: 7, goalML: 2000, today: today, boundary: boundary)
+        let report = StatsCalculator.report(entries: entries, days: 7, goals: .constant(2000), today: today, boundary: boundary)
         return (report, StatsCalculator.weekdays(report.points, calendar: zurich))
     }
 
@@ -21,7 +21,7 @@ final class StatsCompanionTests: XCTestCase {
         entries += [water(1200, on: 24), water(800, on: 25)]
         let (report, weekdays) = setup(entries)
         let spot = try XCTUnwrap(StatsCompanion.spot(pin: nil, report: report, weekdays: weekdays, entries: entries,
-                                                     goalML: 2000, calendar: zurich, today: today, taps: 0))
+                                                     calendar: zurich, today: today, taps: 0))
         XCTAssertEqual(spot.chart, .weekday)
         XCTAssertEqual(spot.weekday, 1)
         XCTAssertTrue(spot.text.contains("weekends"), spot.text)
@@ -32,26 +32,24 @@ final class StatsCompanionTests: XCTestCase {
         let (report, weekdays) = setup(entries)
         let pin = StatsCompanion.Pin(chart: .daily, day: date(2026, 10, 23))
         let spot = try XCTUnwrap(StatsCompanion.spot(pin: pin, report: report, weekdays: weekdays, entries: entries,
-                                                     goalML: 2000, calendar: zurich, today: today, taps: 0))
+                                                     calendar: zurich, today: today, taps: 0))
         XCTAssertEqual(spot.day, date(2026, 10, 23))
         XCTAssertTrue(spot.text.contains("Goal reached"), spot.text)
         XCTAssertEqual(spot.progress, 1.25, accuracy: 0.001)
 
         // A day without drinks still gets a drop ("nothing logged"); a day outside the chart doesn't.
         let empty = try XCTUnwrap(StatsCompanion.spot(pin: .init(chart: .daily, day: date(2026, 10, 26)), report: report,
-                                                      weekdays: weekdays, entries: entries, goalML: 2000,
-                                                      calendar: zurich, today: today, taps: 0))
+                                                      weekdays: weekdays, entries: entries, calendar: zurich, today: today, taps: 0))
         XCTAssertTrue(empty.text.contains("Nothing logged"), empty.text)
         XCTAssertNil(StatsCompanion.spot(pin: .init(chart: .daily, day: date(2026, 9, 1)), report: report,
-                                         weekdays: weekdays, entries: entries, goalML: 2000,
-                                         calendar: zurich, today: today, taps: 0))
+                                         weekdays: weekdays, entries: entries, calendar: zurich, today: today, taps: 0))
     }
 
     func testNoDropWithTooLittleData() {
         let entries = [water(2000, on: 26)]
         let (report, weekdays) = setup(entries)
         XCTAssertNil(StatsCompanion.spot(pin: nil, report: report, weekdays: weekdays, entries: entries,
-                                         goalML: 2000, calendar: zurich, today: today, taps: 0))
+                                         calendar: zurich, today: today, taps: 0))
     }
 
     func testDonutSliceFromTapPosition() {

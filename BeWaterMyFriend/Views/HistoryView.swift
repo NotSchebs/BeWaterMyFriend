@@ -4,6 +4,7 @@ import SwiftUI
 struct HistoryView: View {
     @State private var openedDay: Date?
     @Query(sort: \DrinkEntry.timestamp, order: .reverse) private var entries: [DrinkEntry]
+    @Query private var dayGoals: [DayGoal]
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
     @State private var month = CalendarGrid.startOfMonth(.now, calendar: .current)
@@ -18,13 +19,14 @@ struct HistoryView: View {
             let monthEntries = entries.filter { monthRange(boundary).contains($0.timestamp) }
             let days = Summaries.daily(entries: monthEntries, boundary: boundary)
             let byDay = Dictionary(days.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
-            let monthSummary = Summaries.monthly(days: days, goalML: goalML, calendar: boundary.calendar)
+            let goals = DayGoals.make(rows: dayGoals, todayGoal: goalML, today: boundary.logicalDay(for: .now), calendar: boundary.calendar)
+            let monthSummary = Summaries.monthly(days: days, goals: goals, calendar: boundary.calendar)
                 .first { boundary.calendar.isDate($0.month, equalTo: month, toGranularity: .month) }
             let monthDays = days.filter { boundary.calendar.isDate($0.day, equalTo: month, toGranularity: .month) }
 
             List {
                 Section {
-                    CalendarMonthView(month: $month, onOpen: { openedDay = $0 }, summaries: byDay, goalML: goalML,
+                    CalendarMonthView(month: $month, onOpen: { openedDay = $0 }, summaries: byDay, goals: goals,
                                       today: boundary.logicalDay(for: .now), calendar: boundary.calendar,
                                       belt: Belt.belt(forGoalDays: max(bestGoalDays - prestigeBase, 0)))
                 }
@@ -40,7 +42,7 @@ struct HistoryView: View {
                     }
                     ForEach(monthDays) { day in
                         NavigationLink(value: day.day) {
-                            DayRow(day: day, goalML: goalML)
+                            DayRow(day: day, goalML: goals.goal(for: day.day))
                         }
                         .accessibilityIdentifier("dayRow")
                     }
@@ -75,7 +77,7 @@ struct CalendarMonthView: View {
     @Binding var month: Date
     var onOpen: (Date) -> Void = { _ in }
     var summaries: [Date: DaySummary]
-    var goalML: Double
+    var goals: DayGoals
     var today: Date
     var calendar: Calendar
     /// The drop's belt; nil when the companion is off.
@@ -133,6 +135,7 @@ struct CalendarMonthView: View {
     @ViewBuilder
     private func dayCell(_ day: Date, best: DaySummary?) -> some View {
         let summary = summaries[day]
+        let goalML = goals.goal(for: day)
         let isToday = calendar.isDate(day, inSameDayAs: today)
         let isFuture = day > today
         let label = VStack(spacing: 2) {
@@ -184,7 +187,7 @@ struct CalendarMonthView: View {
             showBestLine = true
         } label: {
             // Static: one tiny drop with that day's face, no animation cost.
-            NinjaDrop(progress: best.progress(goalML: goalML), belt: belt, mood: CompanionLogic.dayMood(best), animated: false)
+            NinjaDrop(progress: best.progress(goalML: goals.goal(for: best.day)), belt: belt, mood: CompanionLogic.dayMood(best), animated: false)
                 .frame(width: 15, height: 20)
                 .padding(4)
                 .contentShape(.rect)
@@ -263,16 +266,19 @@ struct DayDetailView: View {
     @Environment(\.modelContext) private var context
     /// Only this day's drinks (performance), with a day of margin for a custom day end.
     @Query private var entries: [DrinkEntry]
+    @Query private var dayGoalRows: [DayGoal]
 
     init(day: Date) {
         self.day = day
+        let key = DayGoals.key(for: day, calendar: .current)
+        _dayGoalRows = Query(filter: #Predicate<DayGoal> { $0.dayKey == key })
         let start = Calendar.current.startOfDay(for: day)
         let from = Calendar.current.date(byAdding: .day, value: -1, to: start) ?? start
         let to = Calendar.current.date(byAdding: .day, value: 2, to: start) ?? start
         _entries = Query(filter: #Predicate<DrinkEntry> { $0.timestamp >= from && $0.timestamp < to },
                          sort: \DrinkEntry.timestamp, order: .reverse)
     }
-    @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
+    @AppStorage(SettingsKey.dailyGoalML) private var todayGoalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
     @AppStorage(SettingsKey.dojoBestGoalDays) private var bestGoalDays = 0
     @AppStorage(SettingsKey.prestigeBaseGoalDays) private var prestigeBase = 0
@@ -283,6 +289,8 @@ struct DayDetailView: View {
         let interval = boundary.interval(forLogicalDay: day)
         let dayEntries = entries.filter { interval.start <= $0.timestamp && $0.timestamp < interval.end }
         let summary = Summaries.summary(forLogicalDay: day, entries: dayEntries, boundary: boundary)
+        let goalML = DayGoals.make(rows: dayGoalRows, todayGoal: todayGoalML, today: boundary.logicalDay(for: .now),
+                                   calendar: boundary.calendar).goal(for: day)
 
         List {
             if !dayEntries.isEmpty {

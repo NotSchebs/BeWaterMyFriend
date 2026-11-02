@@ -63,6 +63,7 @@
 				Logic/CompanionLines.swift,
 				Logic/CompanionMood.swift,
 				Logic/DayBoundary.swift,
+				Logic/DayGoals.swift,
 				Logic/DojoProgress.swift,
 				Logic/DrinkMath.swift,
 				Logic/DrinkPalette.swift,

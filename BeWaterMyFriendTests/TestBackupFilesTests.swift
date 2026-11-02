@@ -56,7 +56,7 @@ final class TestBackupFilesTests: XCTestCase {
             if let folder {
                 try data.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(profile.file).json"))
             }
-            let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self,
+            let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self, DayGoal.self,
                                                configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             let context = ModelContext(container)
             let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))

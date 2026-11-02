@@ -77,7 +77,7 @@ final class WidgetDataTests: XCTestCase {
     }
 
     func testDrainingTurnsNotesIntoRealDrinksOnce() throws {
-        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self,
+        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self, DayGoal.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = container.mainContext
         let defaults = freshDefaults()
@@ -95,7 +95,7 @@ final class WidgetDataTests: XCTestCase {
     }
 
     func testSnapshotHasStarsInOrderAndOnlyRecentDrinks() throws {
-        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self,
+        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self, DayGoal.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = container.mainContext
         context.insert(DrinkPreset(name: "Second", category: .water, volumeML: 500, starNumber: 2, sortOrder: 0))

@@ -39,20 +39,23 @@ final class GoalService {
         return r
     }
 
+    /// The latest weight from Apple Health if allowed, otherwise the one entered.
+    static func latestWeight(defaults: UserDefaults = .standard) async -> (kg: Double, fromHealth: Bool) {
+        if defaults.object(forKey: SettingsKey.weightFromHealth) as? Bool ?? true,
+           let fromHealth = await HealthReader.shared.latestWeightKg() {
+            return (fromHealth, true)
+        }
+        return (defaults.object(forKey: SettingsKey.manualWeightKg) as? Double ?? 70, false)
+    }
+
     /// Recalculates and saves the goal. `refreshWeather` forces a new temperature.
     func refresh(defaults: UserDefaults = .standard, refreshWeather: Bool = false, now: Date = .now) async {
         guard Self.isSuggested(defaults), !isUpdating else { return }
         isUpdating = true
         defer { isUpdating = false }
 
-        let manualWeight = defaults.object(forKey: SettingsKey.manualWeightKg) as? Double ?? 70
-        var weight = manualWeight
-        weightIsFromHealth = false
-        if defaults.object(forKey: SettingsKey.weightFromHealth) as? Bool ?? true,
-           let fromHealth = await HealthReader.shared.latestWeightKg() {
-            weight = fromHealth
-            weightIsFromHealth = true
-        }
+        let (weight, fromHealth) = await Self.latestWeight(defaults: defaults)
+        weightIsFromHealth = fromHealth
 
         var minutes = 0.0
         if defaults.object(forKey: SettingsKey.useWorkouts) as? Bool ?? true {

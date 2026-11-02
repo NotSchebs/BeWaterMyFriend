@@ -140,7 +140,7 @@ final class ScanTests: XCTestCase {
     }
 
     func testCorrectedPresetIsFoundByBarcode() throws {
-        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self,
+        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self, DayGoal.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)
         var draft = DrinkDraft(unknownBarcode: "7610097111072")

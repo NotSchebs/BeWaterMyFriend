@@ -21,9 +21,18 @@ nonisolated enum DrinkSchemaV1: VersionedSchema {
     static var models: [any PersistentModel.Type] { [DrinkEntry.self, DrinkPreset.self] }
 }
 
+/// 2 Nov 2026: adds `DayGoal`, each day's own goal. Nothing existing changes;
+/// the new table starts empty and `DayGoalRecorder` fills it.
+nonisolated enum DrinkSchemaV2: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(2, 0, 0) }
+    static var models: [any PersistentModel.Type] { [DrinkEntry.self, DrinkPreset.self, DayGoal.self] }
+}
+
 nonisolated enum DrinkMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [DrinkSchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
+    static var schemas: [any VersionedSchema.Type] { [DrinkSchemaV1.self, DrinkSchemaV2.self] }
+    static var stages: [MigrationStage] {
+        [.lightweight(fromVersion: DrinkSchemaV1.self, toVersion: DrinkSchemaV2.self)]
+    }
 }
 
 enum DrinkDatabase {
@@ -33,7 +42,7 @@ enum DrinkDatabase {
     static let storeConfiguration = ModelConfiguration(groupContainer: .none)
 
     static func makeContainer(configuration: ModelConfiguration = storeConfiguration) throws -> ModelContainer {
-        try ModelContainer(for: Schema(versionedSchema: DrinkSchemaV1.self), migrationPlan: DrinkMigrationPlan.self,
+        try ModelContainer(for: Schema(versionedSchema: DrinkSchemaV2.self), migrationPlan: DrinkMigrationPlan.self,
                            configurations: configuration)
     }
 }

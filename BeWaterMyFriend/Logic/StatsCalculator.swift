@@ -6,6 +6,8 @@ nonisolated struct DayPoint: Identifiable, Equatable, Sendable {
     var ml: Double?
     var caffeineMg: Double
     var standardDrinks: Double
+    /// This day's own goal.
+    var goalML: Double
     var goalReached: Bool
     var id: Date { day }
 }
@@ -17,6 +19,8 @@ nonisolated struct WeekPoint: Identifiable, Equatable, Sendable {
     var averageML: Double?
     var goalDays: Int
     var loggedDays: Int
+    /// Lowest and highest own goal of the logged days; nil without any.
+    var goalRange: ClosedRange<Double>?
     var id: Date { weekStart }
 }
 
@@ -24,7 +28,38 @@ nonisolated struct WeekdayPoint: Identifiable, Equatable, Sendable {
     /// 1 = Sunday … 7 = Saturday (Calendar's numbering).
     var weekday: Int
     var averageML: Double
+    /// Average of those days' own goals.
+    var averageGoalML: Double
+    /// Lowest and highest of them.
+    var goalRange: ClosedRange<Double>
     var id: Int { weekday }
+}
+
+/// Direction of caffeine or alcohol over a month. Both parts only exist with
+/// enough data to be honest; otherwise they stay empty and nothing is shown.
+nonisolated struct IntakeTrend: Equatable, Sendable {
+    nonisolated struct Point: Identifiable, Equatable, Sendable {
+        var day: Date
+        var value: Double
+        var id: Date { day }
+    }
+
+    /// Average of the logged days in the 7 days up to each day.
+    var line: [Point] = []
+    /// Average per logged day, compared with the period before, in percent.
+    var changePercent: Double?
+
+    /// The sentence under the chart; nil when there's nothing to say.
+    func caption(days: Int) -> String? {
+        var parts: [String] = []
+        if !line.isEmpty { parts.append("Line: 7-day average.") }
+        if let changePercent {
+            let amount = Int(abs(changePercent).rounded())
+            parts.append(amount < 5 ? "About the same as the \(days) days before."
+                         : "\(amount) % \(changePercent > 0 ? "more" : "less") than the \(days) days before.")
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
 }
 
 /// The numbers behind the Stats tab, for the last `days` logical days.
@@ -39,22 +74,27 @@ nonisolated struct StatsReport: Equatable, Sendable {
     var totalStandardDrinks: Double
     var bestDay: DayPoint?
     var tintTotals: [TintTotal]
+    /// Month view only: a week is too short to show a direction.
+    var caffeineTrend = IntakeTrend()
+    var alcoholTrend = IntakeTrend()
     var goalRate: Double { loggedDays > 0 ? Double(goalDays) / Double(loggedDays) : 0 }
 }
 
 enum StatsCalculator {
     /// Report for the `days` logical days ending with `today`.
-    static func report(entries: [DrinkEntry], days: Int, goalML: Double, today: Date,
+    static func report(entries: [DrinkEntry], days: Int, goals: DayGoals, today: Date,
                        boundary: DayBoundary) -> StatsReport {
         let summaries = Dictionary(Summaries.daily(entries: entries, boundary: boundary).map { ($0.day, $0) },
                                    uniquingKeysWith: { a, _ in a })
         let points = range(days: days, ending: today, calendar: boundary.calendar).map { day in
             let s = summaries[day]
+            let goal = goals.goal(for: day)
             return DayPoint(day: day, ml: s.map(\.goalFluidML), caffeineMg: s?.caffeineMg ?? 0,
-                            standardDrinks: s?.standardDrinks ?? 0, goalReached: s?.goalReached(goalML: goalML) ?? false)
+                            standardDrinks: s?.standardDrinks ?? 0, goalML: goal, goalReached: s?.goalReached(goalML: goal) ?? false)
         }
-        let previous = range(days: days, ending: boundary.calendar.date(byAdding: .day, value: -days, to: today)!,
-                             calendar: boundary.calendar).compactMap { summaries[$0]?.goalFluidML }
+        let previousDays = range(days: days, ending: boundary.calendar.date(byAdding: .day, value: -days, to: today)!,
+                                 calendar: boundary.calendar)
+        let previous = previousDays.compactMap { summaries[$0]?.goalFluidML }
 
         let logged = points.compactMap(\.ml)
         let average = logged.isEmpty ? nil : logged.reduce(0, +) / Double(logged.count)
@@ -77,12 +117,47 @@ enum StatsCalculator {
             totalCaffeineMg: points.reduce(0) { $0 + $1.caffeineMg },
             totalStandardDrinks: points.reduce(0) { $0 + $1.standardDrinks },
             bestDay: points.filter { $0.ml != nil }.max { ($0.ml ?? 0) < ($1.ml ?? 0) },
-            tintTotals: CompanionLogic.tintTotals(entries: inRange).sorted { $0.ml > $1.ml }
+            tintTotals: CompanionLogic.tintTotals(entries: inRange).sorted { $0.ml > $1.ml },
+            caffeineTrend: days >= minimumTrendDays
+                ? intakeTrend(days: points.map(\.day), previous: previousDays, summaries: summaries, value: \.caffeineMg) : IntakeTrend(),
+            alcoholTrend: days >= minimumTrendDays
+                ? intakeTrend(days: points.map(\.day), previous: previousDays, summaries: summaries, value: \.standardDrinks) : IntakeTrend()
         )
     }
 
+    static let minimumTrendDays = 30
+
+    /// - Parameters:
+    ///   - days: the shown days, oldest first.
+    ///   - previous: the same number of days before them, oldest first.
+    /// Days without entries are left out, never counted as zero. The line needs at
+    /// least 2 days with some of it (else it's flat at zero) and 4 logged days per
+    /// 7-day window; the comparison needs half of both periods logged.
+    static func intakeTrend(days: [Date], previous: [Date], summaries: [Date: DaySummary],
+                            value: (DaySummary) -> Double) -> IntakeTrend {
+        var trend = IntakeTrend()
+        let shown = days.compactMap { summaries[$0] }.map(value)
+        if shown.filter({ $0 > 0 }).count >= 2 {
+            let all = previous + days
+            for (offset, day) in days.enumerated() {
+                let end = previous.count + offset
+                let window = all[max(end - 6, 0)...end].compactMap { summaries[$0] }.map(value)
+                if window.count >= 4 {
+                    trend.line.append(.init(day: day, value: window.reduce(0, +) / Double(window.count)))
+                }
+            }
+        }
+        let before = previous.compactMap { summaries[$0] }.map(value)
+        if shown.count * 2 >= days.count, before.count * 2 >= previous.count, !before.isEmpty, !shown.isEmpty {
+            let now = shown.reduce(0, +) / Double(shown.count)
+            let then = before.reduce(0, +) / Double(before.count)
+            if then > 0 { trend.changePercent = (now - then) / then * 100 }
+        }
+        return trend
+    }
+
     /// Weekly averages for the last `weeks` weeks (weeks start on the calendar's first weekday).
-    static func weeks(entries: [DrinkEntry], weeks: Int, goalML: Double, today: Date,
+    static func weeks(entries: [DrinkEntry], weeks: Int, goals: DayGoals, today: Date,
                       boundary: DayBoundary) -> [WeekPoint] {
         let calendar = boundary.calendar
         let summaries = Summaries.daily(entries: entries, boundary: boundary)
@@ -92,23 +167,27 @@ enum StatsCalculator {
                   let end = calendar.date(byAdding: .weekOfYear, value: 1, to: start) else { return nil }
             let inWeek = summaries.filter { $0.day >= start && $0.day < end }
             let total = inWeek.reduce(0) { $0 + $1.goalFluidML }
+            let weekGoals = inWeek.map { goals.goal(for: $0.day) }
             return WeekPoint(weekStart: start, averageML: inWeek.isEmpty ? nil : total / Double(inWeek.count),
-                             goalDays: inWeek.filter { $0.goalReached(goalML: goalML) }.count, loggedDays: inWeek.count)
+                             goalDays: inWeek.filter { $0.goalReached(goalML: goals.goal(for: $0.day)) }.count, loggedDays: inWeek.count,
+                             goalRange: weekGoals.min().flatMap { low in weekGoals.max().map { low...$0 } })
         }
     }
 
     /// Average per weekday over the given points (days without data are skipped).
     static func weekdays(_ points: [DayPoint], calendar: Calendar) -> [WeekdayPoint] {
-        var sums: [Int: (Double, Int)] = [:]
+        var sums: [Int: (ml: Double, goal: Double, low: Double, high: Double, count: Int)] = [:]
         for point in points {
             guard let ml = point.ml else { continue }
             let weekday = calendar.component(.weekday, from: point.day)
-            let current = sums[weekday] ?? (0, 0)
-            sums[weekday] = (current.0 + ml, current.1 + 1)
+            let current = sums[weekday] ?? (0, 0, point.goalML, point.goalML, 0)
+            sums[weekday] = (current.ml + ml, current.goal + point.goalML, min(current.low, point.goalML),
+                             max(current.high, point.goalML), current.count + 1)
         }
         let order = (0..<7).map { (calendar.firstWeekday - 1 + $0) % 7 + 1 }
         return order.compactMap { day in
-            sums[day].map { WeekdayPoint(weekday: day, averageML: $0.0 / Double($0.1)) }
+            sums[day].map { WeekdayPoint(weekday: day, averageML: $0.ml / Double($0.count), averageGoalML: $0.goal / Double($0.count),
+                                         goalRange: $0.low...$0.high) }
         }
     }
 

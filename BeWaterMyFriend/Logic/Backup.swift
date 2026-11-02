@@ -37,10 +37,24 @@ nonisolated struct BackupFile: Codable, Sendable {
         var inQuickLog: Bool
     }
 
+    struct Goal: Codable, Sendable, Equatable {
+        var dayKey: String
+        var goalML: Double
+        var isEstimate: Bool
+        var weightKg: Double?
+        var workoutMinutes: Double?
+        var workoutML: Double?
+        var maxTempC: Double?
+        var heatML: Double?
+        var coldML: Double?
+    }
+
     var version = currentVersion
     var exportedAt: Date
     var drinks: [Drink]
     var presets: [Preset]
+    /// Each day's own goal. nil in backups from before 2 Nov 2026; those days get filled in.
+    var dayGoals: [Goal]?
     /// Settings and dojo progress (numbers, booleans and strings only).
     var settings: [String: SettingValue]
 
@@ -69,6 +83,7 @@ enum Backup {
     static func make(context: ModelContext, defaults: UserDefaults = .standard, now: Date = .now) throws -> BackupFile {
         let entries = try context.fetch(FetchDescriptor<DrinkEntry>(sortBy: [SortDescriptor(\.timestamp)]))
         let presets = try context.fetch(FetchDescriptor<DrinkPreset>(sortBy: [SortDescriptor(\.sortOrder)]))
+        let dayGoals = try context.fetch(FetchDescriptor<DayGoal>(sortBy: [SortDescriptor(\.dayKey)]))
         var settings: [String: BackupFile.SettingValue] = [:]
         for key in settingKeys {
             switch defaults.object(forKey: key) {
@@ -91,6 +106,11 @@ enum Backup {
                       hydrationPercent: $0.hydrationPercent, powderGrams: $0.powderGrams,
                       nutrientsPer100ml: $0.nutrientsPer100ml, isFavourite: nil, starNumber: $0.starNumber, sortOrder: $0.sortOrder,
                       barcode: $0.barcode, inQuickLog: $0.isInQuickLog)
+            },
+            dayGoals: dayGoals.map {
+                .init(dayKey: $0.dayKey, goalML: $0.goalML, isEstimate: $0.isEstimate, weightKg: $0.weightKg,
+                      workoutMinutes: $0.workoutMinutes, workoutML: $0.workoutML, maxTempC: $0.maxTempC,
+                      heatML: $0.heatML, coldML: $0.coldML)
             },
             settings: settings
         )
@@ -139,6 +159,19 @@ enum Backup {
             result.addedDrinks += 1
         }
 
+        // A day's goal already on this phone stays.
+        var goalKeys = Set(try context.fetch(FetchDescriptor<DayGoal>()).map(\.dayKey))
+        for g in file.dayGoals ?? [] where goalKeys.insert(g.dayKey).inserted {
+            let goal = DayGoal(dayKey: g.dayKey, goalML: g.goalML, isEstimate: g.isEstimate)
+            goal.weightKg = g.weightKg
+            goal.workoutMinutes = g.workoutMinutes
+            goal.workoutML = g.workoutML
+            goal.maxTempC = g.maxTempC
+            goal.heatML = g.heatML
+            goal.coldML = g.coldML
+            context.insert(goal)
+        }
+
         var presets = try context.fetch(FetchDescriptor<DrinkPreset>())
         var importedStars: [(Int, DrinkPreset)] = []
         for p in file.presets {
@@ -158,7 +191,11 @@ enum Backup {
         for (_, preset) in importedStars.sorted(by: { $0.0 < $1.0 }) { DrinkStars.star(preset, in: presets) }
         try context.save()
         // Imported drinks can be older than the archive: count everything again.
-        if result.addedDrinks > 0 { defaults.removeObject(forKey: SettingsKey.dojoArchive) }
+        // Older days may also need a goal filled in.
+        if result.addedDrinks > 0 {
+            defaults.removeObject(forKey: SettingsKey.dojoArchive)
+            defaults.removeObject(forKey: SettingsKey.dayGoalsFilledUntil)
+        }
 
         // Prestige base belongs to the prestige level: only take it from a file
         // with a higher prestige, otherwise ranks would be counted from the wrong point.

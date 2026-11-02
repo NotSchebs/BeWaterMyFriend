@@ -263,8 +263,7 @@ struct QuickLogGrid: View {
                         .padding(6)
                 }
             }
-            .rotationEffect(.degrees(!isDragged && wiggle ? (index.isMultiple(of: 2) ? 1.3 : -1.3) : 0))
-            .animation(wiggle ? .easeInOut(duration: 0.14).repeatForever() : .default, value: wiggle)
+            .modifier(TileWiggle(isActive: wiggle && !isDragged, clockwise: index.isMultiple(of: 2)))
             .scaleEffect(isDragged ? 1.08 : 1)
             .shadow(color: .black.opacity(isDragged ? 0.3 : 0), radius: 10, y: 5)
             .animation(.spring(duration: 0.18), value: isDragged)
@@ -407,6 +406,26 @@ struct StarBadge: View {
                 .fontWeight(.bold)
                 .foregroundStyle(.secondary)
         }
+    }
+}
+
+/// The edit mode's jiggle. Each tile starts it again whenever it may run: a dropped
+/// tile's landing spring replaced the endless animation, so it stayed still until Done.
+private struct TileWiggle: ViewModifier {
+    var isActive: Bool
+    var clockwise: Bool
+    @State private var angle = 0.0
+
+    func body(content: Content) -> some View {
+        content
+            .rotationEffect(.degrees(angle))
+            .onChange(of: isActive, initial: true) { _, active in
+                if active {
+                    withAnimation(.easeInOut(duration: 0.14).repeatForever()) { angle = clockwise ? 1.3 : -1.3 }
+                } else {
+                    withAnimation(.spring(duration: 0.18)) { angle = 0 }
+                }
+            }
     }
 }
 

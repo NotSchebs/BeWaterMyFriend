@@ -59,6 +59,15 @@ struct DrinkEditorView: View {
     /// Plays the gulp when the amount or type changes.
     @State private var reaction = 0
 
+    @Query(filter: DrinkEditorView.recentGoalFilter()) private var recentGoals: [DayGoal]
+
+    private static func recentGoalFilter() -> Predicate<DayGoal> {
+        let calendar = Calendar.current
+        let since = calendar.date(byAdding: .day, value: -(LogTimeLimit.daysBack + 1), to: calendar.startOfDay(for: .now)) ?? .now
+        let key = DayGoals.key(for: since, calendar: calendar)
+        return #Predicate { $0.dayKey >= key }
+    }
+
     private static func recentFilter() -> Predicate<DrinkEntry> {
         let calendar = Calendar.current
         let since = calendar.date(byAdding: .day, value: -(LogTimeLimit.daysBack + 1), to: calendar.startOfDay(for: .now)) ?? .now
@@ -260,6 +269,8 @@ struct DrinkEditorView: View {
         let editing: DrinkEntry? = if case .editEntry(let entry) = mode { entry } else { nil }
         let boundary = DayBoundary(dayEndMinutes: dayEndMinutes)
         let interval = boundary.interval(forLogicalDay: boundary.logicalDay(for: draft.timestamp))
+        let dayGoal = DayGoals.make(rows: recentGoals, todayGoal: goalML, today: boundary.logicalDay(for: .now),
+                                    calendar: boundary.calendar).goal(for: boundary.logicalDay(for: draft.timestamp))
         let others = recentEntries.filter { $0.persistentModelID != editing?.persistentModelID }
         let dayOthers = others.filter { interval.start <= $0.timestamp && $0.timestamp < interval.end }
         // No type yet: nothing is poured in, the drop can't know what it is.
@@ -268,11 +279,11 @@ struct DrinkEditorView: View {
         let after = CompanionLogic.moodState(entries: others + [drink].compactMap { $0 }, now: draft.timestamp).mood
         let belt = Belt.belt(forGoalDays: max(bestGoalDays - prestigeBase, 0))
         let ml = DrinkMath.hydrationML(volumeML: draft.volumeML, percent: draft.effectiveHydrationPercent)
-        let progressBefore = goalML > 0 ? dayOthers.reduce(0) { $0 + $1.hydrationML } / goalML : 0
-        let progressAfter = goalML > 0 && drink != nil ? progressBefore + ml / goalML : progressBefore
+        let progressBefore = dayGoal > 0 ? dayOthers.reduce(0) { $0 + $1.hydrationML } / dayGoal : 0
+        let progressAfter = dayGoal > 0 && drink != nil ? progressBefore + ml / dayGoal : progressBefore
         return HStack(spacing: 10) {
             NinjaDrop(progress: progressAfter, belt: belt,
-                      layers: CompanionLogic.fillLayers(entries: dayOthers + [drink].compactMap { $0 }, goalML: goalML),
+                      layers: CompanionLogic.fillLayers(entries: dayOthers + [drink].compactMap { $0 }, goalML: dayGoal),
                       mood: after, prestige: prestigeLevel, reaction: reaction)
                 .frame(width: 52, height: 68)
                 .padding(.leading, 4)

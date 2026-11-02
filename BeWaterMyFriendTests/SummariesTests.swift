@@ -108,7 +108,7 @@ final class SummariesTests: XCTestCase {
             water(800, at: date(2026, 11, 3, 12)),
         ]
         let days = Summaries.daily(entries: entries, boundary: lateBoundary)
-        let months = Summaries.monthly(days: days, goalML: 2000, calendar: zurich)
+        let months = Summaries.monthly(days: days, goals: .constant(2000), calendar: zurich)
         XCTAssertEqual(months.map(\.month), [date(2026, 11, 1), date(2026, 10, 1)])
 
         let october = months[1]

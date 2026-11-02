@@ -48,6 +48,21 @@ final class DatabaseUpgradeTests: XCTestCase {
         XCTAssertTrue(presets[2].isFavourite, "still waiting for its one-time move to a numbered star")
     }
 
+    /// Version 2: the old database gets the new table, empty, and it works.
+    func testOldDatabaseGetsAnEmptyDayGoalTable() throws {
+        var (container, url) = try openSample()
+        var context = ModelContext(container)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<DayGoal>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<DrinkEntry>()), 4)
+        context.insert(DayGoal(dayKey: "2026-11-02", goalML: 2500, isEstimate: false))
+        try context.save()
+
+        container = try DrinkDatabase.makeContainer(configuration: ModelConfiguration(url: url))
+        context = ModelContext(container)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<DayGoal>()).first?.goalML, 2500)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<DrinkEntry>()), 4)
+    }
+
     func testUpgradedDatabaseKeepsWorkingAcrossRestarts() throws {
         var (container, url) = try openSample()
         var context = ModelContext(container)
@@ -63,7 +78,7 @@ final class DatabaseUpgradeTests: XCTestCase {
     /// A new optional field: just add it here. Anything else needs a new schema
     /// version first (see `DrinkSchema.swift`), or real phones could lose data.
     func testDatabaseStructureDidNotChangeByAccident() {
-        let schema = Schema(versionedSchema: DrinkSchemaV1.self)
+        let schema = Schema(versionedSchema: DrinkSchemaV2.self)
         let found = Dictionary(uniqueKeysWithValues: schema.entities.map { entity in
             (entity.name, (entity.attributes.map(\.name) + entity.relationships.map(\.name)).sorted())
         })
@@ -73,5 +88,7 @@ final class DatabaseUpgradeTests: XCTestCase {
         XCTAssertEqual(found["DrinkPreset"], ["alcoholPercent", "barcode", "categoryRaw", "hydrationPercent", "inQuickLog",
                                               "isFavourite", "name", "nutrientsData", "powderGrams", "sortOrder",
                                               "starNumber", "volumeML"])
+        XCTAssertEqual(found["DayGoal"], ["coldML", "dayKey", "goalML", "heatML", "isEstimate", "maxTempC", "weightKg",
+                                          "workoutML", "workoutMinutes"])
     }
 }
