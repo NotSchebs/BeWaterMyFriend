@@ -31,9 +31,9 @@ struct ProgressRing: View {
 }
 
 extension DrinkTint {
-    /// Water uses the app's indigo on the ring so it stands out from the light track.
+    /// In Classic, water uses the app's indigo on the ring so it stands out from the light track.
     var ringColor: Color {
-        self == .water ? Dojo.ink : color
+        self == .water && PaletteStore.shared.active.id == DrinkPalette.dojo.id ? Dojo.ink : color
     }
 }
 

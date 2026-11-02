@@ -48,6 +48,7 @@ struct BackupSection: View {
             do {
                 let file = try Backup.decode(Data(contentsOf: url))
                 let r = try Backup.restore(file, into: context)
+                PaletteStore.shared.reload()
                 message = "Imported \(Format.count(r.addedDrinks, "drink", "drinks")) and \(Format.count(r.addedPresets, "preset", "presets"))"
                     + (r.skippedDrinks > 0 ? " (\(r.skippedDrinks) already here)." : ".")
             } catch {

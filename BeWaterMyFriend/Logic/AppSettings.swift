@@ -4,7 +4,6 @@ import Foundation
 enum SettingsKey {
     static let dailyGoalML = "dailyGoalML"
     static let dayEndMinutes = "dayEndMinutes"
-    static let companionEnabled = "companionEnabled"
     static let didSeedPresets = "didSeedPresets"
     static let dojoBestGoalDays = "dojoBestGoalDays"
     static let dojoBelt = "dojoBelt"
@@ -36,6 +35,9 @@ enum SettingsKey {
     static let coldExtraML = "coldExtraML"
     static let temperatureUnit = "temperatureUnit"
     static let goalBreakdown = "goalBreakdown"
+    static let selectedPalette = "selectedPalette"
+    /// Encoded [DrinkPalette], as text so backups can carry it.
+    static let customPalettes = "customPalettes"
 }
 
 /// Light, dark, or follow the system setting.
@@ -57,5 +59,4 @@ enum SettingsDefault {
     /// A common starting estimate; the user should adjust it.
     static let dailyGoalML = 2000.0
     static let dayEndMinutes = 0
-    static let companionEnabled = true
 }

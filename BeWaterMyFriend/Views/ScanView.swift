@@ -12,7 +12,6 @@ struct ScanView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var typedCode = ""
     @State private var found = false
-    @AppStorage(SettingsKey.companionEnabled) private var companionEnabled = SettingsDefault.companionEnabled
     @AppStorage(SettingsKey.dojoBestGoalDays) private var bestGoalDays = 0
     @AppStorage(SettingsKey.prestigeBaseGoalDays) private var prestigeBase = 0
     @State private var state: LookupState = .idle
@@ -61,10 +60,8 @@ struct ScanView: View {
                         .disabled(!OpenFoodFacts.isValidBarcode(typedCode) || isLooking)
                 }
 
-                if companionEnabled {
-                    ScanCompanion(phase: companionPhase, belt: Belt.belt(forGoalDays: max(bestGoalDays - prestigeBase, 0)))
-                        .frame(height: 70)
-                }
+                ScanCompanion(phase: companionPhase, belt: Belt.belt(forGoalDays: max(bestGoalDays - prestigeBase, 0)))
+                    .frame(height: 70)
 
                 switch state {
                 case .idle:
@@ -164,7 +161,7 @@ struct ScanView: View {
         // A short thumbs-up before the review opens.
         found = true
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(companionEnabled ? 500 : 0))
+            try? await Task.sleep(for: .milliseconds(500))
             finishNow(draft)
         }
     }

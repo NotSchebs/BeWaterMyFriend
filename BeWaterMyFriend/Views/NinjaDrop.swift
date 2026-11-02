@@ -330,21 +330,8 @@ nonisolated struct FillBand: Shape {
 }
 
 extension DrinkTint {
-    var color: Color {
-        switch self {
-        case .water: Dojo.water
-        case .coffee: Color(red: 0.6, green: 0.4, blue: 0.24)
-        case .tea: Color(red: 0.8, green: 0.58, blue: 0.2)
-        case .juice: Color(red: 0.96, green: 0.62, blue: 0.2)
-        case .soda: Color(red: 0.75, green: 0.33, blue: 0.2)
-        case .energy: Color(red: 0.7, green: 0.82, blue: 0.22)
-        case .milk: Color(red: 0.94, green: 0.9, blue: 0.82)
-        case .electrolytes: Color(red: 0.36, green: 0.82, blue: 0.7)
-        case .beer: Color(red: 0.96, green: 0.78, blue: 0.2)
-        case .wine: Color(red: 0.56, green: 0.17, blue: 0.28)
-        case .spirits: Color(red: 0.82, green: 0.54, blue: 0.18)
-        }
-    }
+    /// From the palette in use, see `PaletteStore`.
+    var color: Color { PaletteStore.shared.colors[self] ?? Dojo.water }
 }
 
 #Preview("Moods") {

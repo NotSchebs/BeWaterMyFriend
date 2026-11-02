@@ -50,7 +50,6 @@ struct DrinkEditorView: View {
     @State private var askQuickLog = false
     @Query private var presets: [DrinkPreset]
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
-    @AppStorage(SettingsKey.companionEnabled) private var companionEnabled = SettingsDefault.companionEnabled
     @AppStorage(SettingsKey.dojoBestGoalDays) private var bestGoalDays = 0
     @AppStorage(SettingsKey.prestigeBaseGoalDays) private var prestigeBase = 0
     @AppStorage(SettingsKey.prestigeLevel) private var prestigeLevel = 0
@@ -79,7 +78,7 @@ struct DrinkEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if companionEnabled && !mode.isPreset {
+                if !mode.isPreset {
                     Section { preview }
                 }
 
@@ -190,7 +189,7 @@ struct DrinkEditorView: View {
                 Button("Not now", role: .cancel) { save(addToQuickLog: false) }
             } message: {
                 Text(QuickLogRules.isFull(presets)
-                     ? "Your Quick log is full (\(QuickLogRules.maxItems) drinks). It will be in search and under Settings › Presets, where you can swap it into the Quick log."
+                     ? "Your Quick log is full (\(QuickLogRules.maxItems) drinks). It will be in search and under All drink presets in the Quick log's edit mode, where you can swap it into the Quick log."
                      : "Then it's one tap next time.")
             }
             .confirmationDialog("Delete this \(mode.isPreset ? "preset" : "drink")?",

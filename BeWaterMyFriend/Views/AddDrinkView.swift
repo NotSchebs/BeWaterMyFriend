@@ -20,7 +20,6 @@ struct AddDrinkView: View {
         return d
     }
     @State private var search = ""
-    @AppStorage(SettingsKey.companionEnabled) private var companionEnabled = SettingsDefault.companionEnabled
     @AppStorage(SettingsKey.dojoBestGoalDays) private var bestGoalDays = 0
     @AppStorage(SettingsKey.prestigeBaseGoalDays) private var prestigeBase = 0
 
@@ -28,13 +27,11 @@ struct AddDrinkView: View {
         NavigationStack {
             let results = DrinkSearch.results(query: search, presets: presets, entries: entries)
             List {
-                if companionEnabled {
-                    Section {
-                        AddDrinkCompanion(query: search.trimmingCharacters(in: .whitespaces), hasResults: !results.isEmpty,
-                                          usual: search.isEmpty ? DrinkSuggestion.usual(entries: entries, now: .now, calendar: .current) : nil,
-                                          belt: Belt.belt(forGoalDays: max(bestGoalDays - prestigeBase, 0)),
-                                          onPick: { pick(Self.draft(from: $0)) })
-                    }
+                Section {
+                    AddDrinkCompanion(query: search.trimmingCharacters(in: .whitespaces), hasResults: !results.isEmpty,
+                                      usual: search.isEmpty ? DrinkSuggestion.usual(entries: entries, now: .now, calendar: .current) : nil,
+                                      belt: Belt.belt(forGoalDays: max(bestGoalDays - prestigeBase, 0)),
+                                      onPick: { pick(Self.draft(from: $0)) })
                 }
                 Section {
                     Button { finish(onNew) } label: { Label("New drink", systemImage: "square.and.pencil") }
@@ -43,7 +40,7 @@ struct AddDrinkView: View {
 
                 Section(search.isEmpty ? "Your drinks" : "Results") {
                     // While searching, the drop already says nothing matched.
-                    if results.isEmpty && (search.isEmpty || !companionEnabled) {
+                    if results.isEmpty && search.isEmpty {
                         Text(search.isEmpty ? "Drinks you save or log show up here." : "No drink called \"\(search)\" yet.")
                             .foregroundStyle(.secondary)
                     }

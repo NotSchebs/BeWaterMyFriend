@@ -53,7 +53,8 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
     var dayEndMinutes: Int
     var beltRaw: Int
     var prestige: Int
-    var companionEnabled: Bool
+    /// nil in a snapshot saved before palettes existed.
+    var palette: DrinkPalette?
     /// Today's drinks, plus earlier ones that can still affect the drop's mood.
     var recent: [WidgetDrink]
     /// Up to three: the starred drinks by number, or the first Quick log drinks.
@@ -108,7 +109,7 @@ nonisolated struct WidgetState: Sendable {
     var totalFluidML: Double
     var belt: Belt
     var prestige: Int
-    var showsDrop: Bool
+    var palette: DrinkPalette = .dojo
     var quickDrinks: [WidgetDrink]
     /// When this picture goes out of date: the mood fades or a new day starts.
     var nextChange: Date?
@@ -118,7 +119,7 @@ nonisolated struct WidgetState: Sendable {
     /// Before the app has told the widgets anything.
     static let empty = WidgetState(ml: 0, goalML: 2000, layers: [], totals: [], mood: .calm,
                                    message: "Open the app once to start.", caffeineMg: 0, standardDrinks: 0,
-                                   totalFluidML: 0, belt: .white, prestige: 0, showsDrop: true, quickDrinks: [],
+                                   totalFluidML: 0, belt: .white, prestige: 0, quickDrinks: [],
                                    nextChange: nil)
 }
 
@@ -143,7 +144,7 @@ extension WidgetState {
                            caffeineMg: summary.caffeineMg, standardDrinks: summary.standardDrinks,
                            totalFluidML: summary.totalFluidML,
                            belt: Belt(rawValue: snapshot.beltRaw) ?? .white, prestige: snapshot.prestige,
-                           showsDrop: snapshot.companionEnabled, quickDrinks: snapshot.quickDrinks,
+                           palette: snapshot.palette ?? .dojo, quickDrinks: snapshot.quickDrinks,
                            nextChange: changes.min())
     }
 }

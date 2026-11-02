@@ -7,7 +7,6 @@ struct HistoryView: View {
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
     @State private var month = CalendarGrid.startOfMonth(.now, calendar: .current)
-    @AppStorage(SettingsKey.companionEnabled) private var companionEnabled = SettingsDefault.companionEnabled
     @AppStorage(SettingsKey.dojoBestGoalDays) private var bestGoalDays = 0
     @AppStorage(SettingsKey.prestigeBaseGoalDays) private var prestigeBase = 0
 
@@ -27,7 +26,7 @@ struct HistoryView: View {
                 Section {
                     CalendarMonthView(month: $month, onOpen: { openedDay = $0 }, summaries: byDay, goalML: goalML,
                                       today: boundary.logicalDay(for: .now), calendar: boundary.calendar,
-                                      belt: companionEnabled ? Belt.belt(forGoalDays: max(bestGoalDays - prestigeBase, 0)) : nil)
+                                      belt: Belt.belt(forGoalDays: max(bestGoalDays - prestigeBase, 0)))
                 }
                 if let monthSummary {
                     Section("This month") {
@@ -275,7 +274,6 @@ struct DayDetailView: View {
     }
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
-    @AppStorage(SettingsKey.companionEnabled) private var companionEnabled = SettingsDefault.companionEnabled
     @AppStorage(SettingsKey.dojoBestGoalDays) private var bestGoalDays = 0
     @AppStorage(SettingsKey.prestigeBaseGoalDays) private var prestigeBase = 0
     @State private var editor: EditorMode?
@@ -287,7 +285,7 @@ struct DayDetailView: View {
         let summary = Summaries.summary(forLogicalDay: day, entries: dayEntries, boundary: boundary)
 
         List {
-            if companionEnabled && !dayEntries.isEmpty {
+            if !dayEntries.isEmpty {
                 Section {
                     DayReplayView(entries: dayEntries, goalML: goalML,
                                   belt: Belt.belt(forGoalDays: max(bestGoalDays - prestigeBase, 0)),

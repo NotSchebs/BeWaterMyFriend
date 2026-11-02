@@ -65,6 +65,7 @@
 				Logic/DayBoundary.swift,
 				Logic/DojoProgress.swift,
 				Logic/DrinkMath.swift,
+				Logic/DrinkPalette.swift,
 				Logic/Summaries.swift,
 				Logic/WidgetData.swift,
 				Model/DrinkCategory.swift,

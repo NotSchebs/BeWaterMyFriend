@@ -54,7 +54,7 @@ enum Backup {
     /// Settings that belong in a backup. Internal flags (seeding, repairs,
     /// pending Health deletes, cached calculations) are left out.
     static let settingKeys: [String] = [
-        SettingsKey.dailyGoalML, SettingsKey.dayEndMinutes, SettingsKey.companionEnabled,
+        SettingsKey.dailyGoalML, SettingsKey.dayEndMinutes, SettingsKey.selectedPalette, SettingsKey.customPalettes,
         SettingsKey.dojoBestGoalDays, SettingsKey.dojoBelt, SettingsKey.prestigeLevel, SettingsKey.prestigeBaseGoalDays,
         SettingsKey.healthWriteDelay, SettingsKey.appearance,
         SettingsKey.reminderStartMinutes, SettingsKey.reminderEndMinutes, SettingsKey.reminderIntervalMinutes,

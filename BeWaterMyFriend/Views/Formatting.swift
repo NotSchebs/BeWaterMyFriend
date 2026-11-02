@@ -26,4 +26,11 @@ enum Format {
     static func percent(_ progress: Double) -> String {
         progress.formatted(.percent.precision(.fractionLength(0)))
     }
+
+    /// The Lock Screen ring fits three characters and cuts off the rest, without
+    /// shrinking ("48 %" and "157%" showed as "48…", "157…"): "48%", then "157".
+    static func lockRingPercent(_ progress: Double) -> String {
+        let percent = Int((progress * 100).rounded())
+        return percent < 100 ? "\(percent)%" : "\(percent)"
+    }
 }

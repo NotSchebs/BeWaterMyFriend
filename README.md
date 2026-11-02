@@ -15,6 +15,8 @@ Mini-Challenge *KI-gestütztes Programmieren (kip)*, HS26 — Sébastien André 
 - All nutrients that Apple Health supports (38), stored per 100 ml and scaled to the amount
 - Powder drinks (electrolytes, protein): scoop size in grams plus the liquid it was mixed with
 - Home screen widgets (Small, Medium, Large) with today's ring and the drop; your starred drinks (★1–★3) log with one tap
+- Lock Screen widgets with your water progress
+- Drink colour palettes: presets for colour blindness and the Greyscale filter, or your own colours
 - Barcode scanning (camera, or type the number) with data from [Open Food Facts](https://world.openfoodfacts.org); every scan is reviewed before saving, and corrections are remembered for that barcode
 
 **Goal and history**
@@ -28,7 +30,7 @@ Mini-Challenge *KI-gestütztes Programmieren (kip)*, HS26 — Sébastien André 
 - Fills in the colours of the day's drinks (grouped by type, with a legend) and grows with progress
 - Reacts to the last drink: jittery after caffeine, tipsy after alcohol (extra drunk after too much), flexing after protein, sparks after electrolytes
 - Belts from white to black, then ten Dan ranks and an optional prestige; ranks are never lost
-- The mask shows the current belt; can be turned off
+- The mask shows the current belt
 
 **Apple Health**
 - Writes water, caffeine, alcohol and known nutrients (40 types), immediately, after 1 hour, or at the end of the day

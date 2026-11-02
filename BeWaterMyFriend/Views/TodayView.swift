@@ -22,7 +22,6 @@ struct TodayView: View {
 
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
-    @AppStorage(SettingsKey.companionEnabled) private var companionEnabled = SettingsDefault.companionEnabled
 
     /// Highest goal-day count ever reached; belts are based on it so they're never lost.
     @AppStorage(SettingsKey.dojoBestGoalDays) private var bestGoalDays = 0
@@ -36,6 +35,7 @@ struct TodayView: View {
     @State private var showAlcoholInfo = false
     @State private var flashedPreset: PersistentIdentifier?
     @State private var showAddToQuickLog = false
+    @State private var showPresets = false
     @Environment(\.dynamicTypeSize) private var typeSize
     private var router = AppRouter.shared
     @Environment(\.scenePhase) private var scenePhase
@@ -83,6 +83,16 @@ struct TodayView: View {
             .sheet(isPresented: $showAddToQuickLog) {
                 AddToQuickLogView(presets: presets) { draft in addToQuickLog(draft) }
             }
+            .sheet(isPresented: $showPresets) {
+                NavigationStack {
+                    PresetListView()
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button("Close") { showPresets = false }
+                            }
+                        }
+                }
+            }
             .fullScreenCover(item: $earnedBelt) { belt in
                 BeltEarnedView(belt: belt)
             }
@@ -121,12 +131,10 @@ struct TodayView: View {
                     withAnimation { scroller.scrollTo(Self.drinksAnchor, anchor: .top) }
                 }
                 .overlay { SplashBurst(trigger: splashTrigger) }
-                if companionEnabled {
-                    CompanionView(progress: progress, layers: layers, mood: mood,
-                                  reason: moodState.reason, until: moodState.until, reaction: reactionCount, belt: belt,
-                                  prestige: prestigeLevel, stats: stats,
-                                  goalDaysTowardBelt: goalDays) { showDojo = true }
-                }
+                CompanionView(progress: progress, layers: layers, mood: mood,
+                              reason: moodState.reason, until: moodState.until, reaction: reactionCount, belt: belt,
+                              prestige: prestigeLevel, stats: stats,
+                              goalDaysTowardBelt: goalDays) { showDojo = true }
             }
             .listRowBackground(
                 ZStack {
@@ -150,6 +158,9 @@ struct TodayView: View {
                              onAdd: { showAddToQuickLog = true })
                 .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
                 .id(Self.quickLogAnchor)
+                if router.editingQuickLog {
+                    Button("All drink presets", systemImage: "list.bullet") { showPresets = true }
+                }
             } header: {
                 Text("Quick log")
             } footer: {
@@ -158,7 +169,7 @@ struct TodayView: View {
                          ? "Drag to rearrange, – to remove, ★ for the widgets. The Quick log is full (\(QuickLogRules.maxItems)): remove one to add another."
                          : "Drag to rearrange, – to remove, + to add, ★ for the widgets.")
                 } else {
-                    Text("Tap a drink to log it now. Long-press to rearrange. Presets are in Settings too.")
+                    Text("Tap a drink to log it now. Long-press to rearrange or manage your drinks.")
                 }
             }
 
@@ -185,14 +196,16 @@ struct TodayView: View {
         }
         // In edit mode a drag moves tiles, never the page. With very large text the
         // grid may not fit on the screen, so scrolling stays on there.
-        .scrollDisabled(router.editingQuickLog && !typeSize.isAccessibilitySize)
+        .scrollDisabled(router.editingQuickLog && (!typeSize.isAccessibilitySize || router.holdingQuickLogTile))
         // Room to bring the Quick log right under Done, however short the list below it is.
         .contentMargins(.bottom, router.editingQuickLog ? 400 : 0, for: .scrollContent)
         .onChange(of: router.editingQuickLog) { _, editing in
             guard editing else { return }
             // One smooth move, leaving room for the floating Done.
             withAnimation(.smooth(duration: 0.35)) {
-                scroller.scrollTo(Self.quickLogAnchor, anchor: UnitPoint(x: 0.5, y: 0.13))
+                // Done is bigger with very large text: stay below it, not under it.
+                scroller.scrollTo(Self.quickLogAnchor,
+                                  anchor: UnitPoint(x: 0.5, y: typeSize.isAccessibilitySize ? 0.2 : 0.13))
             }
         }
         }
@@ -241,7 +254,7 @@ struct TodayView: View {
                                                                     prestigeBase: prestigeBase))
         if belt.rawValue > awardedBeltRaw {
             awardedBeltRaw = belt.rawValue
-            if companionEnabled { earnedBelt = belt }
+            earnedBelt = belt
         }
     }
 

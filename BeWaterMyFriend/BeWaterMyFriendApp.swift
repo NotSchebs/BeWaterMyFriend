@@ -12,6 +12,7 @@ struct BeWaterMyFriendApp: App {
         if AppEnvironment.isUITest {
             // Sample drinks in memory: the real database is never opened.
             container = PreviewData.container
+            PaletteStore.shared = PaletteStore(defaults: AppEnvironment.testDefaults)
         } else {
             do {
                 container = try DrinkDatabase.makeContainer()

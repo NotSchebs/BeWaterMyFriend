@@ -4,7 +4,6 @@ import SwiftUI
 struct SettingsView: View {
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
-    @AppStorage(SettingsKey.companionEnabled) private var companionEnabled = SettingsDefault.companionEnabled
     @AppStorage(SettingsKey.healthSyncEnabled) private var healthEnabled = false
     @AppStorage(SettingsKey.healthWriteDelay) private var delayRaw = HealthWriteDelay.oneHour.rawValue
     @AppStorage(SettingsKey.appearance) private var appearanceRaw = Appearance.system.rawValue
@@ -26,6 +25,8 @@ struct SettingsView: View {
             Form {
                 GoalSection()
 
+                remindersSection
+
                 Section {
                     Picker("Day ends at", selection: $dayEndMinutes) {
                         ForEach(Array(stride(from: 0, through: 6 * 60, by: 30)), id: \.self) { minutes in
@@ -36,23 +37,19 @@ struct SettingsView: View {
                     Text("Drinks before this time count for the previous day. Useful if you go to bed after midnight.")
                 }
 
-                Section {
+                healthSection
+
+                Section("Appearance") {
                     Picker("Appearance", selection: $appearanceRaw) {
                         ForEach(Appearance.allCases) { appearance in
                             Text(appearance.label).tag(appearance.rawValue)
                         }
                     }
                     .pickerStyle(.segmented)
-                    Toggle("Ninja drop", isOn: $companionEnabled)
-                }
-
-                remindersSection
-
-                healthSection
-
-                Section {
-                    NavigationLink("Drink presets") {
-                        PresetListView()
+                    NavigationLink {
+                        PaletteSettingsView()
+                    } label: {
+                        LabeledContent("Drink colours", value: PaletteStore.shared.active.name)
                     }
                 }
 
@@ -327,6 +324,7 @@ struct PresetListView: View {
                 EditButton()
             }
         }
+        .accessibilityIdentifier("presetList")
         .overlay {
             if presets.isEmpty {
                 ContentUnavailableView("No presets", systemImage: "square.grid.2x2",

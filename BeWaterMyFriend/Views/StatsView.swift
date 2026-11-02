@@ -16,7 +16,6 @@ struct StatsView: View {
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
     @State private var period = Period.week
-    @AppStorage(SettingsKey.companionEnabled) private var companionEnabled = SettingsDefault.companionEnabled
     @AppStorage(SettingsKey.dojoBestGoalDays) private var bestGoalDays = 0
     @AppStorage(SettingsKey.prestigeBaseGoalDays) private var prestigeBase = 0
 
@@ -46,10 +45,8 @@ struct StatsView: View {
             let report = StatsCalculator.report(entries: entries, days: period.days, goalML: goalML,
                                                 today: today, boundary: boundary)
             let weekdays = StatsCalculator.weekdays(report.points, calendar: boundary.calendar)
-            let spot = companionEnabled
-                ? StatsCompanion.spot(pin: pin, report: report, weekdays: weekdays, entries: entries, goalML: goalML,
-                                      calendar: boundary.calendar, today: today, taps: taps)
-                : nil
+            let spot = StatsCompanion.spot(pin: pin, report: report, weekdays: weekdays, entries: entries, goalML: goalML,
+                                           calendar: boundary.calendar, today: today, taps: taps)
             List {
                 Section {
                     Picker("Period", selection: $period) {
@@ -158,7 +155,7 @@ struct StatsView: View {
                 AxisMarks(values: .stride(by: .day, count: 7)) { _ in AxisValueLabel(format: .dateTime.day().month(.defaultDigits)) }
             }
         }
-        .chartYScale(domain: 0...(companionEnabled ? top * 1.35 : top))
+        .chartYScale(domain: 0...(top * 1.35))
         .chartOverlay { proxy in
             dropLayer(proxy, kind: .daily, spot: spot, calendar: calendar,
                       y: { day in report.points.first { calendar.isDate($0.day, inSameDayAs: day) }?.ml ?? 0 })
@@ -202,7 +199,7 @@ struct StatsView: View {
                 .foregroundStyle(Dojo.water.gradient)
                 .cornerRadius(4)
         }
-        .chartYScale(domain: 0...(companionEnabled ? top * 1.4 : top))
+        .chartYScale(domain: 0...(top * 1.4))
         .chartOverlay { proxy in
             GeometryReader { geo in
                 let plot = proxy.plotFrame.map { geo[$0] } ?? CGRect(origin: .zero, size: geo.size)
@@ -270,7 +267,6 @@ struct StatsView: View {
     /// Tapping a slice selects it (the drop jumps in); the same slice, the hole
     /// or the edge hides him again. The geometry is in `StatsCompanion`.
     private func tappedDonut(at point: CGPoint, size: CGSize, totals: [TintTotal]) {
-        guard companionEnabled else { return }
         let hit = StatsCompanion.donutSlice(at: point, in: size, totals: totals)
         withAnimation(.spring(duration: 0.35, bounce: 0.3)) {
             if let hit, hit != donutTint {
@@ -293,7 +289,7 @@ struct StatsView: View {
         }
         .chartXAxis(.hidden)
         .chartYAxisLabel(unit)
-        .chartYScale(domain: 0...(companionEnabled ? top * 1.6 : top))
+        .chartYScale(domain: 0...(top * 1.6))
         .chartOverlay { proxy in
             dropLayer(proxy, kind: kind, spot: spot, calendar: calendar,
                       y: { day in values.first { calendar.isDate($0.0, inSameDayAs: day) }?.1 ?? 0 })
@@ -342,7 +338,6 @@ struct StatsView: View {
     }
 
     private func tapped(_ newPin: StatsCompanion.Pin) {
-        guard companionEnabled else { return }
         taps += 1
         pin = newPin
     }

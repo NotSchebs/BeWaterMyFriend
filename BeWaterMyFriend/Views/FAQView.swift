@@ -15,7 +15,7 @@ enum FAQ {
         ("How far back can I log a drink?",
          "Today and the two days before. Older days can't be filled in, so goal days and belts stay fair."),
         ("What goes into the Quick log?",
-         "Up to 12 drinks for one-tap logging. New drinks ask whether to add them. Settings › Presets lets you choose which ones show up; all others are still found with search when you tap +."),
+         "Up to 12 drinks for one-tap logging. New drinks ask whether to add them. In the Quick log's edit mode (long press), All drink presets lets you choose which ones show up; all others are still found with search when you tap +."),
         ("I tapped a drink by accident.",
          "Tap Undo in the message that appears, or swipe the drink left under \"Today's drinks\" to delete it. Apple Health is updated too."),
         ("What's written to Apple Health?",

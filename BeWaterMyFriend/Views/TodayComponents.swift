@@ -139,6 +139,7 @@ struct QuickLogGrid: View {
     /// object, not @State: as state, every measurement redrew the grid, which was
     /// measured again, and the app ran at 100 % CPU in edit mode (31 Oct).
     @State private var tileFrames = TileFrames()
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var draggedID: PersistentIdentifier?
     @State private var dragPosition = DragPosition()
     /// Slots of this drag, measured once when it starts.
@@ -280,8 +281,14 @@ struct QuickLogGrid: View {
             // Drags right away, like the home screen: the page doesn't scroll in edit mode.
             .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .named(Self.gridSpace))
                 .updating($isDragActive) { _, active, _ in active = true }
-                .onChanged { dragChanged(preset, drag: $0) }
-                .onEnded { _ in endDrag() })
+                .onChanged { dragChanged(preset, start: $0.startLocation, location: $0.location) }
+                .onEnded { _ in endDrag() },
+                including: typeSize.isAccessibilitySize ? .subviews : .all)
+            // With very large text the page scrolls, also from a tile: hold briefly to drag.
+            .gesture(HoldToDrag(isEnabled: typeSize.isAccessibilitySize, space: Self.gridSpace,
+                                onHold: { AppRouter.shared.holdingQuickLogTile = true },
+                                onMove: { dragChanged(preset, start: $0, location: $1) },
+                                onEnd: { endDrag() }))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("quickLogEdit-\(preset.name)")
             .accessibilityAction(named: "Move earlier") { moveWithoutDragging(preset, toSlot: index - 1) }
@@ -300,13 +307,13 @@ struct QuickLogGrid: View {
         return CGSize(width: target.minX - home.minX, height: target.minY - home.minY)
     }
 
-    private func dragChanged(_ preset: DrinkPreset, drag: DragGesture.Value) {
+    private func dragChanged(_ preset: DrinkPreset, start: CGPoint, location: CGPoint) {
         let id = preset.persistentModelID
         if draggedID != id {
             // The last tile is still landing: this finger waits for it.
             guard draggedID == nil, draftOrder == nil else { return }
             let frame = tileFrames.frames[id] ?? .zero
-            grabOffset = CGSize(width: drag.startLocation.x - frame.midX, height: drag.startLocation.y - frame.midY)
+            grabOffset = CGSize(width: start.x - frame.midX, height: start.y - frame.midY)
             dragPosition.center = CGPoint(x: frame.midX, y: frame.midY)
             dragSlots = presets.map { tileFrames.frames[$0.persistentModelID] ?? .zero }
             draftOrder = presets.map(\.persistentModelID)
@@ -314,8 +321,8 @@ struct QuickLogGrid: View {
         }
         // Stays in the grid: it can't be lost under the top bar or the tab bar.
         let bounds = dragSlots.reduce(CGRect.null) { $0.union($1) }
-        let center = CGPoint(x: min(max(drag.location.x - grabOffset.width, bounds.minX), bounds.maxX),
-                             y: min(max(drag.location.y - grabOffset.height, bounds.minY), bounds.maxY))
+        let center = CGPoint(x: min(max(location.x - grabOffset.width, bounds.minX), bounds.maxX),
+                             y: min(max(location.y - grabOffset.height, bounds.minY), bounds.maxY))
         dragPosition.center = center
         // Clearly over a slot (its middle part): take it, the others make room.
         // Touching an edge doesn't count, so tiles don't jump back and forth.
@@ -330,6 +337,7 @@ struct QuickLogGrid: View {
 
     /// The tile lands in its slot, then the new order is saved once.
     private func endDrag() {
+        AppRouter.shared.holdingQuickLogTile = false
         guard draggedID != nil else { return }
         withAnimation(.spring(duration: 0.2, bounce: 0.1)) { draggedID = nil }
         Task { @MainActor in
@@ -398,6 +406,46 @@ struct StarBadge: View {
             Text("\(number)")
                 .fontWeight(.bold)
                 .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Hold, then drag: iOS's own long press, because a SwiftUI long press followed by
+/// a drag kept a swipe on the tile from scrolling the page.
+struct HoldToDrag: UIGestureRecognizerRepresentable {
+    var isEnabled: Bool
+    var space: String
+    var onHold: () -> Void
+    var onMove: (_ start: CGPoint, _ location: CGPoint) -> Void
+    var onEnd: () -> Void
+
+    final class Coordinator { var start = CGPoint.zero }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+        let recognizer = UILongPressGestureRecognizer()
+        recognizer.minimumPressDuration = 0.25
+        return recognizer
+    }
+
+    func updateUIGestureRecognizer(_ recognizer: UILongPressGestureRecognizer, context: Context) {
+        recognizer.isEnabled = isEnabled
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UILongPressGestureRecognizer, context: Context) {
+        let location = context.converter.location(in: .named(space))
+        switch recognizer.state {
+        case .began:
+            context.coordinator.start = location
+            onHold()
+            onMove(location, location)
+        case .changed:
+            onMove(context.coordinator.start, location)
+        case .ended, .cancelled, .failed:
+            onEnd()
+        default:
+            break
         }
     }
 }

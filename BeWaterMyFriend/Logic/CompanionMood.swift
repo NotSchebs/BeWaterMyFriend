@@ -17,8 +17,25 @@ nonisolated enum CompanionMood: Equatable, Sendable {
 }
 
 /// Colour group of a drink inside the drop and the ring.
-nonisolated enum DrinkTint: Hashable, Sendable {
+nonisolated enum DrinkTint: CaseIterable, Hashable, Sendable {
     case water, coffee, tea, juice, soda, energy, milk, electrolytes, beer, wine, spirits
+
+    /// Stable name for saved palettes; don't change these.
+    var key: String {
+        switch self {
+        case .water: "water"
+        case .coffee: "coffee"
+        case .tea: "tea"
+        case .juice: "juice"
+        case .soda: "soda"
+        case .energy: "energy"
+        case .milk: "milk"
+        case .electrolytes: "electrolytes"
+        case .beer: "beer"
+        case .wine: "wine"
+        case .spirits: "spirits"
+        }
+    }
 
     /// Name shown in the colour legend.
     var displayName: String {

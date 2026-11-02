@@ -41,17 +41,31 @@ struct DrinkWidgetView: View {
     @Environment(\.widgetFamily) private var family
     var state: WidgetState
 
+    init(state: WidgetState) {
+        self.state = state
+        PaletteStore.shared.use(state.palette)
+    }
+
     var body: some View {
-        Group {
-            switch family {
-            case .systemSmall: SmallWidgetView(state: state)
-            case .systemMedium: MediumWidgetView(state: state)
-            default: LargeWidgetView(state: state)
+        switch family {
+        case .accessoryCircular:
+            LockRingView(state: state)
+                .containerBackground(.clear, for: .widget)
+        case .accessoryRectangular:
+            LockBarView(state: state)
+                .containerBackground(.clear, for: .widget)
+        default:
+            Group {
+                switch family {
+                case .systemSmall: SmallWidgetView(state: state)
+                case .systemMedium: MediumWidgetView(state: state)
+                default: LargeWidgetView(state: state)
+                }
             }
+            .padding(12)
+            .fontDesign(.rounded)
+            .containerBackground(Dojo.card, for: .widget)
         }
-        .padding(12)
-        .fontDesign(.rounded)
-        .containerBackground(Dojo.card, for: .widget)
     }
 }
 
@@ -62,7 +76,7 @@ struct BeWaterMyFriendWidget: Widget {
         }
         .configurationDisplayName("Be Water")
         .description("Today's ring and your ninja drop, with your starred drinks one tap away.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular])
         .contentMarginsDisabled()
     }
 }

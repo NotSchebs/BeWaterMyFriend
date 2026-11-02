@@ -12,12 +12,10 @@ private struct RingAndDrop: View {
     var body: some View {
         ZStack {
             ProgressRing(progress: state.progress, lineWidth: lineWidth, layers: state.layers)
-            if state.showsDrop {
-                NinjaDrop(progress: min(state.progress, 1), belt: state.belt, layers: state.layers,
-                          mood: state.mood, prestige: state.prestige, animated: false)
-                    .frame(width: diameter * 0.38, height: diameter * 0.5)
-                    .offset(x: -diameter * 0.02)
-            }
+            NinjaDrop(progress: min(state.progress, 1), belt: state.belt, layers: state.layers,
+                      mood: state.mood, prestige: state.prestige, animated: false)
+                .frame(width: diameter * 0.38, height: diameter * 0.5)
+                .offset(x: -diameter * 0.02)
         }
         .frame(width: diameter, height: diameter)
     }
@@ -230,12 +228,10 @@ struct LargeWidgetView: View {
                     Text("of \(Format.ml(state.goalML)) · \(Format.percent(state.progress))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    if state.showsDrop {
-                        Text(state.message)
-                            .font(.caption)
-                            .lineLimit(2)
-                            .padding(.top, 4)
-                    }
+                    Text(state.message)
+                        .font(.caption)
+                        .lineLimit(2)
+                        .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -291,5 +287,40 @@ struct LargeWidgetView: View {
         } else {
             Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
         }
+    }
+}
+
+// MARK: Lock Screen
+
+/// iOS draws Lock Screen widgets in one tint, so these show water progress only
+/// and never rely on drink colours. Tapping one opens the app.
+struct LockRingView: View {
+    var state: WidgetState
+
+    var body: some View {
+        Gauge(value: min(state.progress, 1)) {
+            Image(systemName: "drop.fill")
+        } currentValueLabel: {
+            Text(Format.lockRingPercent(state.progress))
+        }
+        .gaugeStyle(.accessoryCircularCapacity)
+    }
+}
+
+struct LockBarView: View {
+    var state: WidgetState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Label(Format.percent(state.progress), systemImage: "drop.fill")
+                .font(.headline)
+            Text("\(Format.ml(state.ml)) of \(Format.ml(state.goalML))")
+                .font(.caption)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Gauge(value: min(state.progress, 1)) { EmptyView() }
+                .gaugeStyle(.accessoryLinearCapacity)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

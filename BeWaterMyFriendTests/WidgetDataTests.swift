@@ -13,7 +13,7 @@ final class WidgetDataTests: XCTestCase {
     }
 
     private func snapshot(_ recent: [WidgetDrink], goal: Double = 2000) -> WidgetSnapshot {
-        WidgetSnapshot(goalML: goal, dayEndMinutes: 0, beltRaw: Belt.blue.rawValue, prestige: 1, companionEnabled: true,
+        WidgetSnapshot(goalML: goal, dayEndMinutes: 0, beltRaw: Belt.blue.rawValue, prestige: 1, palette: .dojo,
                        recent: recent, quickDrinks: [])
     }
 

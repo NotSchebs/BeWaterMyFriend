@@ -227,26 +227,35 @@ final class SmokeTests: XCTestCase {
         assertAlive("stressing the Quick log")
     }
 
-    /// Stars in Settings: numbered, a fourth needs a choice, removing moves others up.
-    func testStarsInSettings() {
-        tab("Settings")
-        let presetsLink = app.buttons["Drink presets"].firstMatch
-        for _ in 0..<5 where !presetsLink.isHittable { app.swipeUp() }
+    /// Stars in the preset list (Quick log edit mode): numbered, a fourth needs a choice,
+    /// removing moves others up.
+    func testStarsInPresets() {
+        tab("Today")
+        let quickWater = app.buttons["Log Glass of water, 250 ml"].firstMatch
+        for _ in 0..<4 where !quickWater.isHittable { app.swipeUp() }
+        XCTAssertTrue(quickWater.waitForExistence(timeout: 5))
+        quickWater.press(forDuration: 1.0)
+        let presetsLink = app.buttons["All drink presets"].firstMatch
+        XCTAssertTrue(presetsLink.waitForExistence(timeout: 5))
+        XCTAssertTrue(presetsLink.isHittable, "Must be reachable: the page doesn't scroll in edit mode")
         presetsLink.tap()
-        let starCoffee = app.buttons["Star Coffee for the widgets"]
+        // The tiles behind the sheet have the same star labels.
+        let list = app.collectionViews["presetList"]
+        XCTAssertTrue(list.waitForExistence(timeout: 5))
+        let starCoffee = list.buttons["Star Coffee for the widgets"]
         XCTAssertFalse(starCoffee.exists, "All three are taken at the start, so it's a menu")
-        let replace = app.buttons["Star Coffee instead of another drink"]
+        let replace = list.buttons["Star Coffee instead of another drink"]
         XCTAssertTrue(replace.waitForExistence(timeout: 5))
-        let first = app.buttons["Glass of water, star 1. Change"]
+        let first = list.buttons["Glass of water, star 1. Change"]
         XCTAssertTrue(first.exists)
         first.tap()
         let removeStar = app.buttons["Remove star"]
         XCTAssertTrue(removeStar.waitForExistence(timeout: 3))
         removeStar.tap()
-        XCTAssertTrue(app.buttons["Bottle of water, star 1. Change"].waitForExistence(timeout: 3), "Others move up")
+        XCTAssertTrue(list.buttons["Bottle of water, star 1. Change"].waitForExistence(timeout: 3), "Others move up")
         XCTAssertTrue(starCoffee.waitForExistence(timeout: 3), "A number is free now, so one tap stars it")
         starCoffee.tap()
-        XCTAssertTrue(app.buttons["Coffee, star 3. Change"].waitForExistence(timeout: 3))
+        XCTAssertTrue(list.buttons["Coffee, star 3. Change"].waitForExistence(timeout: 3))
         assertAlive("changing stars")
     }
 
@@ -261,5 +270,53 @@ final class SmokeTests: XCTestCase {
             app.swipeUp()
         }
         assertAlive("tapping the Stats charts")
+    }
+
+    /// Drink colours: choose a preset, make a copy, delete it again.
+    func testDrinkColours() {
+        tab("Settings")
+        let link = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Drink colours'")).firstMatch
+        for _ in 0..<5 where !link.isHittable { app.swipeUp() }
+        link.tap()
+        let garden = app.staticTexts["Garden"].firstMatch
+        XCTAssertTrue(garden.waitForExistence(timeout: 5))
+        garden.tap()
+        app.buttons["New palette from Garden"].firstMatch.tap()
+        let mine = app.staticTexts["My Garden"].firstMatch
+        XCTAssertTrue(mine.waitForExistence(timeout: 5))
+        mine.swipeLeft()
+        app.buttons["Delete"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["The original look"].waitForExistence(timeout: 5))
+        XCTAssertFalse(mine.exists)
+    }
+
+    /// Very large text: a swipe on a tile scrolls the page (the grid may not fit), holding drags.
+    func testQuickLogEditModeWithLargeText() {
+        app.terminate()
+        app.launchArguments = ["-UITestMode", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        app.launch()
+        let water = app.buttons["Log Glass of water, 250 ml"].firstMatch
+        for _ in 0..<6 where !water.isHittable { app.swipeUp() }
+        water.press(forDuration: 1.0)
+        let first = app.otherElements["quickLogEdit-Glass of water"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        sleep(1)
+        let startY = first.frame.minY
+        let beer = app.otherElements["quickLogEdit-Beer"]
+        // A real finger-length swipe that starts on the tile.
+        let start = beer.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -300)),
+                    withVelocity: .fast, thenHoldForDuration: 0)
+        sleep(1)
+        XCTAssertLessThan(first.frame.minY, startY, "A swipe on a tile should scroll the page")
+        XCTAssertTrue(app.buttons["All drink presets"].firstMatch.isHittable)
+        app.swipeDown()
+        sleep(1)
+        let black = app.otherElements["quickLogEdit-Black tea"]
+        let startX = black.frame.minX
+        black.press(forDuration: 0.6, thenDragTo: app.otherElements["quickLogEdit-Coffee"])
+        sleep(1)
+        XCTAssertNotEqual(black.frame.minX, startX, "Holding and dragging should move the tile")
+        assertAlive("editing with very large text")
     }
 }
