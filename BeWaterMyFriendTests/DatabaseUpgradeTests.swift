@@ -7,10 +7,10 @@ import XCTest
 /// open it or loses something, this fails before it ever reaches a phone.
 @MainActor
 final class DatabaseUpgradeTests: XCTestCase {
-    private func openSample() throws -> (ModelContainer, URL) {
+    private func openSample(_ name: String = "DrinksV1") throws -> (ModelContainer, URL) {
         let bundle = Bundle(for: Self.self)
-        let source = try XCTUnwrap(bundle.url(forResource: "DrinksV1", withExtension: "store")
-                                   ?? bundle.url(forResource: "DrinksV1", withExtension: "store", subdirectory: "Fixtures"))
+        let source = try XCTUnwrap(bundle.url(forResource: name, withExtension: "store")
+                                   ?? bundle.url(forResource: name, withExtension: "store", subdirectory: "Fixtures"))
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
@@ -48,6 +48,28 @@ final class DatabaseUpgradeTests: XCTestCase {
         XCTAssertTrue(presets[2].isFavourite, "still waiting for its one-time move to a numbered star")
     }
 
+    /// `DrinksV2.store` was saved with version 2, like real phones since 2 Nov 2026.
+    func testVersion2DatabaseOpensWithEverythingInIt() throws {
+        let (container, _) = try openSample("DrinksV2")
+        let context = ModelContext(container)
+        let entries = try context.fetch(FetchDescriptor<DrinkEntry>(sortBy: [SortDescriptor(\.timestamp)]))
+        XCTAssertEqual(entries.map(\.name), ["Coffee", "Beer"])
+        XCTAssertEqual(entries[0].nutrientsPer100ml.caffeineMg, 40)
+        XCTAssertEqual(entries[0].healthSyncID, UUID(uuidString: "22222222-2222-2222-2222-222222222222"))
+        XCTAssertEqual(entries[1].alcoholPercent, 5)
+
+        let presets = try context.fetch(FetchDescriptor<DrinkPreset>())
+        XCTAssertEqual(presets.first?.starNumber, 1)
+        XCTAssertEqual(presets.first?.isInQuickLog, false)
+
+        let goals = try context.fetch(FetchDescriptor<DayGoal>(sortBy: [SortDescriptor(\.dayKey)]))
+        XCTAssertEqual(goals.map(\.goalML), [3300, 2500])
+        XCTAssertEqual(goals[0].weightKg, 72)
+        XCTAssertEqual(goals[0].workoutMinutes, 60)
+        XCTAssertEqual(goals[0].maxTempC, 31)
+        XCTAssertTrue(goals[0].isEstimate)
+    }
+
     /// Version 2: the old database gets the new table, empty, and it works.
     func testOldDatabaseGetsAnEmptyDayGoalTable() throws {
         var (container, url) = try openSample()
@@ -75,8 +97,8 @@ final class DatabaseUpgradeTests: XCTestCase {
     }
 
     /// A reminder, not a rule against changes: when this fails, a field changed.
-    /// A new optional field: just add it here. Anything else needs a new schema
-    /// version first (see `DrinkSchema.swift`), or real phones could lose data.
+    /// Any change, even a new optional field, needs a new schema version first
+    /// (see `DrinkSchema.swift`), or real phones couldn't open their database.
     func testDatabaseStructureDidNotChangeByAccident() {
         let schema = Schema(versionedSchema: DrinkSchemaV2.self)
         let found = Dictionary(uniqueKeysWithValues: schema.entities.map { entity in
@@ -90,5 +112,16 @@ final class DatabaseUpgradeTests: XCTestCase {
                                               "starNumber", "volumeML"])
         XCTAssertEqual(found["DayGoal"], ["coldML", "dayKey", "goalML", "heatML", "isEstimate", "maxTempC", "weightKg",
                                           "workoutML", "workoutMinutes"])
+    }
+
+    func testStoreFilesOnlyListsWhatExists() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        let store = folder.appendingPathComponent("default.store")
+        XCTAssertEqual(DrinkDatabase.storeFiles(at: store), [])
+        try Data().write(to: store)
+        try Data().write(to: URL(fileURLWithPath: store.path + "-wal"))
+        XCTAssertEqual(DrinkDatabase.storeFiles(at: store).map(\.lastPathComponent), ["default.store", "default.store-wal"])
     }
 }

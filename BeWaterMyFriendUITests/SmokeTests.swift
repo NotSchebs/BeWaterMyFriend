@@ -319,4 +319,14 @@ final class SmokeTests: XCTestCase {
         XCTAssertNotEqual(black.frame.minX, startX, "Holding and dragging should move the tile")
         assertAlive("editing with very large text")
     }
+
+    /// A database that can't be opened: a clear message, no crash, and no app behind it.
+    func testDatabaseProblemScreen() {
+        app.terminate()
+        app.launchArguments = ["-UITestMode", "-UITestDatabaseProblem"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Your drinks couldn't be opened"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.tabBars.firstMatch.exists)
+        assertAlive("showing the database problem")
+    }
 }

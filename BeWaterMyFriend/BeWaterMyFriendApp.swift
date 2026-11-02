@@ -4,37 +4,51 @@ import UserNotifications
 
 @main
 struct BeWaterMyFriendApp: App {
-    let container: ModelContainer
+    /// nil when the database can't be opened: the app then only explains that.
+    let container: ModelContainer?
+    private var databaseProblem = ""
     /// Kept alive here: the notification center only holds a weak reference.
-    private let notificationHandler: NotificationHandler
+    private var notificationHandler: NotificationHandler?
 
     init() {
-        if AppEnvironment.isUITest {
+        if AppEnvironment.simulatesDatabaseProblem {
+            container = nil
+            databaseProblem = "Test"
+        } else if AppEnvironment.isUITest {
             // Sample drinks in memory: the real database is never opened.
             container = PreviewData.container
             PaletteStore.shared = PaletteStore(defaults: AppEnvironment.testDefaults)
         } else {
             do {
-                container = try DrinkDatabase.makeContainer()
+                let opened = try DrinkDatabase.makeContainer()
+                container = opened
+                DefaultPresets.seedIfNeeded(in: opened.mainContext)
+                if let presets = try? opened.mainContext.fetch(FetchDescriptor<DrinkPreset>()),
+                   DrinkStars.migrateOldFavourites(presets) {
+                    try? opened.mainContext.save()
+                }
             } catch {
-                fatalError("Could not open the drink database: \(error)")
-            }
-            DefaultPresets.seedIfNeeded(in: container.mainContext)
-            if let presets = try? container.mainContext.fetch(FetchDescriptor<DrinkPreset>()),
-               DrinkStars.migrateOldFavourites(presets) {
-                try? container.mainContext.save()
+                container = nil
+                databaseProblem = String(describing: error)
             }
         }
-        notificationHandler = NotificationHandler(container: container)
-        UNUserNotificationCenter.current().delegate = notificationHandler
+        if let container {
+            let handler = NotificationHandler(container: container)
+            notificationHandler = handler
+            UNUserNotificationCenter.current().delegate = handler
+        }
     }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .defaultAppStorage(AppEnvironment.isUITest ? AppEnvironment.testDefaults : .standard)
+            if let container {
+                ContentView()
+                    .defaultAppStorage(AppEnvironment.isUITest ? AppEnvironment.testDefaults : .standard)
+                    .modelContainer(container)
+            } else {
+                DatabaseProblemView(details: databaseProblem)
+            }
         }
-        .modelContainer(container)
     }
 }
 
@@ -56,6 +70,11 @@ enum AppEnvironment {
     /// UI test for the black belt moment, which normally takes months to reach.
     static var showsBlackBeltForTest: Bool {
         isUITest && ProcessInfo.processInfo.arguments.contains("-UITestBlackBelt")
+    }
+
+    /// UI test for the screen shown when the database can't be opened.
+    static var simulatesDatabaseProblem: Bool {
+        isUITest && ProcessInfo.processInfo.arguments.contains("-UITestDatabaseProblem")
     }
 
     /// Wiped at every launch, so each test run starts from the defaults.
