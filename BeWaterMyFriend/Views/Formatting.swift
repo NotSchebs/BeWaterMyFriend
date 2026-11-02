@@ -27,10 +27,9 @@ enum Format {
         progress.formatted(.percent.precision(.fractionLength(0)))
     }
 
-    /// The Lock Screen ring fits three characters and cuts off the rest, without
-    /// shrinking ("48 %" and "157%" showed as "48…", "157…"): "48%", then "157".
+    /// For the Lock Screen ring: no space before the %, and never more than three
+    /// digits, because that's what fits (999 % would be 20 l on a 2 l goal).
     static func lockRingPercent(_ progress: Double) -> String {
-        let percent = Int((progress * 100).rounded())
-        return percent < 100 ? "\(percent)%" : "\(percent)"
+        "\(min(Int((progress * 100).rounded()), 999))%"
     }
 }

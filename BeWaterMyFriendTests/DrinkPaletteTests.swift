@@ -126,11 +126,12 @@ final class DrinkPaletteTests: XCTestCase {
         XCTAssertEqual(WidgetState.make(snapshot: decoded, pending: [], now: .now).palette, .dojo)
     }
 
-    func testLockScreenRingTextNeverGoesOverThreeCharacters() {
+    func testLockScreenRingTextAlwaysHasAPercentSignAndAtMostThreeDigits() {
         XCTAssertEqual(Format.lockRingPercent(0), "0%")
         XCTAssertEqual(Format.lockRingPercent(0.48), "48%")
-        XCTAssertEqual(Format.lockRingPercent(0.994), "99%")
-        XCTAssertEqual(Format.lockRingPercent(1), "100")
-        XCTAssertEqual(Format.lockRingPercent(1.57), "157")
+        XCTAssertEqual(Format.lockRingPercent(1), "100%")
+        XCTAssertEqual(Format.lockRingPercent(1.57), "157%")
+        XCTAssertEqual(Format.lockRingPercent(9.99), "999%")
+        XCTAssertEqual(Format.lockRingPercent(12), "999%")
     }
 }

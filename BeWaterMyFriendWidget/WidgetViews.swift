@@ -298,12 +298,16 @@ struct LockRingView: View {
     var state: WidgetState
 
     var body: some View {
-        Gauge(value: min(state.progress, 1)) {
-            Image(systemName: "drop.fill")
-        } currentValueLabel: {
-            Text(Format.lockRingPercent(state.progress))
-        }
-        .gaugeStyle(.accessoryCircularCapacity)
+        // The text is ours, not the gauge's value label: that one cut off "48 %"
+        // and "157%" and ignored shrinking. This fixed size fits any three digits.
+        Gauge(value: min(state.progress, 1)) { EmptyView() }
+            .gaugeStyle(.accessoryCircularCapacity)
+            .overlay {
+                Text(Format.lockRingPercent(state.progress))
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
     }
 }
 
