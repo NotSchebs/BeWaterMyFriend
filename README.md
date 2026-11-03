@@ -4,6 +4,10 @@ A dojo-themed hydration tracker for iPhone with a ninja-drop companion, built wi
 
 Mini-Challenge *KI-gestütztes Programmieren (kip)*, HS26 — Sébastien André Bagdasarianz.
 
+## How it started
+
+BeWaterMyFriend started as a school project: in the Mini-Challenge *KI-gestütztes Programmieren* (AI-assisted programming) we were asked to build an app together with an AI and report what we found. I designed the app and its logic, and Claude (Anthropic) implemented most of the code with me. That's why some commits list Claude as a co-author. It turned out well, so I decided to keep developing the app on my own after the course.
+
 > All goals and values in this app are estimates, not medical advice.
 
 ## Features
