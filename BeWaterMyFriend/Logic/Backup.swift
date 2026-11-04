@@ -227,6 +227,6 @@ enum Backup {
     }
 
     static func fileName(now: Date = .now) -> String {
-        "BeWaterMyFriend-backup-\(now.formatted(.iso8601.year().month().day()))"
+        "Sipsensei-backup-\(now.formatted(.iso8601.year().month().day()))"
     }
 }

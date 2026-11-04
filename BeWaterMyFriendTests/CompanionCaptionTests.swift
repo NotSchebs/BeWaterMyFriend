@@ -104,11 +104,9 @@ final class CompanionCaptionTests: XCTestCase {
         }
     }
 
-    func testBlackBeltSpeechIsTheFullQuote() {
-        XCTAssertEqual(CompanionLines.bruceLeeQuote,
-                       "Empty your mind. Be formless, shapeless, like water. You put water into a cup, it becomes the cup. "
-                       + "You put water into a bottle, it becomes the bottle. You put it into a teapot, it becomes the teapot. "
-                       + "Now water can flow or it can crash. Be water, my friend.")
+    func testBlackBeltQuoteIsTheLaoTzuLine() {
+        XCTAssertEqual(CompanionLines.laoTzuQuote,
+                       "The supreme good is like water, which nourishes all things without trying to.")
     }
 
     func testWordingVariants() {

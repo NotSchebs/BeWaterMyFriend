@@ -53,7 +53,7 @@ struct BackupSection: View {
                 message = "Imported \(Format.count(r.addedDrinks, "drink", "drinks")) and \(Format.count(r.addedPresets, "preset", "presets"))"
                     + (r.skippedDrinks > 0 ? " (\(r.skippedDrinks) already here)." : ".")
             } catch {
-                message = "That file isn't a BeWaterMyFriend backup."
+                message = "That file isn't a Sipsensei backup."
             }
         }
     }

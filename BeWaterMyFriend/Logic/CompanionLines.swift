@@ -30,7 +30,7 @@ enum CompanionLines {
         }
         switch progress {
         case ..<0.01: return "Your training begins. One sip at a time."
-        case ..<0.5: return "Flow like water, my friend."
+        case ..<0.5: return "Flow like water."
         case ..<1: return "More than halfway. Keep flowing."
         default: return "Goal reached. Well trained!"
         }
@@ -155,10 +155,10 @@ enum CompanionLines {
     // MARK: Black belt
 
     /// In martial arts the black belt is the beginning, so the screen says so and
-    /// then shows the quote the app is named after.
+    /// then shows a line about water from the Tao Te Ching (chapter 8).
     static let blackBeltLine = "Black belt is just the beginning"
 
-    static let bruceLeeQuote = "Empty your mind. Be formless, shapeless, like water. You put water into a cup, it becomes the cup. "
-        + "You put water into a bottle, it becomes the bottle. You put it into a teapot, it becomes the teapot. "
-        + "Now water can flow or it can crash. Be water, my friend."
+    /// One line from Stephen Mitchell's translation (1988), quoted with attribution.
+    /// Don't add the sentences that follow it in that translation.
+    static let laoTzuQuote = "The supreme good is like water, which nourishes all things without trying to."
 }

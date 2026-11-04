@@ -75,7 +75,7 @@ struct BeWaterMyFriendWidget: Widget {
         StaticConfiguration(kind: "BeWaterMyFriendWidget", provider: DrinkTimelineProvider()) { entry in
             DrinkWidgetView(state: entry.state)
         }
-        .configurationDisplayName("Be Water")
+        .configurationDisplayName("Sipsensei")
         .description("Today's ring and your ninja drop, with your starred drinks one tap away.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular])
         .contentMarginsDisabled()

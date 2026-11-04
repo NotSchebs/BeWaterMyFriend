@@ -443,11 +443,11 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "BeWaterMyFriend-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = BeWaterMyFriend;
-				INFOPLIST_KEY_NSCameraUsageDescription = "BeWaterMyFriend uses the camera only while you scan a drink's barcode.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "BeWaterMyFriend can read your weight and workouts from Apple Health to suggest a water goal.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "BeWaterMyFriend writes the drinks you log to Apple Health: water, caffeine, alcohol and known nutrients.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "BeWaterMyFriend uses your approximate location to get today's temperature, so hot or cold days can adjust your suggested water goal.";
+				INFOPLIST_KEY_CFBundleDisplayName = Sipsensei;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Sipsensei uses the camera only while you scan a drink's barcode.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Sipsensei can read your weight and workouts from Apple Health to suggest a water goal.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Sipsensei writes the drinks you log to Apple Health: water, caffeine, alcohol and known nutrients.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Sipsensei uses your approximate location to get today's temperature, so hot or cold days can adjust your suggested water goal.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -479,11 +479,11 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "BeWaterMyFriend-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = BeWaterMyFriend;
-				INFOPLIST_KEY_NSCameraUsageDescription = "BeWaterMyFriend uses the camera only while you scan a drink's barcode.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "BeWaterMyFriend can read your weight and workouts from Apple Health to suggest a water goal.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "BeWaterMyFriend writes the drinks you log to Apple Health: water, caffeine, alcohol and known nutrients.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "BeWaterMyFriend uses your approximate location to get today's temperature, so hot or cold days can adjust your suggested water goal.";
+				INFOPLIST_KEY_CFBundleDisplayName = Sipsensei;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Sipsensei uses the camera only while you scan a drink's barcode.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Sipsensei can read your weight and workouts from Apple Health to suggest a water goal.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Sipsensei writes the drinks you log to Apple Health: water, caffeine, alcohol and known nutrients.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Sipsensei uses your approximate location to get today's temperature, so hot or cold days can adjust your suggested water goal.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -587,7 +587,7 @@
 				DEVELOPMENT_TEAM = NWWYFZZWSP;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "BeWaterMyFriendWidget-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = BeWaterMyFriend;
+				INFOPLIST_KEY_CFBundleDisplayName = Sipsensei;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -615,7 +615,7 @@
 				DEVELOPMENT_TEAM = NWWYFZZWSP;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "BeWaterMyFriendWidget-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = BeWaterMyFriend;
+				INFOPLIST_KEY_CFBundleDisplayName = Sipsensei;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

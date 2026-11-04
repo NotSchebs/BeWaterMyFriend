@@ -71,7 +71,7 @@ struct SettingsView: View {
 
                 Section("About") {
                     NavigationLink("FAQ") { FAQView() }
-                    Text("BeWaterMyFriend tracks water, caffeine, alcohol and nutrients. All values are estimates, not medical advice.")
+                    Text("Sipsensei tracks water, caffeine, alcohol and nutrients. All values are estimates, not medical advice.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -100,7 +100,7 @@ struct SettingsView: View {
                     }
                 }
             if notificationsDenied {
-                Text("Notifications are turned off for BeWaterMyFriend. You can allow them in the iPhone's Settings app.")
+                Text("Notifications are turned off for Sipsensei. You can allow them in the iPhone's Settings app.")
                     .font(.footnote)
                     .foregroundStyle(.orange)
             }

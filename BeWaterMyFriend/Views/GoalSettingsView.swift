@@ -142,7 +142,7 @@ struct GoalRulesView: View {
             Section {
                 Toggle("Adjust for weather", isOn: $useWeather)
                 if locationDenied {
-                    Text("Location is turned off for BeWaterMyFriend. You can allow it in the iPhone's Settings app.")
+                    Text("Location is turned off for Sipsensei. You can allow it in the iPhone's Settings app.")
                         .font(.footnote)
                         .foregroundStyle(.orange)
                 }

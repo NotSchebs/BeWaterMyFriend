@@ -60,7 +60,7 @@ final class ReminderScheduler {
     private let center = UNUserNotificationCenter.current()
 
     private let messages = [
-        "Flow like water, my friend. Time for a sip.",
+        "Flow like water. Time for a sip.",
         "Your ninja drop is getting thirsty.",
         "A quick drink keeps the training going.",
         "Water break! One glass, then back to it.",
@@ -125,7 +125,7 @@ final class ReminderScheduler {
 
         for (index, time) in times.prefix(maxPending).enumerated() {
             let content = UNMutableNotificationContent()
-            content.title = "BeWaterMyFriend"
+            content.title = "Sipsensei"
             content.body = messages[index % messages.count]
             content.sound = .default
             content.categoryIdentifier = Self.categoryID

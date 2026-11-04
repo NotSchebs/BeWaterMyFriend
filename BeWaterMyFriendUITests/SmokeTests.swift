@@ -128,7 +128,7 @@ final class SmokeTests: XCTestCase {
         assertAlive("editing the Quick log")
     }
 
-    /// Congratulations, then the quote line by line, ending with "Be water, my friend."
+    /// Congratulations, then the quote line by line, ending with the Lao Tzu line.
     func testBlackBeltQuote() {
         app.terminate()
         app.launchArguments = ["-UITestMode", "-UITestBlackBelt"]
@@ -138,9 +138,9 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["New belt!"].exists)
         next.tap()
         XCTAssertTrue(app.staticTexts["Black belt is just the beginning"].waitForExistence(timeout: 5))
-        let quote = app.staticTexts.containing(NSPredicate(format: "label ENDSWITH 'Be water, my friend.'")).firstMatch
+        let quote = app.staticTexts.containing(NSPredicate(format: "label ENDSWITH 'without trying to.'")).firstMatch
         XCTAssertTrue(quote.waitForExistence(timeout: 10), "Should fade over to the quote on its own")
-        XCTAssertTrue(app.staticTexts["— Bruce Lee"].exists)
+        XCTAssertTrue(app.staticTexts["— Lao Tzu"].exists)
         let done = app.buttons["Keep flowing"]
         XCTAssertTrue(done.waitForExistence(timeout: 3))
         done.tap()

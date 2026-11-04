@@ -228,13 +228,17 @@ struct BlackBeltQuoteView: View {
                         .font(.title2.weight(.semibold))
                 case .quote:
                     VStack(spacing: 16) {
-                        Text(CompanionLines.bruceLeeQuote)
+                        Text(CompanionLines.laoTzuQuote)
                             // A named font: the app's rounded design would override a system serif.
                             .font(.custom("Georgia-Italic", size: 21, relativeTo: .title3))
                             .lineSpacing(6)
-                        Text("— Bruce Lee")
-                            .font(.custom("Georgia", size: 15, relativeTo: .subheadline))
-                            .foregroundStyle(.secondary)
+                        VStack(spacing: 4) {
+                            Text("— Lao Tzu")
+                                .font(.custom("Georgia", size: 15, relativeTo: .subheadline))
+                            Text("(trans. Stephen Mitchell)")
+                                .font(.custom("Georgia", size: 12, relativeTo: .caption))
+                        }
+                        .foregroundStyle(.secondary)
                     }
                 }
             }
