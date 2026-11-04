@@ -114,7 +114,12 @@ struct DrinkEditorView: View {
                             Text("Choose…").tag(DrinkCategory?.none)
                         }
                         ForEach(DrinkCategory.allCases) { category in
-                            Label(category.displayName, systemImage: category.symbolName).tag(DrinkCategory?.some(category))
+                            Label {
+                                Text(category.displayName)
+                            } icon: {
+                                CategoryIcon(category: category)
+                            }
+                            .tag(DrinkCategory?.some(category))
                         }
                     }
                     if draft.category.isPowderMix {
@@ -438,4 +443,22 @@ struct NutrientField: View {
 #Preview {
     DrinkEditorView(mode: .newEntry)
         .modelContainer(PreviewData.container)
+}
+
+/// A category's symbol in its drink colour, also inside menus: iOS draws menu
+/// icons in one colour unless the image already carries its colour, so the
+/// symbol is pre-coloured (`.alwaysOriginal`) with the palette's icon colour.
+struct CategoryIcon: View {
+    var category: DrinkCategory
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let color = UIColor(category.tint.iconColor)
+            .resolvedColor(with: UITraitCollection(userInterfaceStyle: scheme == .dark ? .dark : .light))
+        if let image = UIImage(systemName: category.symbolName)?.withTintColor(color, renderingMode: .alwaysOriginal) {
+            Image(uiImage: image)
+        } else {
+            Image(systemName: category.symbolName)
+        }
+    }
 }
