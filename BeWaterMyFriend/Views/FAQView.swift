@@ -6,7 +6,9 @@ enum FAQ {
 
     static let items: [(question: String, answer: String)] = [
         ("How is my goal calculated?",
-         "Manual: you set it. Suggested: your weight × 35 ml per kg, plus extra for today's workouts (1 l per hour by default) and for hot or cold days. Settings › Daily water goal shows the calculation; every number can be changed under \"Adjust the formula\". All values are estimates, not medical advice."),
+         "Manual: you set it. Suggested: your weight × 35 ml per kg, minus about 20 % from food, plus extra for today's workouts (500 ml for the first hour, less for each hour after) and for hot or cold days. Heat and workouts overlap, so the smaller one counts half. The suggestion stays at 4.5 l or less; on very long or hot days, drink to thirst and add some salt. Settings › Daily water goal shows the calculation; every number can be changed under \"Adjust the formula\". All values are estimates, not medical advice."),
+        ("Can you drink too much water?",
+         "Yes, though it's rare. Drinking much more than you lose, especially plain water during long exercise, can dilute the salt in your blood (hyponatremia). Signs include headache, nausea, confusion and cramps. Your body handles about a litre an hour: drink steadily and to thirst, and on long or hot days add a little salt. If you feel unwell, get medical help. The drop mentions it calmly when you drink a lot quickly; turn this off in Settings › Daily water goal. General information, not medical advice."),
         ("Why does a beer count less than water?",
          "Each drink counts with a percentage toward your water goal. Automatic: non-alcoholic drinks count fully, alcoholic drinks count their non-alcohol part (a 5 % beer counts 95 %). You can set your own percentage per drink or preset."),
         ("What does \"std. drinks\" mean?", standardDrink),

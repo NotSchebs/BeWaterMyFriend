@@ -9,6 +9,8 @@ struct CompanionView: View {
     /// Why the drop is in this mood, and until when (nil when calm).
     var reason: String? = nil
     var until: Date? = nil
+    /// A calm pace note (HydrationPace) that replaces the usual line.
+    var note: String? = nil
     /// Increases with every logged drink: a short gulp reaction.
     var reaction: Int = 0
     var belt: Belt
@@ -69,7 +71,7 @@ struct CompanionView: View {
     }
 
     private var message: String {
-        CompanionLines.todayMessage(mood: mood, progress: progress)
+        note ?? CompanionLines.todayMessage(mood: mood, progress: progress)
     }
 }
 

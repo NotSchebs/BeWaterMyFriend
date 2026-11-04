@@ -83,7 +83,7 @@ final class DayGoalsTests: XCTestCase {
         var rules = GoalRules()
         rules.mlPerKg = 35
         let suggested = DayGoalEstimate.make(isSuggested: true, currentGoalML: 3000, weightKg: 70, workoutMinutes: 60, rules: rules)
-        XCTAssertEqual(suggested.goalML, 2950, "1960 ml base + 1 l workout, rounded; today's 3 l doesn't matter")
+        XCTAssertEqual(suggested.goalML, 2450, "1960 ml base + 500 ml workout, rounded; today's 3 l doesn't matter")
         XCTAssertEqual(suggested.breakdown?.weightKg, 70)
         XCTAssertNil(suggested.breakdown?.maxTempC, "past temperatures aren't known")
         let manual = DayGoalEstimate.make(isSuggested: false, currentGoalML: 2500, weightKg: 70, workoutMinutes: 60, rules: rules)

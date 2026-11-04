@@ -26,17 +26,21 @@ enum SettingsKey {
     static let manualWeightKg = "manualWeightKg"
     static let goalMlPerKg = "goalMlPerKg"
     static let useWorkouts = "useWorkouts"
-    static let workoutMlPerHour = "workoutMlPerHour"
+    /// New key names since the 4 Nov formula, so values saved for the old
+    /// formula (e.g. 1000 ml per hour) don't carry over.
+    static let workoutMlPerHour = "workoutMlPerHour2"
     static let useWeather = "useWeather"
     static let heatThresholdC = "heatThresholdC"
-    static let heatExtraML = "heatExtraML"
-    static let heatMaxExtraML = "heatMaxExtraML"
+    static let heatExtraML = "heatExtraML2"
+    static let heatMaxExtraML = "heatMaxExtraML2"
     static let coldThresholdC = "coldThresholdC"
     static let coldExtraML = "coldExtraML"
     static let temperatureUnit = "temperatureUnit"
     /// `VolumeUnit` raw value. Missing = the region's unit.
     static let volumeUnit = "volumeUnit"
     static let goalBreakdown = "goalBreakdown"
+    /// The drop's notes on drinking a lot quickly or far past the goal (default on).
+    static let paceNotes = "paceNotes"
     /// Days before this are done for `DayGoalRecorder.fillMissing`.
     static let dayGoalsFilledUntil = "dayGoalsFilledUntil"
     static let selectedPalette = "selectedPalette"

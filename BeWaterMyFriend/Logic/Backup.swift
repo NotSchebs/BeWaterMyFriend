@@ -76,7 +76,7 @@ enum Backup {
         SettingsKey.goalMode, SettingsKey.weightFromHealth, SettingsKey.manualWeightKg, SettingsKey.goalMlPerKg,
         SettingsKey.useWorkouts, SettingsKey.workoutMlPerHour, SettingsKey.useWeather,
         SettingsKey.heatThresholdC, SettingsKey.heatExtraML, SettingsKey.heatMaxExtraML,
-        SettingsKey.coldThresholdC, SettingsKey.coldExtraML, SettingsKey.temperatureUnit, SettingsKey.volumeUnit,
+        SettingsKey.coldThresholdC, SettingsKey.coldExtraML, SettingsKey.temperatureUnit, SettingsKey.volumeUnit, SettingsKey.paceNotes,
     ]
 
     @MainActor

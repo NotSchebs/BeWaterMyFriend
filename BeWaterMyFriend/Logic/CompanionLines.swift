@@ -152,6 +152,12 @@ enum CompanionLines {
                      "\(percent) of your drinks: \(name). Good to know!"], seed: seed)
     }
 
+    // MARK: Drinking pace (HydrationPace)
+
+    nonisolated static let paceNote = "That's a lot in a short time. Your body handles about a litre an hour, so steady sips work better than big gulps."
+    nonisolated static let paceNoteAfterWorkout = "That's a lot in a short time. After a long workout, a drink with a little salt helps more than plain water."
+    nonisolated static let wellPastGoalNote = "You're well past today's goal, no need to keep going unless you're thirsty."
+
     // MARK: Black belt
 
     /// In martial arts the black belt is the beginning, so the screen says so and

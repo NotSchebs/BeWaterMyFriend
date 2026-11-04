@@ -6,6 +6,7 @@ struct GoalSection: View {
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.goalMode) private var goalMode = "manual"
     @AppStorage(SettingsKey.temperatureUnit) private var unitRaw = TemperatureUnit.celsius.rawValue
+    @AppStorage(SettingsKey.paceNotes) private var paceNotes = true
     private var service = GoalService.shared
 
     var body: some View {
@@ -17,7 +18,7 @@ struct GoalSection: View {
             .pickerStyle(.segmented)
 
             if goalMode == "manual" {
-                Stepper(value: volumeBinding($goalML, mlStep: 250), in: volumeStepperRange(500...6000), step: UnitStore.shared.unit.step(forML: 250)) {
+                Stepper(value: volumeBinding($goalML, mlStep: 250), in: volumeStepperRange(500...GoalCalculator.maximumManualML), step: UnitStore.shared.unit.step(forML: 250)) {
                     LabeledContent("Daily water goal", value: Format.volume(goalML))
                 }
             } else {
@@ -36,12 +37,15 @@ struct GoalSection: View {
                     GoalRulesView()
                 }
             }
+            Toggle("Drinking pace notes", isOn: $paceNotes)
+                .accessibilityIdentifier("paceNotesToggle")
         } header: {
             Text("Daily water goal")
         } footer: {
-            Text(goalMode == "manual"
-                 ? "An estimate, not medical advice. Choose what fits you."
-                 : "Calculated each day. An estimate, not medical advice; switch to Manual any time to set your own goal.")
+            Text((goalMode == "manual"
+                  ? "An estimate, not medical advice. Choose what fits you."
+                  : "Calculated each day. An estimate, not medical advice; switch to Manual any time to set your own goal.")
+                 + " Pace notes: the drop mentions it calmly when you drink more than \(Format.volume(HydrationPace.fastLimitML)) within an hour, or far past your goal.")
         }
         .onChange(of: goalMode) { _, mode in
             guard mode == "suggested" else { return }
@@ -76,6 +80,15 @@ struct GoalBreakdownRows: View {
             } else {
                 row("Weather (max \(unit.format(temp)))", "+ \(Format.volume(0))")
             }
+        }
+        if b.overlapML > 0 {
+            row("Heat and workout overlap", "− \(Format.volume(b.overlapML))")
+        }
+        if b.isCapped {
+            row("Limit (\(Format.volume(GoalCalculator.maximumSuggestedML)) at most)", "− \(Format.volume(b.capML))")
+            Text("Capped at \(Format.volume(GoalCalculator.maximumSuggestedML)). On very long or hot days, drink to thirst and add some salt.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -129,14 +142,14 @@ struct GoalRulesView: View {
             Section {
                 Toggle("Add workouts from Apple Health", isOn: $useWorkouts)
                 if useWorkouts {
-                    Stepper(value: volumeBinding($workoutMlPerHour, mlStep: 250), in: volumeStepperRange(250...2000), step: UnitStore.shared.unit.step(forML: 250)) {
-                        LabeledContent("Extra per hour", value: Format.volume(workoutMlPerHour))
+                    Stepper(value: volumeBinding($workoutMlPerHour, mlStep: 250), in: volumeStepperRange(250...1000), step: UnitStore.shared.unit.step(forML: 250)) {
+                        LabeledContent("Extra for the 1st hour", value: Format.volume(workoutMlPerHour))
                     }
                 }
             } header: {
                 Text("Workouts")
             } footer: {
-                Text("People typically sweat \(UnitStore.shared.unit == .ml ? "0.5 to 2 litres" : "\(Format.volume(500)) to \(Format.volume(2000))") per hour of exercise, more in heat.")
+                Text("People typically sweat \(UnitStore.shared.unit == .ml ? "0.5 to 2 litres" : "\(Format.volume(500)) to \(Format.volume(2000))") per hour of exercise, more in heat. Long sessions count less per hour (75 % for hours 2–3, then 50 %) and add at most \(Format.volume(GoalRules().workoutCapML)): meals bring back part of the loss, and drinking far more than you sweat isn't healthy.")
             }
 
             Section {
@@ -170,12 +183,13 @@ struct GoalRulesView: View {
             } header: {
                 Text("Weather")
             } footer: {
-                Text("Uses today's highest temperature where you are (approximate location, from Open-Meteo). On hot days the extra rises evenly with the temperature, up to \(unit.format(GoalRules().heatMaxC)). Cold also counts: the body makes more urine and you feel less thirsty.")
+                Text("Uses today's highest temperature where you are (approximate location, from Open-Meteo). On hot days the extra rises evenly with the temperature, up to \(unit.format(GoalRules().heatMaxC)). With a workout on a hot day, the larger extra counts fully and the smaller one half. Cold also counts: the body makes more urine and you feel less thirsty.")
             }
 
             Section("Sources") {
                 Text("EFSA Panel on Dietetic Products, Nutrition and Allergies (2010). Scientific Opinion on Dietary Reference Values for water. EFSA Journal 8(3):1459. About 20–30 % of water comes from food.")
                 Text("Mallett LJ et al. (2021). Total water intake by kilogram of body weight. Nutrition & Dietetics 78(5):496–505. Median for adults: 35.5 ml/kg (food and drinks). This is what people drink, not a minimum requirement.")
+                Text("Casa DJ et al. National Athletic Trainers' Association position statement: fluid replacement for the physically active. Sweat losses 0.5 to over 2.5 l per hour; don't drink more than you sweat; drink to thirst on long days and add some salt.")
                 Text("Orysiak J et al. (2025). Hydration of Workers in Thermal Environments—Practical Recommendation. Nutrients 18(1):64. In heat: 150–250 ml every 15–20 minutes while working (NIOSH/OSHA); drinks needed from about 25 °C outdoors or below 10 °C.")
             }
             .font(.footnote)

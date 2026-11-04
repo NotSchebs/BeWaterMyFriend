@@ -25,6 +25,7 @@ struct TodayView: View {
 
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
+    @AppStorage(SettingsKey.paceNotes) private var paceNotes = true
 
     /// Highest goal-day count ever reached; belts are based on it so they're never lost.
     @AppStorage(SettingsKey.dojoBestGoalDays) private var bestGoalDays = 0
@@ -127,6 +128,9 @@ struct TodayView: View {
         // seconds later must already count, so use the exact time here.
         let moodState = CompanionLogic.moodState(entries: entries, now: max(now, .now))
         let mood = moodState.mood
+        let paceNote = paceNotes ? HydrationPace.note(drinks: todaysEntries.map { ($0.timestamp, $0.hydrationML) },
+                                                      todayML: summary.goalFluidML, goalML: goalML,
+                                                      hadWorkout: hadWorkoutToday, now: max(now, .now)) : nil
 
         ScrollViewReader { scroller in
         List {
@@ -136,7 +140,8 @@ struct TodayView: View {
                 }
                 .overlay { SplashBurst(trigger: splashTrigger) }
                 CompanionView(progress: progress, layers: layers, mood: mood,
-                              reason: moodState.reason, until: moodState.until, reaction: reactionCount, belt: belt,
+                              reason: moodState.reason, until: moodState.until,
+                              note: paceNote.map(HydrationPace.text(for:)), reaction: reactionCount, belt: belt,
                               prestige: prestigeLevel, stats: stats,
                               goalDaysTowardBelt: goalDays) { showDojo = true }
             }
@@ -274,12 +279,17 @@ struct TodayView: View {
         awardedBeltRaw = Belt.white.rawValue
     }
 
+    /// Workout minutes are only known in suggested mode (read from Apple Health).
+    private var hadWorkoutToday: Bool {
+        GoalService.isSuggested() && (GoalService.shared.breakdown?.workoutMinutes ?? 0) > 0
+    }
+
     /// "Goal includes +1,000 ml for workouts · +500 ml for heat", when there are extras.
     private var goalExtrasText: String? {
         guard let b = GoalService.shared.breakdown else { return nil }
         var parts: [String] = []
-        if b.workoutML > 0 { parts.append("+\(Format.volume(b.workoutML)) for workouts") }
-        if b.heatML > 0 { parts.append("+\(Format.volume(b.heatML)) for heat") }
+        if b.countedWorkoutML > 0 { parts.append("+\(Format.volume(b.countedWorkoutML)) for workouts") }
+        if b.countedHeatML > 0 { parts.append("+\(Format.volume(b.countedHeatML)) for heat") }
         if b.coldML > 0 { parts.append("+\(Format.volume(b.coldML)) for cold") }
         return parts.isEmpty ? nil : "Goal includes " + parts.joined(separator: " · ")
     }
