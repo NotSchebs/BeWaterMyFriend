@@ -7,8 +7,14 @@ struct BackupSection: View {
     @Environment(\.modelContext) private var context
     @State private var exportDocument: BackupDocument?
     @State private var showExporter = false
+    /// One file picker for the section: SwiftUI handles only one reliably.
+    /// Kept apart from `showImporter`: SwiftUI sets that to false before the
+    /// result arrives, so the result must not depend on it.
+    @State private var importTarget = ImportTarget.backupFile
     @State private var showImporter = false
     @State private var message: String?
+
+    private enum ImportTarget { case backupFile, folder }
 
     var body: some View {
         Section {
@@ -23,6 +29,7 @@ struct BackupSection: View {
                 Label("Export backup", systemImage: "square.and.arrow.up")
             }
             Button {
+                importTarget = .backupFile
                 showImporter = true
             } label: {
                 Label("Import backup", systemImage: "square.and.arrow.down")
@@ -32,16 +39,25 @@ struct BackupSection: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            AutoBackupRows {
+                importTarget = .folder
+                showImporter = true
+            }
         } header: {
             Text("Backup")
         } footer: {
-            Text("Your drinks live only on this phone. Export a backup (e.g. to Files or iCloud Drive) to move to a new phone or restore after reinstalling. Importing adds what's missing and never deletes anything.")
+            Text("Your drinks live only on this phone. Export a backup (e.g. to Files or iCloud Drive) to move to a new phone or restore after reinstalling. Importing adds what's missing and never deletes anything. Automatic backups are written when you open the app, once a week, and the newest \(AutoBackup.keep) are kept.")
         }
         .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: .json,
                       defaultFilename: Backup.fileName()) { result in
             if case .success = result { message = "Backup saved." }
         }
-        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
+        .fileImporter(isPresented: $showImporter,
+                      allowedContentTypes: importTarget == .folder ? [.folder] : [.json]) { result in
+            if importTarget == .folder {
+                chooseFolder(result)
+                return
+            }
             guard case .success(let url) = result else { return }
             let access = url.startAccessingSecurityScopedResource()
             defer { if access { url.stopAccessingSecurityScopedResource() } }
@@ -54,6 +70,93 @@ struct BackupSection: View {
                     + (r.skippedDrinks > 0 ? " (\(r.skippedDrinks) already here)." : ".")
             } catch {
                 message = "That file isn't a Sipsensei backup."
+            }
+        }
+    }
+
+    private func chooseFolder(_ result: Result<URL, Error>) {
+        let defaults = UserDefaults.standard
+        guard case .success(let url) = result else {
+            // Cancelled without a folder: the switch goes back off.
+            if defaults.string(forKey: SettingsKey.autoBackupFolderName)?.isEmpty ?? true {
+                defaults.set(false, forKey: SettingsKey.autoBackupEnabled)
+            }
+            return
+        }
+        do {
+            defaults.set(try AutoBackup.bookmark(for: url), forKey: SettingsKey.autoBackupBookmark)
+            defaults.set(url.lastPathComponent, forKey: SettingsKey.autoBackupFolderName)
+            // Write one right away, so a folder without write access shows up now.
+            AutoBackup.runIfDue(context: context, defaults: defaults, force: true)
+        } catch {
+            defaults.set("Couldn't use that folder. Try another one.", forKey: SettingsKey.autoBackupError)
+        }
+    }
+}
+
+/// The automatic backup switch, its folder and status (AutoBackup).
+struct AutoBackupRows: View {
+    @Environment(\.modelContext) private var context
+    @AppStorage(SettingsKey.autoBackupEnabled) private var enabled = false
+    @AppStorage(SettingsKey.autoBackupFolderName) private var folderName = ""
+    @AppStorage(SettingsKey.autoBackupLastSuccess) private var lastSuccess = 0.0
+    @AppStorage(SettingsKey.autoBackupError) private var errorText = ""
+    var chooseFolder: () -> Void
+    @State private var showInfo = false
+    @State private var kind: AutoBackup.FolderKind?
+
+    var body: some View {
+        // The (i) sits next to the switch, not inside its label: a button in a
+        // Toggle's label can swallow the taps meant for the switch.
+        HStack(spacing: 6) {
+            Text("Automatic backup")
+            Button {
+                withAnimation { showInfo.toggle() }
+            } label: {
+                Image(systemName: "info.circle")
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("About automatic backups")
+            Spacer()
+            Toggle("Automatic backup", isOn: $enabled)
+                .labelsHidden()
+                .accessibilityIdentifier("autoBackupToggle")
+        }
+        .task(id: folderName) { kind = AutoBackup.folderKind() }
+        .onChange(of: enabled) { _, on in
+            if on && folderName.isEmpty { chooseFolder() }
+        }
+        if showInfo {
+            Text("Choose a folder in iCloud Drive or another cloud service in Files. A folder \"On My iPhone\" is lost together with the phone, and the app's own folder is deleted when you delete the app.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        if enabled {
+            Button {
+                chooseFolder()
+            } label: {
+                LabeledContent(folderName.isEmpty ? "Choose folder" : "Folder") {
+                    // The app's own folder is "Documents" inside, but Files shows it as the app's name.
+                    Text(kind == .thisApp ? "Sipsensei (on this iPhone)" : folderName)
+                }
+            }
+            if kind == .thisApp {
+                Label("This folder is deleted with the app. Choose iCloud Drive or another cloud folder.", systemImage: "exclamationmark.triangle")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+            }
+            if !folderName.isEmpty {
+                LabeledContent("Last backup", value: lastSuccess > 0
+                               ? Date(timeIntervalSince1970: lastSuccess).formatted(date: .abbreviated, time: .shortened)
+                               : "Not yet")
+                Button("Back up now", systemImage: "arrow.clockwise") {
+                    AutoBackup.runIfDue(context: context, force: true)
+                }
+            }
+            if !errorText.isEmpty {
+                Label(errorText, systemImage: "exclamationmark.triangle")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
             }
         }
     }

@@ -18,7 +18,9 @@ enum BackgroundJobs {
         try? await Task.sleep(for: .seconds(2))
         await ReminderScheduler.shared.reschedule(context: context)
         WidgetBridge.publish(context: context)
-        try? await Task.sleep(for: .seconds(55))
+        try? await Task.sleep(for: .seconds(2))
+        AutoBackup.runIfDue(context: context)  // weekly, if turned on
+        try? await Task.sleep(for: .seconds(53))
         while !Task.isCancelled {
             await syncHealth(context: context)
             await GoalService.shared.refresh()  // new workouts, a new day (weather is cached)

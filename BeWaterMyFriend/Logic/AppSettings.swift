@@ -39,6 +39,12 @@ enum SettingsKey {
     /// `VolumeUnit` raw value. Missing = the region's unit.
     static let volumeUnit = "volumeUnit"
     static let goalBreakdown = "goalBreakdown"
+    /// Automatic backups (AutoBackup). Only for this phone, so not in backups.
+    static let autoBackupEnabled = "autoBackupEnabled"
+    static let autoBackupBookmark = "autoBackupBookmark"
+    static let autoBackupFolderName = "autoBackupFolderName"
+    static let autoBackupLastSuccess = "autoBackupLastSuccess"
+    static let autoBackupError = "autoBackupError"
     /// The drop's notes on drinking a lot quickly or far past the goal (default on).
     static let paceNotes = "paceNotes"
     /// Days before this are done for `DayGoalRecorder.fillMissing`.
