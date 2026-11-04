@@ -72,6 +72,7 @@ struct DrinkWidgetView: View {
 
 struct SipSenseiWidget: Widget {
     var body: some WidgetConfiguration {
+        // Old app name on purpose: changing the kind removes placed widgets (kept on 5 Nov).
         StaticConfiguration(kind: "BeWaterMyFriendWidget", provider: DrinkTimelineProvider()) { entry in
             DrinkWidgetView(state: entry.state)
         }

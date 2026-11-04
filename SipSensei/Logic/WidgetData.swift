@@ -65,6 +65,7 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
 
 /// The shared folder.
 nonisolated enum WidgetStore {
+    /// Old app name on purpose: installed widgets share this App Group (kept on 5 Nov).
     static let groupID = "group.com.notschebs.BeWaterMyFriend"
     private static let snapshotKey = "widgetSnapshot"
     private static let pendingKey = "widgetPendingDrinks"

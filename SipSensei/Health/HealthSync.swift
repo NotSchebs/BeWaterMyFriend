@@ -23,6 +23,7 @@ final class HealthSync {
     static let shared = HealthSync()
 
     /// Custom metadata key holding the entry's sync ID (custom keys must not start with "HK").
+    /// Old app name on purpose: every drink already in Health carries this key (kept on 5 Nov).
     static let entryIDKey = "BeWaterMyFriendEntryID"
 
     private let store = HKHealthStore()
