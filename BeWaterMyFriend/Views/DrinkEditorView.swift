@@ -162,7 +162,7 @@ struct DrinkEditorView: View {
                         let grams = DrinkMath.alcoholGrams(volumeML: draft.volumeML, alcoholPercent: draft.alcoholPercent)
                         if grams > 0 {
                             LabeledContent("Estimated",
-                                           value: "\(Format.amount(grams, unit: "g")) · \(Format.standardDrinks(DrinkMath.standardDrinks(alcoholGrams: grams))) std drinks")
+                                           value: String(localized: "\(Format.amount(grams, unit: "g")) · \(Format.standardDrinks(DrinkMath.standardDrinks(alcoholGrams: grams))) std. drinks"))
                         }
                     }
                 }
@@ -202,11 +202,11 @@ struct DrinkEditorView: View {
                 Button(QuickLogRules.isFull(presets) ? "Save" : "Add to Quick log") { save(addToQuickLog: true) }
                 Button("Not now", role: .cancel) { save(addToQuickLog: false) }
             } message: {
-                Text(QuickLogRules.isFull(presets)
-                     ? "Your Quick log is full (\(QuickLogRules.maxItems) drinks). It will be in search and under All drink presets in the Quick log's edit mode, where you can swap it into the Quick log."
-                     : "Then it's one tap next time.")
+                QuickLogRules.isFull(presets)
+                    ? Text("Your Quick log is full (\(QuickLogRules.maxItems) drinks). It will be in search and under All drink presets in the Quick log's edit mode, where you can swap it into the Quick log.")
+                    : Text("Then it's one tap next time.")
             }
-            .confirmationDialog("Delete this \(mode.isPreset ? "preset" : "drink")?",
+            .confirmationDialog(mode.isPreset ? "Delete this preset?" : "Delete this drink?",
                                 isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("Delete", role: .destructive) { delete() }
             }
@@ -238,7 +238,7 @@ struct DrinkEditorView: View {
     private var nutrientSections: some View {
         ForEach(Nutrient.Group.allCases, id: \.self) { group in
             Section {
-                DisclosureGroup(group.rawValue) {
+                DisclosureGroup(group.title) {
                     ForEach(Nutrient.allCases.filter { $0.group == group }) { nutrient in
                         NutrientField(nutrient: nutrient,
                                       value: $draft.nutrientsPer100ml[nutrient],
@@ -258,12 +258,12 @@ struct DrinkEditorView: View {
 
     private var title: String {
         switch mode {
-        case .newEntry: "New drink"
-        case .scanned: "Scanned drink"
-        case .prefilled: "New drink"
-        case .editEntry: "Edit drink"
-        case .newPreset: "New preset"
-        case .editPreset: "Edit preset"
+        case .newEntry: String(localized: "New drink")
+        case .scanned: String(localized: "Scanned drink")
+        case .prefilled: String(localized: "New drink")
+        case .editEntry: String(localized: "Edit drink")
+        case .newPreset: String(localized: "New preset")
+        case .editPreset: String(localized: "Edit preset")
         }
     }
 
@@ -294,7 +294,7 @@ struct DrinkEditorView: View {
                 .padding(.leading, 4)
                 .padding(.trailing, 16)
             SpeechBubble(text: draft.needsType
-                         ? "What kind of drink is it? Choose a type and I'll show you."
+                         ? String(localized: "What kind of drink is it? Choose a type and I'll show you.")
                          : Self.previewText(before: before, after: after, ml: ml,
                                             progressBefore: progressBefore, progressAfter: progressAfter))
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -310,20 +310,20 @@ struct DrinkEditorView: View {
     static func previewText(before: CompanionMood, after: CompanionMood, ml: Double,
                             progressBefore: Double? = nil, progressAfter: Double? = nil) -> String {
         guard after != before else {
-            guard ml > 0 else { return "This won't count toward your goal." }
+            guard ml > 0 else { return String(localized: "This won't count toward your goal.") }
             if let progressBefore, let progressAfter {
-                if progressBefore < 1 && progressAfter >= 1 { return "This gets us to the goal! Osu!" }
-                if progressAfter < 1 { return "+\(Format.volume(ml)). We'd be at \(Format.percent(progressAfter))." }
+                if progressBefore < 1 && progressAfter >= 1 { return String(localized: "This gets us to the goal! Osu!") }
+                if progressAfter < 1 { return String(localized: "+\(Format.volume(ml)). We'd be at \(Format.percent(progressAfter)).") }
             }
-            return "This adds \(Format.volume(ml)) toward your goal."
+            return String(localized: "This adds \(Format.volume(ml)) toward your goal.")
         }
         switch after {
-        case .drunk: return "Whoa, this would make me properly drunk. Maybe a water first?"
-        case .tipsy: return "This will make me a bit tipsy."
-        case .hyper: return "Caffeine! This will make me hyper."
-        case .strong: return "Protein! Time to flex."
-        case .charged: return "Electrolytes! I'll be fully charged."
-        case .calm: return "This adds \(Format.volume(ml)) toward your goal."
+        case .drunk: return String(localized: "Whoa, this would make me properly drunk. Maybe a water first?")
+        case .tipsy: return String(localized: "This will make me a bit tipsy.")
+        case .hyper: return String(localized: "Caffeine! This will make me hyper.")
+        case .strong: return String(localized: "Protein! Time to flex.")
+        case .charged: return String(localized: "Electrolytes! I'll be fully charged.")
+        case .calm: return String(localized: "This adds \(Format.volume(ml)) toward your goal.")
         }
     }
 

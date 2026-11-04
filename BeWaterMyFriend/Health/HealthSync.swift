@@ -75,7 +75,7 @@ final class HealthSync {
         // Never sync while the permission screen is open or unanswered: every
         // type would look "not allowed" and nothing would be written.
         guard await hasAnsweredPermission() else {
-            if ignoreDelay { lastResult = "Allow access to Apple Health first." }
+            if ignoreDelay { lastResult = String(localized: "Allow access to Apple Health first.") }
             return
         }
 
@@ -107,8 +107,8 @@ final class HealthSync {
             if manual || written > 0 {
                 let pending = try context.fetch(Self.candidates(now: now)).filter(\.needsHealthWrite).count
                 lastResult = written > 0
-                    ? "Wrote \(written) \(written == 1 ? "drink" : "drinks") to Apple Health."
-                    : (pending == 0 ? "Nothing waiting. Apple Health is up to date." : "Some drinks couldn't be written. Check Health access in Settings.")
+                    ? String(localized: "Wrote \(written) drinks to Apple Health.")
+                    : (pending == 0 ? String(localized: "Nothing waiting. Apple Health is up to date.") : String(localized: "Some drinks couldn't be written. Check Health access in Settings."))
             }
         } catch {
             lastError = error.localizedDescription

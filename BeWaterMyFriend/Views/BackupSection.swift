@@ -23,7 +23,7 @@ struct BackupSection: View {
                     exportDocument = BackupDocument(data: try Backup.encode(Backup.make(context: context)))
                     showExporter = true
                 } catch {
-                    message = "Couldn't create the backup: \(error.localizedDescription)"
+                    message = String(localized: "Couldn't create the backup: \(error.localizedDescription)")
                 }
             } label: {
                 Label("Export backup", systemImage: "square.and.arrow.up")
@@ -50,7 +50,7 @@ struct BackupSection: View {
         }
         .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: .json,
                       defaultFilename: Backup.fileName()) { result in
-            if case .success = result { message = "Backup saved." }
+            if case .success = result { message = String(localized: "Backup saved.") }
         }
         .fileImporter(isPresented: $showImporter,
                       allowedContentTypes: importTarget == .folder ? [.folder] : [.json]) { result in
@@ -66,10 +66,13 @@ struct BackupSection: View {
                 let r = try Backup.restore(file, into: context)
                 PaletteStore.shared.reload()
                 UnitStore.shared.reload()
-                message = "Imported \(Format.count(r.addedDrinks, "drink", "drinks")) and \(Format.count(r.addedPresets, "preset", "presets"))"
-                    + (r.skippedDrinks > 0 ? " (\(r.skippedDrinks) already here)." : ".")
+                let drinks = String(localized: "\(r.addedDrinks) drinks")
+                let presets = String(localized: "\(r.addedPresets) presets")
+                message = r.skippedDrinks > 0
+                    ? String(localized: "Imported \(drinks) and \(presets) (\(r.skippedDrinks) already here).")
+                    : String(localized: "Imported \(drinks) and \(presets).")
             } catch {
-                message = "That file isn't a Sipsensei backup."
+                message = String(localized: "That file isn't a Sipsensei backup.")
             }
         }
     }
@@ -89,7 +92,7 @@ struct BackupSection: View {
             // Write one right away, so a folder without write access shows up now.
             AutoBackup.runIfDue(context: context, defaults: defaults, force: true)
         } catch {
-            defaults.set("Couldn't use that folder. Try another one.", forKey: SettingsKey.autoBackupError)
+            defaults.set(String(localized: "Couldn't use that folder. Try another one."), forKey: SettingsKey.autoBackupError)
         }
     }
 }
@@ -137,7 +140,7 @@ struct AutoBackupRows: View {
             } label: {
                 LabeledContent(folderName.isEmpty ? "Choose folder" : "Folder") {
                     // The app's own folder is "Documents" inside, but Files shows it as the app's name.
-                    Text(kind == .thisApp ? "Sipsensei (on this iPhone)" : folderName)
+                    Text(kind == .thisApp ? String(localized: "Sipsensei (on this iPhone)") : folderName)
                 }
             }
             if kind == .thisApp {
@@ -148,7 +151,7 @@ struct AutoBackupRows: View {
             if !folderName.isEmpty {
                 LabeledContent("Last backup", value: lastSuccess > 0
                                ? Date(timeIntervalSince1970: lastSuccess).formatted(date: .abbreviated, time: .shortened)
-                               : "Not yet")
+                               : String(localized: "Not yet"))
                 Button("Back up now", systemImage: "arrow.clockwise") {
                     AutoBackup.runIfDue(context: context, force: true)
                 }

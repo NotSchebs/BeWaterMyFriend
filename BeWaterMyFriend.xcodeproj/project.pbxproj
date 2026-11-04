@@ -59,6 +59,7 @@
 		A1000000000000000000003A /* Exceptions for "BeWaterMyFriend" folder in "BeWaterMyFriendWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Localizable.xcstrings,
 				Logic/AppSettings.swift,
 				Logic/ColorContrast.swift,
 				Logic/CompanionLines.swift,
@@ -283,6 +284,8 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
+				"de-CH",
 			);
 			mainGroup = A10000000000000000000002;
 			minimizedProjectReferenceProxies = 1;

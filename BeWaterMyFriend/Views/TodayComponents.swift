@@ -50,7 +50,7 @@ struct StatTileRow<Content: View>: View {
 }
 
 struct StatTile: View {
-    var title: String
+    var title: LocalizedStringKey
     var value: String
     var symbol: String
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -384,7 +384,7 @@ struct QuickLogGrid: View {
 
     /// ", star 1 on the widgets" for the top three, otherwise nothing.
     private static func starLabel(_ index: Int) -> String {
-        index < DrinkStars.maxStars ? ", star \(index + 1) on the widgets" : ""
+        index < DrinkStars.maxStars ? String(localized: ", star \(index + 1) on the widgets") : ""
     }
 
     private func tile(_ preset: DrinkPreset, index: Int) -> some View {
@@ -613,8 +613,8 @@ struct EntryRow: View {
         var parts = [showsDate
             ? entry.timestamp.formatted(date: .abbreviated, time: .shortened)
             : entry.timestamp.formatted(date: .omitted, time: .shortened)]
-        if entry.caffeineMg > 0 { parts.append(Format.mg(entry.caffeineMg) + " caffeine") }
-        if let abv = entry.alcoholPercent, abv > 0 { parts.append("\(abv.formatted()) % alc.") }
+        if entry.caffeineMg > 0 { parts.append(String(localized: "\(Format.mg(entry.caffeineMg)) caffeine")) }
+        if let abv = entry.alcoholPercent, abv > 0 { parts.append(String(localized: "\(abv.formatted()) % alc.")) }
         return parts.joined(separator: " · ")
     }
 }

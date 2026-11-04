@@ -40,17 +40,17 @@ nonisolated enum DrinkTint: CaseIterable, Hashable, Sendable {
     /// Name shown in the colour legend.
     var displayName: String {
         switch self {
-        case .water: "Water"
-        case .coffee: "Coffee"
-        case .tea: "Tea"
-        case .juice: "Juice"
-        case .soda: "Soft drinks"
-        case .energy: "Energy drinks"
-        case .milk: "Milk & protein"
-        case .electrolytes: "Electrolytes & sports"
-        case .beer: "Beer"
-        case .wine: "Wine"
-        case .spirits: "Spirits & cocktails"
+        case .water: String(localized: "Water")
+        case .coffee: String(localized: "Coffee")
+        case .tea: String(localized: "Tea")
+        case .juice: String(localized: "Juice")
+        case .soda: String(localized: "Soft drinks")
+        case .energy: String(localized: "Energy drinks")
+        case .milk: String(localized: "Milk & protein")
+        case .electrolytes: String(localized: "Electrolytes & sports")
+        case .beer: String(localized: "Beer")
+        case .wine: String(localized: "Wine")
+        case .spirits: String(localized: "Spirits & cocktails")
         }
     }
 }
@@ -116,27 +116,27 @@ enum CompanionLogic {
         let drunkDrinks = within(drunkWindow).map { ($0.timestamp, DrinkMath.standardDrinks(alcoholGrams: $0.alcoholGrams)) }
         let drunkTotal = drunkDrinks.reduce(0) { $0 + $1.1 }
         if drunkTotal >= drunkStandardDrinks {
-            return MoodState(mood: .drunk, reason: "\(Format.standardDrinks(drunkTotal)) std. drinks in the last 3 h",
+            return MoodState(mood: .drunk, reason: String(localized: "\(Format.standardDrinks(drunkTotal)) std. drinks in the last 3 h"),
                              until: endTime(drunkDrinks, threshold: drunkStandardDrinks, window: drunkWindow))
         }
         let tipsyDrinks = within(tipsyWindow).map { ($0.timestamp, DrinkMath.standardDrinks(alcoholGrams: $0.alcoholGrams)) }
         let tipsyTotal = tipsyDrinks.reduce(0) { $0 + $1.1 }
         if tipsyTotal >= tipsyStandardDrinks {
-            return MoodState(mood: .tipsy, reason: "\(Format.standardDrinks(tipsyTotal)) std. drinks in the last 2 h",
+            return MoodState(mood: .tipsy, reason: String(localized: "\(Format.standardDrinks(tipsyTotal)) std. drinks in the last 2 h"),
                              until: endTime(tipsyDrinks, threshold: tipsyStandardDrinks, window: tipsyWindow))
         }
         let caffeine = within(caffeineWindow).map { ($0.timestamp, $0.caffeineMg) }
         let caffeineTotal = caffeine.reduce(0) { $0 + $1.1 }
         if caffeineTotal >= hyperCaffeineMg {
-            return MoodState(mood: .hyper, reason: "\(Format.mg(caffeineTotal)) caffeine in the last 3 h",
+            return MoodState(mood: .hyper, reason: String(localized: "\(Format.mg(caffeineTotal)) caffeine in the last 3 h"),
                              until: endTime(caffeine, threshold: hyperCaffeineMg, window: caffeineWindow))
         }
         let powders = within(powderWindow)
         if let protein = powders.filter({ $0.category == .proteinShake || $0.category == .proteinDrink }).map(\.timestamp).max() {
-            return MoodState(mood: .strong, reason: "Protein in the last hour", until: protein.addingTimeInterval(powderWindow))
+            return MoodState(mood: .strong, reason: String(localized: "Protein in the last hour"), until: protein.addingTimeInterval(powderWindow))
         }
         if let electro = powders.filter({ $0.category == .electrolytes }).map(\.timestamp).max() {
-            return MoodState(mood: .charged, reason: "Electrolytes in the last hour", until: electro.addingTimeInterval(powderWindow))
+            return MoodState(mood: .charged, reason: String(localized: "Electrolytes in the last hour"), until: electro.addingTimeInterval(powderWindow))
         }
         return MoodState(mood: .calm)
     }
@@ -204,21 +204,21 @@ enum CompanionLogic {
         var parts: [String] = []
         let amount = Format.volume(day.goalFluidML)
         if day.goalReached(goalML: goalML) {
-            parts.append(CompanionLines.pick(["Goal reached with \(amount). Well trained!",
-                                              "\(amount), goal reached. A good day in the dojo!",
-                                              "We made it: \(amount). Osu!"], seed: seed))
+            parts.append(CompanionLines.pick([String(localized: "Goal reached with \(amount). Well trained!"),
+                                              String(localized: "\(amount), goal reached. A good day in the dojo!"),
+                                              String(localized: "We made it: \(amount). Osu!")], seed: seed))
         } else {
             let missing = Format.volume(max(goalML - day.goalFluidML, 0))
-            parts.append(CompanionLines.pick(["\(missing) short of the goal.",
-                                              "Only \(missing) missing to the goal.",
-                                              "\(missing) away from the goal. Next time!"], seed: seed))
+            parts.append(CompanionLines.pick([String(localized: "\(missing) short of the goal."),
+                                              String(localized: "Only \(missing) missing to the goal."),
+                                              String(localized: "\(missing) away from the goal. Next time!")], seed: seed))
         }
         if day.standardDrinks >= drunkStandardDrinks {
             let std = Format.standardDrinks(day.standardDrinks)
-            parts.append(CompanionLines.pick(["A party day: \(std) std. drinks.", "\(std) std. drinks… my head still spins."], seed: seed))
+            parts.append(CompanionLines.pick([String(localized: "A party day: \(std) std. drinks."), String(localized: "\(std) std. drinks… my head still spins.")], seed: seed))
         } else if day.caffeineMg >= 200 {
             let mg = Format.mg(day.caffeineMg)
-            parts.append(CompanionLines.pick(["Lots of caffeine: \(mg).", "\(mg) caffeine. I was buzzing!"], seed: seed))
+            parts.append(CompanionLines.pick([String(localized: "Lots of caffeine: \(mg)."), String(localized: "\(mg) caffeine. I was buzzing!")], seed: seed))
         }
         return parts.joined(separator: " ")
     }

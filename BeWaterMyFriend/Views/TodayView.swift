@@ -288,10 +288,11 @@ struct TodayView: View {
     private var goalExtrasText: String? {
         guard let b = GoalService.shared.breakdown else { return nil }
         var parts: [String] = []
-        if b.countedWorkoutML > 0 { parts.append("+\(Format.volume(b.countedWorkoutML)) for workouts") }
-        if b.countedHeatML > 0 { parts.append("+\(Format.volume(b.countedHeatML)) for heat") }
-        if b.coldML > 0 { parts.append("+\(Format.volume(b.coldML)) for cold") }
-        return parts.isEmpty ? nil : "Goal includes " + parts.joined(separator: " · ")
+        if b.countedWorkoutML > 0 { parts.append(String(localized: "+\(Format.volume(b.countedWorkoutML)) for workouts")) }
+        if b.countedHeatML > 0 { parts.append(String(localized: "+\(Format.volume(b.countedHeatML)) for heat")) }
+        if b.coldML > 0 { parts.append(String(localized: "+\(Format.volume(b.coldML)) for cold")) }
+        let list = parts.joined(separator: " · ")
+        return parts.isEmpty ? nil : String(localized: "Goal includes \(list)")
     }
 
     /// iOS drops sheets that are presented while the app is still coming to

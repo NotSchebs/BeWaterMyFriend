@@ -29,23 +29,23 @@ nonisolated enum DrinkCategory: String, Codable, CaseIterable, Identifiable, Sen
 
     var displayName: String {
         switch self {
-        case .water: "Water"
-        case .sparklingWater: "Sparkling water"
-        case .tea: "Tea"
-        case .coffee: "Coffee"
-        case .juice: "Juice"
-        case .softDrink: "Soft drink"
-        case .energyDrink: "Energy drink"
-        case .milk: "Milk"
-        case .sportsDrink: "Sports drink"
-        case .electrolytes: "Electrolytes"
-        case .proteinShake: "Protein shake (powder)"
-        case .proteinDrink: "Protein drink"
-        case .beer: "Beer"
-        case .wine: "Wine"
-        case .spirits: "Spirits"
-        case .cocktail: "Cocktail"
-        case .other: "Other"
+        case .water: String(localized: "Water")
+        case .sparklingWater: String(localized: "Sparkling water")
+        case .tea: String(localized: "Tea")
+        case .coffee: String(localized: "Coffee")
+        case .juice: String(localized: "Juice")
+        case .softDrink: String(localized: "Soft drink")
+        case .energyDrink: String(localized: "Energy drink")
+        case .milk: String(localized: "Milk")
+        case .sportsDrink: String(localized: "Sports drink")
+        case .electrolytes: String(localized: "Electrolytes")
+        case .proteinShake: String(localized: "Protein shake (powder)")
+        case .proteinDrink: String(localized: "Protein drink")
+        case .beer: String(localized: "Beer")
+        case .wine: String(localized: "Wine")
+        case .spirits: String(localized: "Spirits")
+        case .cocktail: String(localized: "Cocktail")
+        case .other: String(localized: "Other")
         }
     }
 

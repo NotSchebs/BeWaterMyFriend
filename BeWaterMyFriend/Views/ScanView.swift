@@ -222,9 +222,9 @@ struct ScanCompanion: View {
 
     private var text: String {
         switch phase {
-        case .searching: "Looking for a barcode…"
-        case .found: "Found it!"
-        case .confused: "Hmm, I couldn't find that one."
+        case .searching: String(localized: "Looking for a barcode…")
+        case .found: String(localized: "Found it!")
+        case .confused: String(localized: "Hmm, I couldn't find that one.")
         }
     }
 }

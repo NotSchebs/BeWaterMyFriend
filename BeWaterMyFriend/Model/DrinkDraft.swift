@@ -51,41 +51,41 @@ struct DrinkDraft {
         barcode = product.barcode
         needsType = product.category == .other  // the database didn't say what it is
         var notes = [product.hasNutrients
-            ? "From Open Food Facts. Check the values, especially caffeine, before saving."
-            : "Open Food Facts knows this barcode but has no nutrition data for it. Add values from the label if you like; they'll be remembered for this barcode."]
-        if product.name.isEmpty { notes.append("It has no name there, so please enter one.") }
-        if needsType { notes.append("Please choose the type of drink.") }
+            ? String(localized: "From Open Food Facts. Check the values, especially caffeine, before saving.")
+            : String(localized: "Open Food Facts knows this barcode but has no nutrition data for it. Add values from the label if you like; they'll be remembered for this barcode.")]
+        if product.name.isEmpty { notes.append(String(localized: "It has no name there, so please enter one.")) }
+        if needsType { notes.append(String(localized: "Please choose the type of drink.")) }
         if let package = product.packageVolumeML, package != product.suggestedVolumeML {
-            notes.append("Package: \(Int(package)) ml.")
+            notes.append(String(localized: "Package: \(Int(package)) ml."))
         }
         if product.nutrientsPer100ml.caffeineMg == nil, product.category.oftenHasCaffeine {
-            notes.append("Caffeine isn't listed for this product. If it has caffeine, add it under Caffeine (it's on the label); it will be remembered for this barcode.")
+            notes.append(String(localized: "Caffeine isn't listed for this product. If it has caffeine, add it under Caffeine (it's on the label); it will be remembered for this barcode."))
         }
         if product.powderGrams != nil {
-            notes.append("Powder: values are per 100 g of powder. Set your scoop size and how much liquid you mixed it with.")
+            notes.append(String(localized: "Powder: values are per 100 g of powder. Set your scoop size and how much liquid you mixed it with."))
         } else if product.valuesWerePer100g {
-            notes.append("Values were given per 100 g and are used as per 100 ml.")
+            notes.append(String(localized: "Values were given per 100 g and are used as per 100 ml."))
         }
-        scanNote = notes.joined(separator: " ")
+        scanNote = notes.joined(separator: String(localized: " "))
     }
 
     /// From a saved preset with the same barcode.
     init(scannedPreset preset: DrinkPreset) {
         self.init(preset: preset)
         source = .scan
-        scanNote = "Your saved version of this product."
+        scanNote = String(localized: "Your saved version of this product.")
     }
 
     /// Unknown product: the user enters it; it's remembered for next time.
     /// `offline`: it couldn't be checked, rather than not being in the database.
     init(unknownBarcode barcode: String, offline: Bool = false) {
-        name = ""
+        name = String(localized: "")
         source = .scan
         self.barcode = barcode
         needsType = true
         scanNote = offline
-            ? "Couldn't check this barcode online. Enter the drink once and it will be remembered for this barcode."
-            : "Not found in Open Food Facts. Enter it once and it will be remembered for this barcode."
+            ? String(localized: "Couldn't check this barcode online. Enter the drink once and it will be remembered for this barcode.")
+            : String(localized: "Not found in Open Food Facts. Enter it once and it will be remembered for this barcode.")
     }
 
     init(preset: DrinkPreset) {

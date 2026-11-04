@@ -224,7 +224,7 @@ struct MonthSummaryRow: View {
                 StatTile(title: "Goal reached", value: "\(month.daysGoalReached) / \(month.loggedDays)", symbol: "checkmark.seal.fill")
                 StatTile(title: "Caffeine", value: Format.mg(month.caffeineMg), symbol: "bolt.fill")
             }
-            Text("Average over the \(Format.count(month.loggedDays, "day", "days")) with entries. Days without entries count as no data, not zero.")
+            Text("Average over the \(month.loggedDays) days with entries. Days without entries count as no data, not zero.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -249,7 +249,7 @@ struct DayRow: View {
                 }
             VStack(alignment: .leading, spacing: 2) {
                 Text(day.day.formatted(.dateTime.weekday(.wide).day().month()))
-                Text(Format.count(day.entryCount, "drink", "drinks") + (day.caffeineMg > 0 ? " · \(Format.mg(day.caffeineMg)) caffeine" : ""))
+                Text(day.caffeineMg > 0 ? "\(day.entryCount) drinks · \(Format.mg(day.caffeineMg)) caffeine" : "\(day.entryCount) drinks")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -307,7 +307,7 @@ struct DayDetailView: View {
                 LabeledContent("Toward goal", value: "\(Format.volume(summary.goalFluidML)) (\(Format.percent(summary.progress(goalML: goalML))))")
                 LabeledContent("All fluids", value: Format.volume(summary.totalFluidML))
                 LabeledContent("Caffeine", value: Format.mg(summary.caffeineMg))
-                LabeledContent("Alcohol", value: "\(Format.amount(summary.alcoholGrams, unit: "g")) · \(Format.standardDrinks(summary.standardDrinks)) std drinks")
+                LabeledContent("Alcohol", value: String(localized: "\(Format.amount(summary.alcoholGrams, unit: "g")) · \(Format.standardDrinks(summary.standardDrinks)) std. drinks"))
             }
 
             Section("Drinks") {

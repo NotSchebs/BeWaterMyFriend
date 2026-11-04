@@ -32,7 +32,7 @@ struct CompanionView: View {
                     Text(message)
                         .font(.callout)
                     if let reason {
-                        Text(until.map { "\(reason) · until \($0.formatted(date: .omitted, time: .shortened))" } ?? reason)
+                        Text(until.map { String(localized: "\(reason) · until \($0.formatted(date: .omitted, time: .shortened))") } ?? reason)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -53,7 +53,7 @@ struct CompanionView: View {
                     }
                     if let next = belt.next {
                         let remaining = max(next.requiredGoalDays - goalDaysTowardBelt, 0)
-                        Text("\(Format.count(remaining, "goal day", "goal days")) to \(next.isDan ? next.name : next.name.lowercased())")
+                        Text("\(remaining) goal days to \(next.nameInSentence)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

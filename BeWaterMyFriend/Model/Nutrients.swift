@@ -82,6 +82,16 @@ nonisolated enum Nutrient: String, CaseIterable, Identifiable, Sendable {
         case macros = "Energy & macronutrients"
         case minerals = "Minerals"
         case vitamins = "Vitamins"
+
+        /// Shown in the drink editor (the raw value is the English name).
+        var title: String {
+            switch self {
+            case .stimulants: String(localized: "Caffeine")
+            case .macros: String(localized: "Energy & macronutrients")
+            case .minerals: String(localized: "Minerals")
+            case .vitamins: String(localized: "Vitamins")
+            }
+        }
     }
 
     var group: Group {
@@ -108,44 +118,44 @@ nonisolated enum Nutrient: String, CaseIterable, Identifiable, Sendable {
 
     var displayName: String {
         switch self {
-        case .caffeine: "Caffeine"
-        case .energy: "Energy"
-        case .protein: "Protein"
-        case .carbohydrates: "Carbohydrates"
-        case .sugar: "Sugar"
-        case .fiber: "Fibre"
-        case .fatTotal: "Fat"
-        case .fatSaturated: "Saturated fat"
-        case .fatMonounsaturated: "Monounsaturated fat"
-        case .fatPolyunsaturated: "Polyunsaturated fat"
-        case .cholesterol: "Cholesterol"
-        case .sodium: "Sodium"
-        case .potassium: "Potassium"
-        case .calcium: "Calcium"
-        case .magnesium: "Magnesium"
-        case .iron: "Iron"
-        case .zinc: "Zinc"
-        case .phosphorus: "Phosphorus"
-        case .chloride: "Chloride"
-        case .copper: "Copper"
-        case .manganese: "Manganese"
-        case .selenium: "Selenium"
-        case .chromium: "Chromium"
-        case .molybdenum: "Molybdenum"
-        case .iodine: "Iodine"
-        case .vitaminA: "Vitamin A"
-        case .vitaminB6: "Vitamin B6"
-        case .vitaminB12: "Vitamin B12"
-        case .vitaminC: "Vitamin C"
-        case .vitaminD: "Vitamin D"
-        case .vitaminE: "Vitamin E"
-        case .vitaminK: "Vitamin K"
-        case .thiamin: "Thiamin (B1)"
-        case .riboflavin: "Riboflavin (B2)"
-        case .niacin: "Niacin (B3)"
-        case .folate: "Folate"
-        case .biotin: "Biotin"
-        case .pantothenicAcid: "Pantothenic acid"
+        case .caffeine: String(localized: "Caffeine")
+        case .energy: String(localized: "Energy")
+        case .protein: String(localized: "Protein")
+        case .carbohydrates: String(localized: "Carbohydrates")
+        case .sugar: String(localized: "Sugar")
+        case .fiber: String(localized: "Fibre")
+        case .fatTotal: String(localized: "Fat")
+        case .fatSaturated: String(localized: "Saturated fat")
+        case .fatMonounsaturated: String(localized: "Monounsaturated fat")
+        case .fatPolyunsaturated: String(localized: "Polyunsaturated fat")
+        case .cholesterol: String(localized: "Cholesterol")
+        case .sodium: String(localized: "Sodium")
+        case .potassium: String(localized: "Potassium")
+        case .calcium: String(localized: "Calcium")
+        case .magnesium: String(localized: "Magnesium")
+        case .iron: String(localized: "Iron")
+        case .zinc: String(localized: "Zinc")
+        case .phosphorus: String(localized: "Phosphorus")
+        case .chloride: String(localized: "Chloride")
+        case .copper: String(localized: "Copper")
+        case .manganese: String(localized: "Manganese")
+        case .selenium: String(localized: "Selenium")
+        case .chromium: String(localized: "Chromium")
+        case .molybdenum: String(localized: "Molybdenum")
+        case .iodine: String(localized: "Iodine")
+        case .vitaminA: String(localized: "Vitamin A")
+        case .vitaminB6: String(localized: "Vitamin B6")
+        case .vitaminB12: String(localized: "Vitamin B12")
+        case .vitaminC: String(localized: "Vitamin C")
+        case .vitaminD: String(localized: "Vitamin D")
+        case .vitaminE: String(localized: "Vitamin E")
+        case .vitaminK: String(localized: "Vitamin K")
+        case .thiamin: String(localized: "Thiamin (B1)")
+        case .riboflavin: String(localized: "Riboflavin (B2)")
+        case .niacin: String(localized: "Niacin (B3)")
+        case .folate: String(localized: "Folate")
+        case .biotin: String(localized: "Biotin")
+        case .pantothenicAcid: String(localized: "Pantothenic acid")
         }
     }
 

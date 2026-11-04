@@ -97,8 +97,8 @@ enum AutoBackup {
             defaults.removeObject(forKey: SettingsKey.autoBackupError)
             return .done
         } catch {
-            defaults.set("The last automatic backup failed (\(now.formatted(date: .abbreviated, time: .shortened))): "
-                         + "the folder can't be reached. Choose the folder again.",
+            let when = now.formatted(date: .abbreviated, time: .shortened)
+            defaults.set(String(localized: "The last automatic backup failed (\(when)): the folder can't be reached. Choose the folder again."),
                          forKey: SettingsKey.autoBackupError)
             return .failed
         }

@@ -41,20 +41,28 @@ nonisolated enum Belt: Int, CaseIterable, Comparable, Sendable {
 
     var isDan: Bool { danLevel != nil }
 
+    /// The name inside a sentence: English lowercases kyu belts ("the yellow
+    /// belt"), German keeps nouns capitalised ("Gelber Gürtel").
+    var nameInSentence: String {
+        guard !isDan, Locale.current.language.languageCode != .german else { return name }
+        return name.lowercased()
+    }
+
     var name: String {
         switch self {
-        case .white: return "White belt"
-        case .yellow: return "Yellow belt"
-        case .orange: return "Orange belt"
-        case .green: return "Green belt"
-        case .blue: return "Blue belt"
-        case .purple: return "Purple belt"
-        case .brown: return "Brown belt"
-        case .black: return "Black belt"
+        case .white: return String(localized: "White belt")
+        case .yellow: return String(localized: "Yellow belt")
+        case .orange: return String(localized: "Orange belt")
+        case .green: return String(localized: "Green belt")
+        case .blue: return String(localized: "Blue belt")
+        case .purple: return String(localized: "Purple belt")
+        case .brown: return String(localized: "Brown belt")
+        case .black: return String(localized: "Black belt")
         default:
             let level = danLevel ?? 1
-            let suffix = switch level { case 1: "st"; case 2: "nd"; case 3: "rd"; default: "th" }
-            return "\(level)\(suffix) Dan"
+            // "1st Dan" in English, "1. Dan" in German.
+            let ordinal = NumberFormatter.localizedString(from: level as NSNumber, number: .ordinal)
+            return String(localized: "\(ordinal) Dan")
         }
     }
 
@@ -77,24 +85,24 @@ nonisolated enum Belt: Int, CaseIterable, Comparable, Sendable {
 
     var title: String {
         switch self {
-        case .white: "Novice"
-        case .yellow: "Droplet"
-        case .orange: "Stream"
-        case .green: "River"
-        case .blue: "Lake"
-        case .purple: "Waterfall"
-        case .brown: "Ocean"
-        case .black: "Water master"
-        case .dan1: "Tide"
-        case .dan2: "Current"
-        case .dan3: "Rapids"
-        case .dan4: "Monsoon"
-        case .dan5: "Glacier"
-        case .dan6: "Typhoon"
-        case .dan7: "Abyss"
-        case .dan8: "Tsunami"
-        case .dan9: "Moon tide"
-        case .dan10: "Sea dragon"
+        case .white: String(localized: "Novice")
+        case .yellow: String(localized: "Droplet")
+        case .orange: String(localized: "Stream")
+        case .green: String(localized: "River")
+        case .blue: String(localized: "Lake")
+        case .purple: String(localized: "Waterfall")
+        case .brown: String(localized: "Ocean")
+        case .black: String(localized: "Water master")
+        case .dan1: String(localized: "Tide")
+        case .dan2: String(localized: "Current")
+        case .dan3: String(localized: "Rapids")
+        case .dan4: String(localized: "Monsoon")
+        case .dan5: String(localized: "Glacier")
+        case .dan6: String(localized: "Typhoon")
+        case .dan7: String(localized: "Abyss")
+        case .dan8: String(localized: "Tsunami")
+        case .dan9: String(localized: "Moon tide")
+        case .dan10: String(localized: "Sea dragon")
         }
     }
 

@@ -221,8 +221,9 @@ struct SettingsView: View {
             let next = pending
                 .map { HealthPlan.dueDate(timestamp: $0.timestamp, modifiedAt: $0.modifiedAt, delay: delay, boundary: boundary) }
                 .min() ?? .now
-            let when = next <= .now ? "next check" : "next at \(next.formatted(date: .omitted, time: .shortened))"
-            Label("\(Format.count(pending.count, "drink", "drinks")) waiting · \(when)", systemImage: "clock")
+            let time = next.formatted(date: .omitted, time: .shortened)
+            Label(next <= .now ? "\(pending.count) drinks waiting · next check" : "\(pending.count) drinks waiting · next at \(time)",
+                  systemImage: "clock")
                 .foregroundStyle(.secondary)
         }
     }
@@ -260,7 +261,7 @@ struct SettingsView: View {
         let comps = DateComponents(hour: minutes / 60, minute: minutes % 60)
         let date = Calendar.current.date(from: comps) ?? .now
         let label = date.formatted(date: .omitted, time: .shortened)
-        return minutes == 0 ? "\(label) (midnight)" : label
+        return minutes == 0 ? String(localized: "\(label) (midnight)") : label
     }
 }
 

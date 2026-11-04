@@ -109,7 +109,8 @@ struct DojoView: View {
                 ProgressView(value: Double(max(done, 0)), total: Double(needed))
                     .tint(next == .white ? Dojo.ink : next.color)
                     .padding(.horizontal)
-                Text("\(Format.count(needed - done, "more goal day", "more goal days")) to \(next.isDan ? "" : "the ")\(next.isDan ? next.name : next.name.lowercased())")
+                Text(next.isDan ? "\(needed - done) more goal days to \(next.nameInSentence)"
+                                : "\(needed - done) more goal days to the \(next.nameInSentence)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -129,7 +130,7 @@ struct DojoView: View {
                 .frame(width: 30)
             VStack(alignment: .leading, spacing: 2) {
                 Text([item.name, item.japaneseName].compactMap { $0 }.joined(separator: " · "))
-                Text(item == .white ? item.title : "\(item.title) · \(item.requiredGoalDays) goal days")
+                Text(item == .white ? item.title : String(localized: "\(item.title) · \(item.requiredGoalDays) goal days"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

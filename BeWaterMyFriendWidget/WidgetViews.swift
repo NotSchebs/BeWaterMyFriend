@@ -102,7 +102,7 @@ let addDrinkURL = URL(string: "bewatermyfriend://add")!
 
 /// The look of "+".
 private struct PlusLabel: View {
-    var label: String? = nil
+    var label: LocalizedStringKey? = nil
 
     var body: some View {
         HStack(spacing: 6) {
@@ -123,7 +123,7 @@ private struct PlusLabel: View {
 /// "+" on Medium and Large. iOS doesn't let a widget's button open the app, so
 /// it's a link. The Small widget can't have links: see `SmallWidgetView`.
 private struct PlusButton: View {
-    var label: String? = nil
+    var label: LocalizedStringKey? = nil
 
     var body: some View {
         Link(destination: addDrinkURL) { PlusLabel(label: label) }
@@ -191,7 +191,7 @@ struct MediumWidgetView: View {
 private struct StatColumn: View {
     var symbol: String
     var value: String
-    var title: String
+    var title: LocalizedStringKey
 
     var body: some View {
         VStack(spacing: 1) {
@@ -278,7 +278,7 @@ struct LargeWidgetView: View {
                 Text(total.tint.displayName)
                     .font(.caption2)
                     .lineLimit(1)
-                Text(isLastWithMore ? "+\(state.totals.count - 6) more" : Format.volume(total.ml))
+                Text(isLastWithMore ? String(localized: "+\(state.totals.count - 6) more") : Format.volume(total.ml))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

@@ -60,11 +60,11 @@ final class ReminderScheduler {
     private let center = UNUserNotificationCenter.current()
 
     private let messages = [
-        "Flow like water. Time for a sip.",
-        "Your ninja drop is getting thirsty.",
-        "A quick drink keeps the training going.",
-        "Water break! One glass, then back to it.",
-        "Stay sharp: have something to drink.",
+        String(localized: "Flow like water. Time for a sip."),
+        String(localized: "Your ninja drop is getting thirsty."),
+        String(localized: "A quick drink keeps the training going."),
+        String(localized: "Water break! One glass, then back to it."),
+        String(localized: "Stay sharp: have something to drink."),
     ]
 
     func requestPermission() async -> Bool {
@@ -142,11 +142,11 @@ final class ReminderScheduler {
         var actions: [UNNotificationAction] = []
         if let last = lastDrink {
             actions.append(UNNotificationAction(identifier: ActionID.logLast,
-                                                title: "Log \(last.name) (\(Format.volume(last.volumeML))) again",
+                                                title: String(localized: "Log \(last.name) (\(Format.volume(last.volumeML))) again"),
                                                 options: []))
         }
-        actions.append(UNNotificationAction(identifier: ActionID.newDrink, title: "New drink", options: [.foreground]))
-        actions.append(UNNotificationAction(identifier: ActionID.scan, title: "Scan", options: [.foreground]))
+        actions.append(UNNotificationAction(identifier: ActionID.newDrink, title: String(localized: "New drink"), options: [.foreground]))
+        actions.append(UNNotificationAction(identifier: ActionID.scan, title: String(localized: "Scan"), options: [.foreground]))
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Self.categoryID, actions: actions, intentIdentifiers: [])
         ])

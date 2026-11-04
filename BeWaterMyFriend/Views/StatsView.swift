@@ -54,7 +54,7 @@ struct StatsView: View {
             List {
                 Section {
                     Picker("Period", selection: $period) {
-                        ForEach(Period.allCases) { Text($0.rawValue).tag($0) }
+                        ForEach(Period.allCases) { Text($0 == .week ? "Week" : "Month").tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .listRowBackground(Color.clear)
@@ -69,7 +69,7 @@ struct StatsView: View {
                     }
                     .padding(.vertical, 4)
                 } footer: {
-                    Text("Trend compares the average with the \(period == .week ? "week" : "30 days") before. Days without entries are left out, not counted as zero.")
+                    Text(period == .week ? "Trend compares the average with the week before. Days without entries are left out, not counted as zero." : "Trend compares the average with the 30 days before. Days without entries are left out, not counted as zero.")
                 }
 
                 Section {
@@ -119,7 +119,7 @@ struct StatsView: View {
 
                 Section {
                     perDayChart(report.points.map { ($0.day, $0.standardDrinks) }, kind: .alcohol, spot: spot,
-                                calendar: boundary.calendar, color: DrinkTint.beer.color, unit: "std. drinks",
+                                calendar: boundary.calendar, color: DrinkTint.beer.color, unit: String(localized: "std. drinks"),
                                 trend: report.alcoholTrend)
                     trendCaption(report.alcoholTrend)
                     LabeledContent("Standard drinks in total", value: Format.standardDrinks(report.totalStandardDrinks))

@@ -42,10 +42,11 @@ struct GoalSection: View {
         } header: {
             Text("Daily water goal")
         } footer: {
-            Text((goalMode == "manual"
-                  ? "An estimate, not medical advice. Choose what fits you."
-                  : "Calculated each day. An estimate, not medical advice; switch to Manual any time to set your own goal.")
-                 + " Pace notes: the drop mentions it calmly when you drink more than \(Format.volume(HydrationPace.fastLimitML)) within an hour, or far past your goal.")
+            (goalMode == "manual"
+             ? Text("An estimate, not medical advice. Choose what fits you.")
+             : Text("Calculated each day. An estimate, not medical advice; switch to Manual any time to set your own goal."))
+            + Text(" ")
+            + Text("Pace notes: the drop mentions it calmly when you drink more than \(Format.volume(HydrationPace.fastLimitML)) within an hour, or far past your goal.")
         }
         .onChange(of: goalMode) { _, mode in
             guard mode == "suggested" else { return }
@@ -92,7 +93,7 @@ struct GoalBreakdownRows: View {
         }
     }
 
-    private func row(_ title: String, _ value: String) -> some View {
+    private func row(_ title: LocalizedStringKey, _ value: String) -> some View {
         LabeledContent {
             Text(value).monospacedDigit()
         } label: {
@@ -134,9 +135,9 @@ struct GoalRulesView: View {
             } header: {
                 Text("Body weight")
             } footer: {
-                Text(weightFromHealth
-                     ? "Uses your latest weight in Apple Health, so the goal follows your weight. If there is none, \(Format.amount(manualWeight, unit: "kg")) is used. About 20 % of water comes from food, so the app takes that part off."
-                     : "About 20 % of water comes from food, so the app takes that part off.")
+                weightFromHealth
+                    ? Text("Uses your latest weight in Apple Health, so the goal follows your weight. If there is none, \(Format.amount(manualWeight, unit: "kg")) is used. About 20 % of water comes from food, so the app takes that part off.")
+                    : Text("About 20 % of water comes from food, so the app takes that part off.")
             }
 
             Section {
@@ -149,7 +150,7 @@ struct GoalRulesView: View {
             } header: {
                 Text("Workouts")
             } footer: {
-                Text("People typically sweat \(UnitStore.shared.unit == .ml ? "0.5 to 2 litres" : "\(Format.volume(500)) to \(Format.volume(2000))") per hour of exercise, more in heat. Long sessions count less per hour (75 % for hours 2–3, then 50 %) and add at most \(Format.volume(GoalRules().workoutCapML)): meals bring back part of the loss, and drinking far more than you sweat isn't healthy.")
+                Text("People typically sweat \(Format.volume(500)) to \(Format.volume(2000)) per hour of exercise, more in heat. Long sessions count less per hour (75 % for hours 2–3, then 50 %) and add at most \(Format.volume(GoalRules().workoutCapML)): meals bring back part of the loss, and drinking far more than you sweat isn't healthy.")
             }
 
             Section {

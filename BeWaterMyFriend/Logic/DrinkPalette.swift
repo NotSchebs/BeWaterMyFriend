@@ -26,19 +26,19 @@ nonisolated struct DrinkPalette: Codable, Hashable, Identifiable, Sendable {
     // Steps 6.1, but about 5 lightness steps between any two greys (the range fits no more).
     // Classic's spirits was #D18A2E, almost the same as its tea (ΔE 2.5 with normal vision):
     // purple since 4 Nov 2026, so no two drinks share a colour (`lookalike`).
-    static let dojo = DrinkPalette(id: "dojo", name: "Classic", hex: [
+    static let dojo = DrinkPalette(id: "dojo", name: String(localized: "Classic"), hex: [
         "#549EED", "#99663D", "#CC9433", "#F59E33", "#BF5433", "#B3D138",
         "#F0E6D1", "#5CD1B3", "#F5C733", "#8F2B47", "#7E5FB5",
     ])
-    static let clearSight = DrinkPalette(id: "clearSight", name: "Clear Sight", hex: [
+    static let clearSight = DrinkPalette(id: "clearSight", name: String(localized: "Clear Sight"), hex: [
         "#126DDE", "#7D4520", "#039877", "#B9A00D", "#C95615", "#C5DA00",
         "#C2DCE5", "#1ABFDD", "#F5A58D", "#7E0052", "#7D4E9A",
     ])
-    static let steps = DrinkPalette(id: "steps", name: "Greyscale Steps", hex: [
+    static let steps = DrinkPalette(id: "steps", name: String(localized: "Greyscale Steps"), hex: [
         "#1264BF", "#3A2E05", "#419860", "#EB8700", "#CE482F", "#A1F217",
         "#DCEFF4", "#4CCDBB", "#E1CA6E", "#751637", "#743699",
     ])
-    static let garden = DrinkPalette(id: "garden", name: "Garden", hex: [
+    static let garden = DrinkPalette(id: "garden", name: String(localized: "Garden"), hex: [
         "#4798CC", "#8E6518", "#A99A81", "#FD841F", "#CE555C", "#BED305",
         "#C4DCFB", "#4ACBBE", "#FFC78B", "#87384E", "#8D65A3",
     ])
@@ -49,11 +49,11 @@ nonisolated struct DrinkPalette: Codable, Hashable, Identifiable, Sendable {
     /// One line under the name in the palette list.
     var note: String {
         switch id {
-        case Self.dojo.id: "The original look"
-        case Self.clearSight.id: "Easiest to tell apart with colour blindness"
-        case Self.steps.id: "Made for the iPhone's Greyscale filter"
-        case Self.garden.id: "Soft, natural tones"
-        default: "Your palette"
+        case Self.dojo.id: String(localized: "The original look")
+        case Self.clearSight.id: String(localized: "Easiest to tell apart with colour blindness")
+        case Self.steps.id: String(localized: "Made for the iPhone's Greyscale filter")
+        case Self.garden.id: String(localized: "Soft, natural tones")
+        default: String(localized: "Your palette")
         }
     }
 
@@ -64,7 +64,7 @@ nonisolated struct DrinkPalette: Codable, Hashable, Identifiable, Sendable {
 
     /// An editable copy: "My Garden", then "My Garden 2" and so on.
     func copy(id: String, existingNames: [String]) -> DrinkPalette {
-        let base = isPreset ? "My \(name)" : name
+        let base = isPreset ? String(localized: "My \(name)") : name
         var candidate = base
         var number = 2
         while existingNames.contains(candidate) {

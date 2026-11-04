@@ -11,9 +11,9 @@ nonisolated enum HealthWriteDelay: String, CaseIterable, Identifiable, Sendable 
 
     var label: String {
         switch self {
-        case .immediately: "Immediately"
-        case .oneHour: "1 hour after logging"
-        case .endOfDay: "At the end of the day"
+        case .immediately: String(localized: "Immediately")
+        case .oneHour: String(localized: "1 hour after logging")
+        case .endOfDay: String(localized: "At the end of the day")
         }
     }
 }

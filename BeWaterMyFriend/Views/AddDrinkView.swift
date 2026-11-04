@@ -208,7 +208,7 @@ enum DrinkSearch {
             let id = key(preset.name, preset.category, preset.volumeML)
             guard !seen.contains(id), matches(preset.name, preset.category) else { continue }
             seen.insert(id)
-            out.append(Result(id: id, draft: DrinkDraft(preset: preset), detail: preset.isInQuickLog ? "In Quick log" : "Saved"))
+            out.append(Result(id: id, draft: DrinkDraft(preset: preset), detail: preset.isInQuickLog ? String(localized: "In Quick log") : String(localized: "Saved")))
         }
         for entry in entries {
             let id = key(entry.name, entry.category, entry.volumeML)
@@ -219,7 +219,7 @@ enum DrinkSearch {
             var draft = DrinkDraft(entry: entry)
             draft.source = entry.source
             draft.barcode = entry.barcode
-            out.append(Result(id: id, draft: draft, detail: "Last: \(entry.timestamp.formatted(date: .abbreviated, time: .omitted))"))
+            out.append(Result(id: id, draft: draft, detail: String(localized: "Last: \(entry.timestamp.formatted(date: .abbreviated, time: .omitted))")))
         }
         if !q.isEmpty {
             // Names starting with the query first.

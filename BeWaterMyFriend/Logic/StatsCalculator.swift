@@ -52,11 +52,12 @@ nonisolated struct IntakeTrend: Equatable, Sendable {
     /// The sentence under the chart; nil when there's nothing to say.
     func caption(days: Int) -> String? {
         var parts: [String] = []
-        if !line.isEmpty { parts.append("Line: 7-day average.") }
+        if !line.isEmpty { parts.append(String(localized: "Line: 7-day average.")) }
         if let changePercent {
             let amount = Int(abs(changePercent).rounded())
-            parts.append(amount < 5 ? "About the same as the \(days) days before."
-                         : "\(amount) % \(changePercent > 0 ? "more" : "less") than the \(days) days before.")
+            parts.append(amount < 5 ? String(localized: "About the same as the \(days) days before.")
+                         : changePercent > 0 ? String(localized: "\(amount) % more than the \(days) days before.")
+                         : String(localized: "\(amount) % less than the \(days) days before."))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
@@ -238,14 +239,14 @@ enum StatsInsight {
                 let averages = StatsCalculator.weekdays(weekendPoints, calendar: calendar)
                 let spot = diff < 0 ? averages.min { $0.averageML < $1.averageML } : averages.max { $0.averageML < $1.averageML }
                 let text = diff < 0
-                    ? CompanionLines.pick(["You drink \(n) % less on weekends than on weekdays.",
-                                           "Weekends are dry: \(n) % less than on weekdays.",
-                                           "\(n) % less on weekends. Even ninjas train on Saturdays.",
-                                           "Weekends run \(n) % drier. Bring a bottle along?"], seed: seed)
-                    : CompanionLines.pick(["You drink \(n) % more on weekends than on weekdays.",
-                                           "Weekends flow: \(n) % more than on weekdays.",
-                                           "\(n) % more on weekends. Rest days suit you.",
-                                           "The weekend ninja strikes: \(n) % more than on weekdays."], seed: seed)
+                    ? CompanionLines.pick([String(localized: "You drink \(n) % less on weekends than on weekdays."),
+                                           String(localized: "Weekends are dry: \(n) % less than on weekdays."),
+                                           String(localized: "\(n) % less on weekends. Even ninjas train on Saturdays."),
+                                           String(localized: "Weekends run \(n) % drier. Bring a bottle along?")], seed: seed)
+                    : CompanionLines.pick([String(localized: "You drink \(n) % more on weekends than on weekdays."),
+                                           String(localized: "Weekends flow: \(n) % more than on weekdays."),
+                                           String(localized: "\(n) % more on weekends. Rest days suit you."),
+                                           String(localized: "The weekend ninja strikes: \(n) % more than on weekdays.")], seed: seed)
                 if let spot { return Result(text: text, target: .weekday(spot.weekday)) }
             }
         }
@@ -254,14 +255,14 @@ enum StatsInsight {
         if let change = report.averageChangePercent, abs(change) >= 10 {
             let n = Int(abs(change).rounded())
             let text = change > 0
-                ? CompanionLines.pick(["Up \(n) % compared with before. Keep flowing!",
-                                       "\(n) % more than before. I'm growing!",
-                                       "Up \(n) %. The current is getting stronger.",
-                                       "\(n) % more than before. Your training shows."], seed: seed)
-                : CompanionLines.pick(["Down \(n) % compared with before. Let's catch up together.",
-                                       "\(n) % less than before. I'm a bit thirsty.",
-                                       "Down \(n) %. Every comeback starts with one sip.",
-                                       "\(n) % less than before. No worries, water finds a way."], seed: seed)
+                ? CompanionLines.pick([String(localized: "Up \(n) % compared with before. Keep flowing!"),
+                                       String(localized: "\(n) % more than before. I'm growing!"),
+                                       String(localized: "Up \(n) %. The current is getting stronger."),
+                                       String(localized: "\(n) % more than before. Your training shows.")], seed: seed)
+                : CompanionLines.pick([String(localized: "Down \(n) % compared with before. Let's catch up together."),
+                                       String(localized: "\(n) % less than before. I'm a bit thirsty."),
+                                       String(localized: "Down \(n) %. Every comeback starts with one sip."),
+                                       String(localized: "\(n) % less than before. No worries, water finds a way.")], seed: seed)
             return Result(text: text, target: .daily(lastLogged.day))
         }
 
@@ -271,19 +272,19 @@ enum StatsInsight {
         let total = caffeine.reduce(0) { $0 + $1.caffeineMg }
         let late = caffeine.filter { calendar.component(.hour, from: $0.timestamp) >= 16 }.reduce(0) { $0 + $1.caffeineMg }
         if total >= 100, late / total >= 0.5, let peak = report.points.max(by: { $0.caffeineMg < $1.caffeineMg }) {
-            let text = CompanionLines.pick(["Most of your caffeine comes after 4 pm. Might be worth an earlier coffee.",
-                                            "Lots of late coffee: most caffeine after 4 pm. Sleeping well?",
-                                            "Your caffeine likes the evening: most of it comes after 4 pm.",
-                                            "After 4 pm is coffee time, it seems. A ninja also needs sleep."], seed: seed)
+            let text = CompanionLines.pick([String(localized: "Most of your caffeine comes after 4 pm. Might be worth an earlier coffee."),
+                                            String(localized: "Lots of late coffee: most caffeine after 4 pm. Sleeping well?"),
+                                            String(localized: "Your caffeine likes the evening: most of it comes after 4 pm."),
+                                            String(localized: "After 4 pm is coffee time, it seems. A ninja also needs sleep.")], seed: seed)
             return Result(text: text, target: .caffeine(peak.day))
         }
 
         // 4. Goal rate: on the latest goal day (or the latest logged day).
         let spot = logged.last(where: \.goalReached) ?? lastLogged
-        let text = CompanionLines.pick(["You reached your goal on \(report.goalDays) of \(logged.count) logged days.",
-                                        "\(report.goalDays) goal days out of \(logged.count). Osu!",
-                                        "\(logged.count) days logged, \(report.goalDays) with the goal reached. Keep flowing.",
-                                        "\(report.goalDays) of \(logged.count) days on target. Every day is training."], seed: seed)
+        let text = CompanionLines.pick([String(localized: "You reached your goal on \(report.goalDays) of \(logged.count) logged days."),
+                                        String(localized: "\(report.goalDays) goal days out of \(logged.count). Osu!"),
+                                        String(localized: "\(logged.count) days logged, \(report.goalDays) with the goal reached. Keep flowing."),
+                                        String(localized: "\(report.goalDays) of \(logged.count) days on target. Every day is training.")], seed: seed)
         return Result(text: text, target: .daily(spot.day))
     }
 }

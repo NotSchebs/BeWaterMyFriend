@@ -121,7 +121,7 @@ nonisolated struct WidgetState: Sendable {
 
     /// Before the app has told the widgets anything.
     static let empty = WidgetState(ml: 0, goalML: 2000, layers: [], totals: [], mood: .calm,
-                                   message: "Open the app once to start.", caffeineMg: 0, standardDrinks: 0,
+                                   message: String(localized: "Open the app once to start."), caffeineMg: 0, standardDrinks: 0,
                                    totalFluidML: 0, belt: .white, prestige: 0, quickDrinks: [],
                                    nextChange: nil)
 }

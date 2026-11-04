@@ -268,8 +268,8 @@ enum ProductLookup {
 
         var errorDescription: String? {
             switch self {
-            case .invalidBarcode: "That doesn't look like a product barcode."
-            case .network: "Couldn't reach Open Food Facts. Check your internet connection."
+            case .invalidBarcode: String(localized: "That doesn't look like a product barcode.")
+            case .network: String(localized: "Couldn't reach Open Food Facts. Check your internet connection.")
             }
         }
     }

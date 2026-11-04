@@ -22,7 +22,7 @@ struct PrestigeStamp: View {
             .overlay(RoundedRectangle(cornerRadius: s * 0.18).stroke(belt.metalColor ?? .clear, lineWidth: 1.5))
         }
         .aspectRatio(1, contentMode: .fit)
-        .accessibilityLabel("Prestige \(level)")
+        .accessibilityLabel(String(localized: "Prestige \(level)"))
     }
 }
 
