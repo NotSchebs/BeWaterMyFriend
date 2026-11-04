@@ -247,21 +247,18 @@ struct QuickLogGrid: View {
         }
     }
 
-    /// Under the first three: they are the widget drinks. Replaces the ★ badges and
-    /// the yellow edit-mode frame (user's choice, 4 Nov). VoiceOver hears it on each tile.
+    /// Under the first three: they are the widget drinks. A yellow line in the
+    /// colour the ★ badges had, no visible label (user's choice, 4 Nov);
+    /// VoiceOver still reads what it means.
     private var widgetLine: some View {
-        HStack(spacing: 8) {
-            Text("Above: on your widgets")
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(.secondary)
-                .fixedSize()
-            Rectangle()
-                .fill(.secondary.opacity(0.5))
-                .frame(height: 1)
-        }
-        .padding(.horizontal, 2)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("quickLogWidgetLine")
+        Capsule()
+            .fill(.yellow)
+            .frame(height: 2)
+            .padding(.horizontal, 2)
+            .padding(.vertical, 4)
+            .accessibilityElement()
+            .accessibilityLabel(Text("Above: on your widgets"))
+            .accessibilityIdentifier("quickLogWidgetLine")
     }
 
     private func editTile(_ preset: DrinkPreset, index: Int) -> some View {
