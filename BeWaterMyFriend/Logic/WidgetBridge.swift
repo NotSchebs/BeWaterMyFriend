@@ -9,8 +9,7 @@ enum WidgetBridge {
     static func makeSnapshot(context: ModelContext, defaults: UserDefaults = .standard, now: Date = .now,
                              palette: DrinkPalette = PaletteStore.shared.active,
                              volumeUnit: VolumeUnit = UnitStore.shared.unit) -> WidgetSnapshot {
-        let dayEnd = defaults.object(forKey: SettingsKey.dayEndMinutes) as? Int ?? SettingsDefault.dayEndMinutes
-        let boundary = DayBoundary(dayEndMinutes: dayEnd)
+        let boundary = DayBoundary.current(defaults: defaults)
         let todayStart = boundary.interval(forLogicalDay: boundary.logicalDay(for: now)).start
         // Earlier drinks can still affect the mood.
         let from = min(todayStart, now.addingTimeInterval(-max(CompanionLogic.drunkWindow, CompanionLogic.caffeineWindow)))
@@ -22,7 +21,7 @@ enum WidgetBridge {
                            - defaults.integer(forKey: SettingsKey.prestigeBaseGoalDays), 0)
         return WidgetSnapshot(
             goalML: defaults.object(forKey: SettingsKey.dailyGoalML) as? Double ?? SettingsDefault.dailyGoalML,
-            dayEndMinutes: dayEnd,
+            dayEndMinutes: boundary.dayEndMinutes,
             beltRaw: Belt.belt(forGoalDays: goalDays).rawValue,
             prestige: defaults.integer(forKey: SettingsKey.prestigeLevel),
             palette: palette,

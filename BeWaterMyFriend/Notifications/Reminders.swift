@@ -109,7 +109,7 @@ final class ReminderScheduler {
 
         // Today's progress, for "skip when on track".
         let goal = defaults.object(forKey: SettingsKey.dailyGoalML) as? Double ?? SettingsDefault.dailyGoalML
-        let boundary = DayBoundary(dayEndMinutes: defaults.integer(forKey: SettingsKey.dayEndMinutes))
+        let boundary = DayBoundary.current(defaults: defaults)
         let today = boundary.logicalDay(for: now)
         let progress = Summaries.summary(forLogicalDay: today, entries: entries, boundary: boundary).progress(goalML: goal)
 

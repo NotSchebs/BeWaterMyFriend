@@ -82,7 +82,7 @@ enum DayGoalRecorder {
     }
 
     private static func boundary(_ defaults: UserDefaults) -> DayBoundary {
-        DayBoundary(dayEndMinutes: defaults.object(forKey: SettingsKey.dayEndMinutes) as? Int ?? SettingsDefault.dayEndMinutes)
+        .current(defaults: defaults)
     }
 }
 
@@ -94,7 +94,7 @@ extension DayGoals {
         var stored = Dictionary(rows.map { ($0.dayKey, $0.goalML) }, uniquingKeysWith: { first, _ in first })
         stored[key(for: today, calendar: calendar)] = todayGoal
         let base = GoalService.isSuggested() ? GoalService.shared.breakdown?.baseML : nil
-        return DayGoals(stored: stored, fallback: base.map { min(max(($0 / 50).rounded() * 50, GoalCalculator.minimumGoalML), GoalCalculator.maximumSuggestedML) } ?? todayGoal,
+        return DayGoals(stored: stored, fallback: base.map(GoalCalculator.suggestedGoal(fromRaw:)) ?? todayGoal,
                         calendar: calendar)
     }
 }

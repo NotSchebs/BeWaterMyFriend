@@ -78,7 +78,6 @@ nonisolated struct StatsReport: Equatable, Sendable {
     /// Month view only: a week is too short to show a direction.
     var caffeineTrend = IntakeTrend()
     var alcoholTrend = IntakeTrend()
-    var goalRate: Double { loggedDays > 0 ? Double(goalDays) / Double(loggedDays) : 0 }
 }
 
 enum StatsCalculator {

@@ -29,9 +29,7 @@ nonisolated struct BackupFile: Codable, Sendable {
         var hydrationPercent: Double?
         var powderGrams: Double?
         var nutrientsPer100ml: Nutrients
-        /// Only in old backups (before stars were the Quick log's top three); no longer read.
-        var isFavourite: Bool?
-        var starNumber: Int?
+        // Old backups also have isFavourite/starNumber (stars before 4 Nov); they're ignored.
         var sortOrder: Int
         var barcode: String?
         var inQuickLog: Bool
@@ -104,7 +102,7 @@ enum Backup {
             presets: presets.map {
                 .init(name: $0.name, category: $0.categoryRaw, volumeML: $0.volumeML, alcoholPercent: $0.alcoholPercent,
                       hydrationPercent: $0.hydrationPercent, powderGrams: $0.powderGrams,
-                      nutrientsPer100ml: $0.nutrientsPer100ml, isFavourite: nil, starNumber: nil, sortOrder: $0.sortOrder,
+                      nutrientsPer100ml: $0.nutrientsPer100ml, sortOrder: $0.sortOrder,
                       barcode: $0.barcode, inQuickLog: $0.isInQuickLog)
             },
             dayGoals: dayGoals.map {

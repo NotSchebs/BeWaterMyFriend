@@ -43,7 +43,6 @@ enum BackgroundJobs {
     static func syncHealth(context: ModelContext, defaults: UserDefaults = .standard) async {
         guard defaults.bool(forKey: SettingsKey.healthSyncEnabled) else { return }
         let delay = defaults.string(forKey: SettingsKey.healthWriteDelay).flatMap(HealthWriteDelay.init) ?? .oneHour
-        let dayEnd = defaults.object(forKey: SettingsKey.dayEndMinutes) as? Int ?? SettingsDefault.dayEndMinutes
-        await HealthSync.shared.sync(context: context, delay: delay, boundary: DayBoundary(dayEndMinutes: dayEnd))
+        await HealthSync.shared.sync(context: context, delay: delay, boundary: .current(defaults: defaults))
     }
 }

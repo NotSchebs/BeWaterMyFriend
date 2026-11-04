@@ -74,3 +74,10 @@ enum SettingsDefault {
     static let dailyGoalML = 2000.0
     static let dayEndMinutes = 0
 }
+
+extension DayBoundary {
+    /// The day boundary from the user's "Day ends at" setting.
+    static func current(defaults: UserDefaults = .standard) -> DayBoundary {
+        DayBoundary(dayEndMinutes: defaults.object(forKey: SettingsKey.dayEndMinutes) as? Int ?? SettingsDefault.dayEndMinutes)
+    }
+}

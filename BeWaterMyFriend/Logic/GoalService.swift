@@ -59,7 +59,7 @@ final class GoalService {
 
         var minutes = 0.0
         if defaults.object(forKey: SettingsKey.useWorkouts) as? Bool ?? true {
-            let boundary = DayBoundary(dayEndMinutes: defaults.integer(forKey: SettingsKey.dayEndMinutes))
+            let boundary = DayBoundary.current(defaults: defaults)
             minutes = await HealthReader.shared.workoutMinutes(in: boundary.interval(forLogicalDay: boundary.logicalDay(for: now)))
         }
 

@@ -111,12 +111,17 @@ nonisolated enum GoalCalculator {
         let cappedExtras = min(extras, rules.extrasCapML)
         let raw = total - food + cappedExtras
         let rounded = (raw / 50).rounded() * 50
-        let goal = min(max(rounded, minimumGoalML), maximumSuggestedML)
+        let goal = suggestedGoal(fromRaw: raw)
         // Measured before rounding, so the breakdown lines add up to the goal.
         let cap = (extras - cappedExtras) + (goal == maximumSuggestedML ? max(raw - maximumSuggestedML, 0) : 0)
         return GoalBreakdown(weightKg: weight, totalWaterML: total, fromFoodML: food, workoutMinutes: max(workoutMinutes, 0),
                              workoutML: workout, maxTempC: maxTempC, heatML: heat, coldML: cold, goalML: goal,
                              overlapML: overlap, capML: cap)
+    }
+
+    /// Rounded to 50 ml and kept between the minimum and the suggestion's maximum.
+    static func suggestedGoal(fromRaw raw: Double) -> Double {
+        min(max((raw / 50).rounded() * 50, minimumGoalML), maximumSuggestedML)
     }
 
     /// Full rate for the 1st hour, `taperShare` for hours 2–3, `lateShare` after

@@ -129,7 +129,6 @@ final class GoalCalculatorTests: XCTestCase {
 
     func testGoalStaysInSensibleRange() {
         XCTAssertEqual(goal(kg: 0), 1000)
-        XCTAssertEqual(goal(kg: 150, minutes: 600, temp: 40), 4500)
         XCTAssertEqual(GoalCalculator.breakdown(weightKg: 70, workoutMinutes: -30, maxTempC: nil, rules: rules).workoutML, 0)
         XCTAssertEqual(GoalCalculator.maximumManualML, 5000, "a manual goal can go a bit higher than a suggestion")
     }

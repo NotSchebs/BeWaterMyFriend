@@ -85,49 +85,6 @@ final class SmokeTests: XCTestCase {
         assertAlive("opening the scanner three times")
     }
 
-    /// Long press → edit mode (without logging), drag, remove, add, Done.
-    func testQuickLogEditMode() {
-        let water = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Log Glass of water, 250 ml")).firstMatch
-        for _ in 0..<4 where !water.isHittable { app.swipeUp() }
-        XCTAssertTrue(water.waitForExistence(timeout: 5))
-        water.press(forDuration: 1.0)
-
-        let done = app.buttons["Done"].firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 3), "Long press should open the edit mode")
-        XCTAssertFalse(app.staticTexts["Undo"].exists, "A long press must not log the drink")
-        XCTAssertFalse(app.buttons["Undo"].exists, "A long press must not log the drink")
-
-        // Drag the first tile onto the third: its position must change.
-        let first = app.otherElements["quickLogEdit-Glass of water"]
-        let third = app.otherElements["quickLogEdit-Espresso"]
-        XCTAssertTrue(first.waitForExistence(timeout: 3))
-        let startX = first.frame.minX
-        first.press(forDuration: 0.8, thenDragTo: third)
-        sleep(1)
-        XCTAssertNotEqual(first.frame.minX, startX, "Dragging should move the tile")
-
-        // Remove one.
-        let remove = app.buttons["Remove Herbal tea from the Quick log"]
-        if remove.exists {
-            remove.tap()
-            sleep(1)
-            XCTAssertFalse(app.otherElements["quickLogEdit-Herbal tea"].exists)
-        }
-
-        // "+" lists drinks not in the Quick log; tapping one brings it back.
-        let add = app.buttons["Add a drink to the Quick log"]
-        XCTAssertTrue(add.waitForExistence(timeout: 3))
-        add.tap()
-        let herbal = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Herbal tea'")).firstMatch
-        XCTAssertTrue(herbal.waitForExistence(timeout: 5), "A removed drink should be offered again")
-        herbal.tap()
-        XCTAssertTrue(app.otherElements["quickLogEdit-Herbal tea"].waitForExistence(timeout: 5))
-
-        done.tap()
-        XCTAssertTrue(water.waitForExistence(timeout: 3), "Done should end the edit mode")
-        assertAlive("editing the Quick log")
-    }
-
     /// Congratulations, then the quote line by line, ending with the Lao Tzu line.
     func testBlackBeltQuote() {
         app.terminate()
@@ -194,7 +151,8 @@ final class SmokeTests: XCTestCase {
         assertAlive("remembering an unknown drink")
     }
 
-    /// Everything in the Quick log edit mode, many times, as fast as a person could.
+    /// Quick log edit mode, many times, as fast as a person could: long press opens it
+    /// without logging, drag moves tiles, remove, add back, Done, leaving the tab.
     func testQuickLogEditModeStress() {
         let water = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Log Glass of water, 250 ml")).firstMatch
         for _ in 0..<4 where !water.isHittable { app.swipeUp() }
@@ -203,6 +161,18 @@ final class SmokeTests: XCTestCase {
             water.press(forDuration: 0.8)
             let done = app.buttons["Done"].firstMatch
             XCTAssertTrue(done.waitForExistence(timeout: 3), "Round \(round)")
+            if round == 0 {
+                // A long press opens the edit mode and never logs the drink.
+                XCTAssertFalse(app.staticTexts["Undo"].exists, "A long press must not log the drink")
+                XCTAssertFalse(app.buttons["Undo"].exists, "A long press must not log the drink")
+                // Dragging really moves a tile.
+                let first = app.otherElements["quickLogEdit-Glass of water"]
+                XCTAssertTrue(first.waitForExistence(timeout: 3))
+                let startX = first.frame.minX
+                first.press(forDuration: 0.8, thenDragTo: app.otherElements["quickLogEdit-Espresso"])
+                sleep(1)
+                XCTAssertNotEqual(first.frame.minX, startX, "Dragging should move the tile")
+            }
             let names = ["Glass of water", "Bottle of water", "Espresso", "Coffee", "Black tea", "Herbal tea"]
             for i in 0..<5 {
                 app.otherElements["quickLogEdit-\(names[i])"]
