@@ -1,14 +1,14 @@
-# Sipsensei
+# SipSensei
 
 A dojo-themed hydration tracker for iPhone with a ninja-drop companion, built with SwiftUI and SwiftData, with Apple Health integration and barcode scanning.
 
 Mini-Challenge *KI-gestütztes Programmieren (kip)*, HS26 — Sébastien André Bagdasarianz.
 
-The app was first called BeWaterMyFriend. That phrase is linked to Bruce Lee and filed as a trademark, so the app is now named Sipsensei. The Xcode project, folders and bundle ID keep the old name; users never see it.
+The app was first called BeWaterMyFriend. That phrase is linked to Bruce Lee and filed as a trademark, so the app is now named SipSensei. The project, targets, folders and types use the new name too; only identifiers that existing installs depend on (bundle ID, App Group, Health metadata key, widget kind, link scheme) keep the old one.
 
 ## How it started
 
-Sipsensei started as a school project: in the Mini-Challenge *KI-gestütztes Programmieren* (AI-assisted programming) we were asked to build an app together with an AI and report what we found. I designed the app and its logic, and Claude (Anthropic) implemented most of the code with me. That's why some commits list Claude as a co-author. It turned out well, so I decided to keep developing the app on my own after the course.
+SipSensei started as a school project: in the Mini-Challenge *KI-gestütztes Programmieren* (AI-assisted programming) we were asked to build an app together with an AI and report what we found. I designed the app and its logic, and Claude (Anthropic) implemented most of the code with me. That's why some commits list Claude as a co-author. It turned out well, so I decided to keep developing the app on my own after the course.
 
 > All goals and values in this app are estimates, not medical advice.
 
@@ -56,12 +56,12 @@ No account and no backend. Data stays on the phone and, if allowed, in Apple Hea
 
 | Folder | Contents |
 |---|---|
-| `BeWaterMyFriend/Model` | SwiftData models (`DrinkEntry`, `DrinkPreset`), nutrients, drink types |
-| `BeWaterMyFriend/Logic` | Pure, tested logic: day boundary, totals, goal %, suggested goal, belts, moods, Health plan, Open Food Facts and Open-Meteo parsing, reminder planning |
-| `BeWaterMyFriend/Health` | HealthKit: writing drinks, reading weight and workouts |
-| `BeWaterMyFriend/Notifications` | Reminder scheduling and actions |
-| `BeWaterMyFriend/Views` | SwiftUI screens and the companion |
-| `BeWaterMyFriendTests` | XCTest unit tests (123), including daylight-saving days and real Open Food Facts responses |
+| `SipSensei/Model` | SwiftData models (`DrinkEntry`, `DrinkPreset`), nutrients, drink types |
+| `SipSensei/Logic` | Pure, tested logic: day boundary, totals, goal %, suggested goal, belts, moods, Health plan, Open Food Facts and Open-Meteo parsing, reminder planning |
+| `SipSensei/Health` | HealthKit: writing drinks, reading weight and workouts |
+| `SipSensei/Notifications` | Reminder scheduling and actions |
+| `SipSensei/Views` | SwiftUI screens and the companion |
+| `SipSenseiTests` | XCTest unit tests (123), including daylight-saving days and real Open Food Facts responses |
 | `Design` | App icon and icon concepts, with the scripts that generate them |
 
 ## Requirements
@@ -71,10 +71,10 @@ No account and no backend. Data stays on the phone and, if allowed, in Apple Hea
 
 ## Development
 
-Open `BeWaterMyFriend.xcodeproj` in Xcode and run on an iPhone or simulator. Run the tests with ⌘U, or:
+Open `SipSensei.xcodeproj` in Xcode and run on an iPhone or simulator. Run the tests with ⌘U, or:
 
 ```bash
-xcodebuild -scheme BeWaterMyFriend -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
+xcodebuild -scheme SipSensei -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
 ```
 
 Camera scanning, Health permissions and reminders work best on a real device.

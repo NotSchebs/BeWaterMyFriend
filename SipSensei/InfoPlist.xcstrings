@@ -1,0 +1,76 @@
+{
+  "sourceLanguage" : "en",
+  "version" : "1.0",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "shouldTranslate" : false
+    },
+    "CFBundleName" : {
+      "shouldTranslate" : false
+    },
+    "NSCameraUsageDescription" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei nutzt die Kamera nur, während du den Barcode eines Getränks scannst."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei nutzt die Kamera nur, während du den Barcode eines Getränks scannst."
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei kann dein Gewicht und deine Trainings aus Apple Health lesen, um ein Wasserziel vorzuschlagen."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei kann dein Gewicht und deine Trainings aus Apple Health lesen, um ein Wasserziel vorzuschlagen."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei schreibt deine erfassten Getränke in Apple Health: Wasser, Koffein, Alkohol und bekannte Nährstoffe."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei schreibt deine erfassten Getränke in Apple Health: Wasser, Koffein, Alkohol und bekannte Nährstoffe."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei nutzt deinen ungefähren Standort für die heutige Temperatur, damit heiße oder kalte Tage dein vorgeschlagenes Wasserziel anpassen können."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei nutzt deinen ungefähren Standort für die heutige Temperatur, damit heisse oder kalte Tage dein vorgeschlagenes Wasserziel anpassen können."
+          }
+        }
+      }
+    }
+  }
+}
