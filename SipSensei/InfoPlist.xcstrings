@@ -21,6 +21,18 @@
             "state" : "translated",
             "value" : "SipSensei nutzt die Kamera nur, während du den Barcode eines Getränks scannst."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei utilise l'appareil photo uniquement pendant que tu scannes le code-barres d'une boisson."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei usa la cámara solo mientras escaneas el código de barras de una bebida."
+          }
         }
       }
     },
@@ -36,6 +48,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SipSensei kann dein Gewicht und deine Trainings aus Apple Health lesen, um ein Wasserziel vorzuschlagen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei peut lire ton poids et tes entraînements dans Apple Santé pour te suggérer un objectif d'eau."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei puede leer tu peso y tus entrenamientos de Apple Salud para sugerirte una meta de agua."
           }
         }
       }
@@ -53,6 +77,18 @@
             "state" : "translated",
             "value" : "SipSensei schreibt deine erfassten Getränke in Apple Health: Wasser, Koffein, Alkohol und bekannte Nährstoffe."
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei écrit les boissons que tu notes dans Apple Santé : eau, caféine, alcool et nutriments connus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei escribe en Apple Salud las bebidas que registras: agua, cafeína, alcohol y los nutrientes conocidos."
+          }
         }
       }
     },
@@ -68,6 +104,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SipSensei nutzt deinen ungefähren Standort für die heutige Temperatur, damit heisse oder kalte Tage dein vorgeschlagenes Wasserziel anpassen können."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei utilise ta position approximative pour connaître la température du jour, afin d'adapter ton objectif d'eau suggéré par temps chaud ou froid."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei usa tu ubicación aproximada para saber la temperatura de hoy, así los días calurosos o fríos pueden ajustar tu meta de agua sugerida."
           }
         }
       }

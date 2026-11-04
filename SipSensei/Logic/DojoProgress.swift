@@ -41,10 +41,11 @@ nonisolated enum Belt: Int, CaseIterable, Comparable, Sendable {
 
     var isDan: Bool { danLevel != nil }
 
-    /// The name inside a sentence: English lowercases kyu belts ("the yellow
-    /// belt"), German keeps nouns capitalised ("Gelber Gürtel").
+    /// The name inside a sentence: English lowercases kyu belts ("to the yellow
+    /// belt"); German, French and Spanish put the name first and keep it as is
+    /// ("Gelber Gürtel in 3 Zieltagen", "Ceinture jaune dans 3 jours d'objectif").
     var nameInSentence: String {
-        guard !isDan, Locale.current.language.languageCode != .german else { return name }
+        guard !isDan, Bundle.main.preferredLocalizations.first == "en" else { return name }
         return name.lowercased()
     }
 
