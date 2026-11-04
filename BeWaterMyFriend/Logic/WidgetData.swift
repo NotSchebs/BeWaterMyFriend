@@ -18,7 +18,7 @@ nonisolated struct WidgetDrink: Codable, Equatable, Sendable {
     var nutrients: Nutrients
     var barcode: String?
     var timestamp: Date
-    /// Set when the user starred it; nil for the fallback drinks without stars.
+    /// Its star (1–3) for the widget buttons; nil for recent drinks.
     var starNumber: Int?
 
     var category: DrinkCategory { DrinkCategory(rawValue: categoryRaw) ?? .other }
@@ -36,7 +36,7 @@ extension WidgetDrink {
         self.init(name: preset.name, categoryRaw: preset.categoryRaw, volumeML: preset.volumeML,
                   alcoholPercent: preset.alcoholPercent, hydrationPercent: preset.hydrationPercent,
                   powderGrams: preset.powderGrams, nutrients: preset.nutrientsPer100ml,
-                  barcode: preset.barcode, timestamp: now, starNumber: preset.starNumber)
+                  barcode: preset.barcode, timestamp: now)
     }
 
     /// A real drink, like tapping the preset in the Quick log.
@@ -55,9 +55,11 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
     var prestige: Int
     /// nil in a snapshot saved before palettes existed.
     var palette: DrinkPalette?
+    /// nil in a snapshot saved before units existed: ml.
+    var volumeUnit: VolumeUnit?
     /// Today's drinks, plus earlier ones that can still affect the drop's mood.
     var recent: [WidgetDrink]
-    /// Up to three: the starred drinks by number, or the first Quick log drinks.
+    /// Up to three: the Quick log's top three (the stars), in order.
     var quickDrinks: [WidgetDrink]
 }
 
@@ -110,6 +112,7 @@ nonisolated struct WidgetState: Sendable {
     var belt: Belt
     var prestige: Int
     var palette: DrinkPalette = .dojo
+    var volumeUnit: VolumeUnit = .ml
     var quickDrinks: [WidgetDrink]
     /// When this picture goes out of date: the mood fades or a new day starts.
     var nextChange: Date?
@@ -144,7 +147,7 @@ extension WidgetState {
                            caffeineMg: summary.caffeineMg, standardDrinks: summary.standardDrinks,
                            totalFluidML: summary.totalFluidML,
                            belt: Belt(rawValue: snapshot.beltRaw) ?? .white, prestige: snapshot.prestige,
-                           palette: snapshot.palette ?? .dojo, quickDrinks: snapshot.quickDrinks,
+                           palette: snapshot.palette ?? .dojo, volumeUnit: snapshot.volumeUnit ?? .ml, quickDrinks: snapshot.quickDrinks,
                            nextChange: changes.min())
     }
 }

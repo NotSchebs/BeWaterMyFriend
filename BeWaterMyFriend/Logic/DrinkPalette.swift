@@ -24,9 +24,11 @@ nonisolated struct DrinkPalette: Codable, Hashable, Identifiable, Sendable {
     // (OKLab ΔE ×100, all pairs, protan and deutan):
     // Classic 0.2 (water and spirits look the same), Clear Sight 11.1, Garden 8.0,
     // Steps 6.1, but about 5 lightness steps between any two greys (the range fits no more).
+    // Classic's spirits was #D18A2E, almost the same as its tea (ΔE 2.5 with normal vision):
+    // purple since 4 Nov 2026, so no two drinks share a colour (`lookalike`).
     static let dojo = DrinkPalette(id: "dojo", name: "Classic", hex: [
         "#549EED", "#99663D", "#CC9433", "#F59E33", "#BF5433", "#B3D138",
-        "#F0E6D1", "#5CD1B3", "#F5C733", "#8F2B47", "#D18A2E",
+        "#F0E6D1", "#5CD1B3", "#F5C733", "#8F2B47", "#7E5FB5",
     ])
     static let clearSight = DrinkPalette(id: "clearSight", name: "Clear Sight", hex: [
         "#126DDE", "#7D4520", "#039877", "#B9A00D", "#C95615", "#C5DA00",
@@ -119,6 +121,11 @@ final class PaletteStore {
     private(set) var active: DrinkPalette = .dojo
     private(set) var custom: [DrinkPalette] = []
     private(set) var colors: [DrinkTint: Color] = [:]
+    /// For drink icons: the same colours, made darker in light mode or lighter in dark
+    /// mode where they would be too faint to see (`ColorContrast.readable`).
+    private(set) var iconColors: [DrinkTint: Color] = [:]
+    /// The last colour edit was too close to another drink's and got nudged.
+    private(set) var nudged: (tint: DrinkTint, tooCloseTo: DrinkTint)?
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var saveTask: Task<Void, Never>?
@@ -133,12 +140,16 @@ final class PaletteStore {
     /// Reads the settings again (at launch and after a backup import).
     func reload() {
         let text = defaults.string(forKey: SettingsKey.customPalettes) ?? ""
-        custom = (try? JSONDecoder().decode([DrinkPalette].self, from: Data(text.utf8))) ?? []
+        let saved = (try? JSONDecoder().decode([DrinkPalette].self, from: Data(text.utf8))) ?? []
+        // Palettes saved before the no-twins rule are fixed once here.
+        custom = saved.map { $0.withoutLookalikes() }
+        if custom != saved { saveCustom() }
         let selected = defaults.string(forKey: SettingsKey.selectedPalette)
         show(all.first { $0.id == selected } ?? .dojo)
     }
 
     func select(_ palette: DrinkPalette) {
+        nudged = nil
         show(palette)
         defaults.set(palette.id, forKey: SettingsKey.selectedPalette)
     }
@@ -160,15 +171,37 @@ final class PaletteStore {
     func setColor(_ hex: String, for tint: DrinkTint) {
         if active.isPreset { addCopyOfActive() }
         var edited = active
-        edited.colors[tint.key] = hex
+        let result = active.distinct(hex, for: tint)
+        nudged = result.tooCloseTo.map { (tint, $0) }
+        edited.colors[tint.key] = result.hex
         replaceCustom(edited)
     }
 
-    func rename(to name: String) {
-        guard !active.isPreset else { return }
-        var edited = active
-        edited.name = name
-        replaceCustom(edited)
+    /// Gives any palette a new name. A built-in one stays as it is: renaming it makes
+    /// your own copy with that name and selects it (like changing one of its colours).
+    /// The name is trimmed; an empty one is refused (false), a taken one gets " 2".
+    @discardableResult
+    func rename(_ palette: DrinkPalette, to name: String) -> Bool {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+        let others = all.filter { $0.id != palette.id }.map { $0.name.lowercased() }
+        var unique = trimmed
+        var number = 2
+        while others.contains(unique.lowercased()) {
+            unique = "\(trimmed) \(number)"
+            number += 1
+        }
+        if palette.isPreset {
+            let copy = DrinkPalette(id: UUID().uuidString, name: unique, colors: palette.colors)
+            custom.append(copy)
+            select(copy)
+            saveCustom()
+        } else if let index = custom.firstIndex(where: { $0.id == palette.id }) {
+            custom[index].name = unique
+            if active.id == palette.id { active = custom[index] }
+            saveCustom()
+        }
+        return true
     }
 
     func delete(_ palette: DrinkPalette) {
@@ -200,13 +233,24 @@ final class PaletteStore {
     private func show(_ palette: DrinkPalette) {
         active = palette
         var parsed: [DrinkTint: Color] = [:]
+        var icons: [DrinkTint: Color] = [:]
         for tint in DrinkTint.allCases {
-            if let (red, green, blue) = DrinkPalette.rgb(hex: palette.hex(for: tint)) {
+            let hex = palette.hex(for: tint)
+            if let (red, green, blue) = DrinkPalette.rgb(hex: hex) {
                 parsed[tint] = Color(red: red, green: green, blue: blue)
             }
+            // Worked out once per palette, never while drawing.
+            icons[tint] = Color(light: Self.uiColor(ColorContrast.readable(hex, on: ColorContrast.lightSurfaces)),
+                                dark: Self.uiColor(ColorContrast.readable(hex, on: ColorContrast.darkSurfaces)))
         }
+        iconColors = icons
         // Classic keeps its slightly different water for light and dark mode.
         if palette.id == DrinkPalette.dojo.id { parsed[.water] = Dojo.water }
         colors = parsed
+    }
+
+    private static func uiColor(_ hex: String) -> UIColor {
+        let (red, green, blue) = DrinkPalette.rgb(hex: hex) ?? (0.5, 0.5, 0.5)
+        return UIColor(red: red, green: green, blue: blue, alpha: 1)
     }
 }

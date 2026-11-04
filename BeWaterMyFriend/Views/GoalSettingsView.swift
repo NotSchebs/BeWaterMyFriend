@@ -17,14 +17,14 @@ struct GoalSection: View {
             .pickerStyle(.segmented)
 
             if goalMode == "manual" {
-                Stepper(value: $goalML, in: 500...6000, step: 250) {
-                    LabeledContent("Daily water goal", value: Format.ml(goalML))
+                Stepper(value: volumeBinding($goalML, mlStep: 250), in: volumeStepperRange(500...6000), step: UnitStore.shared.unit.step(forML: 250)) {
+                    LabeledContent("Daily water goal", value: Format.volume(goalML))
                 }
             } else {
                 LabeledContent("Today's goal") {
                     HStack(spacing: 8) {
                         if service.isUpdating { ProgressView() }
-                        Text(Format.ml(goalML)).bold()
+                        Text(Format.volume(goalML)).bold()
                     }
                 }
                 if let b = service.breakdown {
@@ -63,18 +63,18 @@ struct GoalBreakdownRows: View {
     var body: some View {
         let b = breakdown
         row("Body weight \(Format.amount(b.weightKg, unit: "kg"))\(weightFromHealth ? " (Health)" : "") × \(Int(rules.mlPerKg)) ml/kg",
-            Format.ml(b.totalWaterML))
-        row("From food (about \(Int((rules.foodShare * 100).rounded())) %)", "− \(Format.ml(b.fromFoodML))")
+            Format.volume(b.totalWaterML))
+        row("From food (about \(Int((rules.foodShare * 100).rounded())) %)", "− \(Format.volume(b.fromFoodML))")
         if b.workoutML > 0 {
-            row("Workouts today (\(Int(b.workoutMinutes.rounded())) min)", "+ \(Format.ml(b.workoutML))")
+            row("Workouts today (\(Int(b.workoutMinutes.rounded())) min)", "+ \(Format.volume(b.workoutML))")
         }
         if let temp = b.maxTempC {
             if b.heatML > 0 {
-                row("Hot day (max \(unit.format(temp)))", "+ \(Format.ml(b.heatML))")
+                row("Hot day (max \(unit.format(temp)))", "+ \(Format.volume(b.heatML))")
             } else if b.coldML > 0 {
-                row("Cold day (max \(unit.format(temp)))", "+ \(Format.ml(b.coldML))")
+                row("Cold day (max \(unit.format(temp)))", "+ \(Format.volume(b.coldML))")
             } else {
-                row("Weather (max \(unit.format(temp)))", "+ 0 ml")
+                row("Weather (max \(unit.format(temp)))", "+ \(Format.volume(0))")
             }
         }
     }
@@ -129,14 +129,14 @@ struct GoalRulesView: View {
             Section {
                 Toggle("Add workouts from Apple Health", isOn: $useWorkouts)
                 if useWorkouts {
-                    Stepper(value: $workoutMlPerHour, in: 250...2000, step: 250) {
-                        LabeledContent("Extra per hour", value: Format.ml(workoutMlPerHour))
+                    Stepper(value: volumeBinding($workoutMlPerHour, mlStep: 250), in: volumeStepperRange(250...2000), step: UnitStore.shared.unit.step(forML: 250)) {
+                        LabeledContent("Extra per hour", value: Format.volume(workoutMlPerHour))
                     }
                 }
             } header: {
                 Text("Workouts")
             } footer: {
-                Text("People typically sweat 0.5 to 2 litres per hour of exercise, more in heat.")
+                Text("People typically sweat \(UnitStore.shared.unit == .ml ? "0.5 to 2 litres" : "\(Format.volume(500)) to \(Format.volume(2000))") per hour of exercise, more in heat.")
             }
 
             Section {
@@ -154,17 +154,17 @@ struct GoalRulesView: View {
                     Stepper(value: temperature($heatThreshold), in: unit.fromCelsius(20)...unit.fromCelsius(40), step: 1) {
                         LabeledContent("Hot from", value: unit.format(heatThreshold))
                     }
-                    Stepper(value: $heatExtra, in: 0...1500, step: 50) {
-                        LabeledContent("Extra from \(unit.format(heatThreshold))", value: Format.ml(heatExtra))
+                    Stepper(value: volumeBinding($heatExtra, mlStep: 50), in: volumeStepperRange(0...1500), step: UnitStore.shared.unit.step(forML: 50)) {
+                        LabeledContent("Extra from \(unit.format(heatThreshold))", value: Format.volume(heatExtra))
                     }
-                    Stepper(value: $heatMaxExtra, in: 0...2000, step: 50) {
-                        LabeledContent("Extra at \(unit.format(GoalRules().heatMaxC))+", value: Format.ml(heatMaxExtra))
+                    Stepper(value: volumeBinding($heatMaxExtra, mlStep: 50), in: volumeStepperRange(0...2000), step: UnitStore.shared.unit.step(forML: 50)) {
+                        LabeledContent("Extra at \(unit.format(GoalRules().heatMaxC))+", value: Format.volume(heatMaxExtra))
                     }
                     Stepper(value: temperature($coldThreshold), in: unit.fromCelsius(-15)...unit.fromCelsius(10), step: 1) {
                         LabeledContent("Cold up to", value: unit.format(coldThreshold))
                     }
-                    Stepper(value: $coldExtra, in: 0...1000, step: 250) {
-                        LabeledContent("Extra on cold days", value: Format.ml(coldExtra))
+                    Stepper(value: volumeBinding($coldExtra, mlStep: 250), in: volumeStepperRange(0...1000), step: UnitStore.shared.unit.step(forML: 250)) {
+                        LabeledContent("Extra on cold days", value: Format.volume(coldExtra))
                     }
                 }
             } header: {
@@ -203,4 +203,19 @@ struct GoalRulesView: View {
             set: { celsius.wrappedValue = unit.toCelsius($0) }
         )
     }
+}
+
+/// A stepper over a value stored in ml, shown in the chosen unit (fl oz values snap
+/// to whole steps; see `VolumeUnit.stepperValue`).
+func volumeBinding(_ ml: Binding<Double>, mlStep: Double) -> Binding<Double> {
+    let unit = UnitStore.shared.unit
+    return Binding(
+        get: { unit.stepperValue(ml.wrappedValue, step: unit.step(forML: mlStep)) },
+        set: { ml.wrappedValue = unit.toML($0) }
+    )
+}
+
+func volumeStepperRange(_ ml: ClosedRange<Double>) -> ClosedRange<Double> {
+    let unit = UnitStore.shared.unit
+    return unit.fromML(ml.lowerBound).rounded()...unit.fromML(ml.upperBound).rounded()
 }

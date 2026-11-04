@@ -98,15 +98,17 @@ final class WidgetDataTests: XCTestCase {
         let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self, DayGoal.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = container.mainContext
-        context.insert(DrinkPreset(name: "Second", category: .water, volumeML: 500, starNumber: 2, sortOrder: 0))
-        context.insert(DrinkPreset(name: "First", category: .coffee, volumeML: 30, starNumber: 1, sortOrder: 1))
+        context.insert(DrinkPreset(name: "Second", category: .water, volumeML: 500, sortOrder: 1))
+        context.insert(DrinkPreset(name: "First", category: .coffee, volumeML: 30, sortOrder: 0))
+        context.insert(DrinkPreset(name: "Third", category: .tea, volumeML: 250, sortOrder: 2))
+        context.insert(DrinkPreset(name: "Fourth", category: .tea, volumeML: 250, sortOrder: 3))
         context.insert(DrinkEntry(timestamp: .now.addingTimeInterval(-60), name: "New", category: .water, volumeML: 250))
         context.insert(DrinkEntry(timestamp: .now.addingTimeInterval(-5 * 86400), name: "Old", category: .water, volumeML: 250))
         try context.save()
 
         let snapshot = WidgetBridge.makeSnapshot(context: context, defaults: freshDefaults())
-        XCTAssertEqual(snapshot.quickDrinks.map(\.name), ["First", "Second"])
-        XCTAssertEqual(snapshot.quickDrinks.map(\.starNumber), [1, 2])
+        XCTAssertEqual(snapshot.quickDrinks.map(\.name), ["First", "Second", "Third"], "the Quick log's top three")
+        XCTAssertEqual(snapshot.quickDrinks.map(\.starNumber), [1, 2, 3])
         XCTAssertEqual(snapshot.recent.map(\.name), ["New"])
     }
 

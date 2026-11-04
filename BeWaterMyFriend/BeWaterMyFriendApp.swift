@@ -18,13 +18,14 @@ struct BeWaterMyFriendApp: App {
             // Sample drinks in memory: the real database is never opened.
             container = PreviewData.container
             PaletteStore.shared = PaletteStore(defaults: AppEnvironment.testDefaults)
+            UnitStore.shared = UnitStore(defaults: AppEnvironment.testDefaults)
         } else {
             do {
                 let opened = try DrinkDatabase.makeContainer()
                 container = opened
                 DefaultPresets.seedIfNeeded(in: opened.mainContext)
                 if let presets = try? opened.mainContext.fetch(FetchDescriptor<DrinkPreset>()),
-                   DrinkStars.migrateOldFavourites(presets) {
+                   DrinkStars.migrateToPositions(presets) {
                     try? opened.mainContext.save()
                 }
             } catch {

@@ -29,7 +29,7 @@ nonisolated struct BackupFile: Codable, Sendable {
         var hydrationPercent: Double?
         var powderGrams: Double?
         var nutrientsPer100ml: Nutrients
-        /// Only in backups from before numbered stars.
+        /// Only in old backups (before stars were the Quick log's top three); no longer read.
         var isFavourite: Bool?
         var starNumber: Int?
         var sortOrder: Int
@@ -76,7 +76,7 @@ enum Backup {
         SettingsKey.goalMode, SettingsKey.weightFromHealth, SettingsKey.manualWeightKg, SettingsKey.goalMlPerKg,
         SettingsKey.useWorkouts, SettingsKey.workoutMlPerHour, SettingsKey.useWeather,
         SettingsKey.heatThresholdC, SettingsKey.heatExtraML, SettingsKey.heatMaxExtraML,
-        SettingsKey.coldThresholdC, SettingsKey.coldExtraML, SettingsKey.temperatureUnit,
+        SettingsKey.coldThresholdC, SettingsKey.coldExtraML, SettingsKey.temperatureUnit, SettingsKey.volumeUnit,
     ]
 
     @MainActor
@@ -104,7 +104,7 @@ enum Backup {
             presets: presets.map {
                 .init(name: $0.name, category: $0.categoryRaw, volumeML: $0.volumeML, alcoholPercent: $0.alcoholPercent,
                       hydrationPercent: $0.hydrationPercent, powderGrams: $0.powderGrams,
-                      nutrientsPer100ml: $0.nutrientsPer100ml, isFavourite: nil, starNumber: $0.starNumber, sortOrder: $0.sortOrder,
+                      nutrientsPer100ml: $0.nutrientsPer100ml, isFavourite: nil, starNumber: nil, sortOrder: $0.sortOrder,
                       barcode: $0.barcode, inQuickLog: $0.isInQuickLog)
             },
             dayGoals: dayGoals.map {
@@ -173,8 +173,7 @@ enum Backup {
         }
 
         var presets = try context.fetch(FetchDescriptor<DrinkPreset>())
-        var importedStars: [(Int, DrinkPreset)] = []
-        for p in file.presets {
+        for p in file.presets.sorted(by: { $0.sortOrder < $1.sortOrder }) {
             let category = DrinkCategory(rawValue: p.category) ?? .other
             guard QuickLogRules.existingPreset(barcode: p.barcode, name: p.name, category: category, in: presets) == nil else { continue }
             let preset = DrinkPreset(name: p.name, category: category, volumeML: p.volumeML, alcoholPercent: p.alcoholPercent,
@@ -183,12 +182,10 @@ enum Backup {
                                      sortOrder: presets.count, barcode: p.barcode)
             preset.isInQuickLog = p.inQuickLog && !QuickLogRules.isFull(presets)
             context.insert(preset)
-            if p.starNumber != nil || p.isFavourite == true { importedStars.append((p.starNumber ?? .max, preset)) }
             presets.append(preset)
             result.addedPresets += 1
         }
-        // Stars the phone already has stay; imported ones take free numbers, in their order.
-        for (_, preset) in importedStars.sorted(by: { $0.0 < $1.0 }) { DrinkStars.star(preset, in: presets) }
+        // Imported drinks go after the phone's own, so its stars (the top three) stay.
         try context.save()
         // Imported drinks can be older than the archive: count everything again.
         // Older days may also need a goal filled in.

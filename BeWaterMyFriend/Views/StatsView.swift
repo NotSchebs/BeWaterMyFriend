@@ -63,7 +63,7 @@ struct StatsView: View {
 
                 Section {
                     StatTileRow {
-                        StatTile(title: "Avg / day", value: report.averageML.map(Format.ml) ?? "–", symbol: "drop.fill")
+                        StatTile(title: "Avg / day", value: report.averageML.map { Format.volume($0) } ?? "–", symbol: "drop.fill")
                         StatTile(title: "Goal days", value: "\(report.goalDays)/\(period.days)", symbol: "checkmark.seal.fill")
                         StatTile(title: "Trend", value: trendText(report.averageChangePercent), symbol: trendSymbol(report.averageChangePercent))
                     }
@@ -133,7 +133,7 @@ struct StatsView: View {
 
                 if let best = report.bestDay, let ml = best.ml {
                     Section {
-                        LabeledContent("Best day", value: "\(best.day.formatted(.dateTime.weekday(.abbreviated).day().month())) · \(Format.ml(ml))")
+                        LabeledContent("Best day", value: "\(best.day.formatted(.dateTime.weekday(.abbreviated).day().month())) · \(Format.volume(ml))")
                     }
                 }
             }
@@ -177,6 +177,7 @@ struct StatsView: View {
             }
         }
         .chartYScale(domain: 0...(top * 1.35))
+        .volumeYAxis(top: top * 1.35)
         .chartOverlay { proxy in
             dropLayer(proxy, kind: .daily, spot: spot, calendar: calendar,
                       y: { day in report.points.first { calendar.isDate($0.day, inSameDayAs: day) }?.ml ?? 0 })
@@ -215,6 +216,7 @@ struct StatsView: View {
         .chartXAxis {
             AxisMarks(values: .stride(by: .weekOfYear, count: 2)) { _ in AxisValueLabel(format: .dateTime.day().month(.abbreviated)) }
         }
+        .volumeYAxis(top: weeks.flatMap { [$0.averageML ?? 0, $0.goalRange?.upperBound ?? 0] }.max() ?? 0)
         .frame(height: 180)
         .padding(.vertical, 6)
     }
@@ -238,6 +240,7 @@ struct StatsView: View {
                 .cornerRadius(4)
         }
         .chartYScale(domain: 0...(top * 1.4))
+        .volumeYAxis(top: top * 1.4)
         .chartOverlay { proxy in
             GeometryReader { geo in
                 let plot = proxy.plotFrame.map { geo[$0] } ?? CGRect(origin: .zero, size: geo.size)
@@ -412,5 +415,28 @@ struct StatsView: View {
     private func trendSymbol(_ change: Double?) -> String {
         guard let change else { return "chart.line.flattrend.xyaxis" }
         return change >= 0 ? "chart.line.uptrend.xyaxis" : "chart.line.downtrend.xyaxis"
+    }
+}
+
+private extension View {
+    /// Charts plot ml. In fl oz the grid lines sit at round fl oz and are labelled in
+    /// fl oz; in ml the chart keeps its own axis.
+    @ViewBuilder
+    func volumeYAxis(top: Double) -> some View {
+        let unit = UnitStore.shared.unit
+        if unit == .ml {
+            self
+        } else {
+            chartYAxis {
+                AxisMarks(values: unit.axisTicksML(top: top)) { value in
+                    AxisGridLine()
+                    AxisTick()
+                    AxisValueLabel {
+                        if let ml = value.as(Double.self) { Text(unit.displayValue(ml).formatted()) }
+                    }
+                }
+            }
+            .chartYAxisLabel(unit.symbol)
+        }
     }
 }

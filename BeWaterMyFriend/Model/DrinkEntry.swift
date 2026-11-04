@@ -125,9 +125,10 @@ final class DrinkPreset {
     var powderGrams: Double?
     /// Encoded `Nutrients`. See `NutrientStorage` for why this isn't stored directly.
     var nutrientsData: Data?
-    /// Before numbered stars. Only read once, to move old favourites to `starNumber`.
+    /// Old favourite heart. Only read once by `DrinkStars.migrateToPositions`.
     var isFavourite: Bool = false
-    /// 1, 2 or 3: this drink's place on the widgets' quick-log buttons (`DrinkStars`).
+    /// Old numbered star (1–3), from before stars were the Quick log's top three.
+    /// Only read once by `DrinkStars.migrateToPositions`; kept so the database layout stays.
     var starNumber: Int?
     var sortOrder: Int
     /// Barcode of a scanned product. Scanning it again uses this preset,
@@ -150,7 +151,6 @@ final class DrinkPreset {
         hydrationPercent: Double? = nil,
         powderGrams: Double? = nil,
         nutrientsPer100ml: Nutrients = Nutrients(),
-        starNumber: Int? = nil,
         sortOrder: Int = 0,
         barcode: String? = nil
     ) {
@@ -161,7 +161,6 @@ final class DrinkPreset {
         self.hydrationPercent = hydrationPercent
         self.powderGrams = powderGrams
         self.nutrientsData = NutrientStorage.encode(nutrientsPer100ml)
-        self.starNumber = starNumber
         self.sortOrder = sortOrder
         self.barcode = barcode
     }

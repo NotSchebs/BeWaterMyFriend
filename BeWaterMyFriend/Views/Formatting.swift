@@ -1,8 +1,10 @@
 import Foundation
 
 enum Format {
-    static func ml(_ value: Double) -> String {
-        "\(value.formatted(.number.precision(.fractionLength(0)))) ml"
+    /// A volume stored in ml, in the unit the user picked (`UnitStore`). Reading the
+    /// store here makes every view that shows a volume redraw when the unit changes.
+    static func volume(_ ml: Double, unit: VolumeUnit = UnitStore.shared.unit) -> String {
+        unit.format(ml)
     }
 
     static func mg(_ value: Double) -> String {

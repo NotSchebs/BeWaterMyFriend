@@ -34,10 +34,6 @@ final class QuickLogTests: XCTestCase {
         QuickLogRules.reorder([c, a, b], in: all)
         XCTAssertEqual(QuickLogRules.visible(all).map(\.name), ["C", "A", "B"])
         XCTAssertEqual(hidden.sortOrder, 1, "Settings keeps it where it was")
-
-        // A star doesn't change the Quick log order.
-        DrinkStars.star(b, in: all)
-        XCTAssertEqual(QuickLogRules.visible(all).map(\.name), ["C", "A", "B"])
     }
 
     func testMatchingANewTileIsExact() {
@@ -89,63 +85,106 @@ final class DrinkStarsTests: XCTestCase {
         names.enumerated().map { DrinkPreset(name: $1, category: .water, volumeML: 250, sortOrder: $0) }
     }
 
+    /// "1A" = A is star 1.
     private func stars(_ presets: [DrinkPreset]) -> [String] {
-        DrinkStars.starred(presets).map { "\($0.starNumber ?? 0)\($0.name)" }
+        DrinkStars.starred(presets).map { "\(DrinkStars.number(of: $0, in: presets) ?? 0)\($0.name)" }
     }
 
-    func testStarringTakesTheNextNumberUpToThree() {
-        let all = drinks("A", "B", "C", "D")
-        for preset in all.prefix(3) { XCTAssertTrue(DrinkStars.star(preset, in: all)) }
-        XCTAssertEqual(stars(all), ["1A", "2B", "3C"])
-        XCTAssertFalse(DrinkStars.star(all[3], in: all), "a fourth star is refused")
-        XCTAssertNil(all[3].starNumber)
-        XCTAssertTrue(DrinkStars.star(all[0], in: all), "already starred: nothing changes")
-        XCTAssertEqual(stars(all), ["1A", "2B", "3C"])
+    private func quickLog(_ presets: [DrinkPreset]) -> [String] {
+        QuickLogRules.visible(presets).map(\.name)
     }
 
-    func testUnstarringFreesTheNumberAndOthersMoveUp() {
+    func testTheFirstThreeQuickLogSpotsAreTheStars() {
         let all = drinks("A", "B", "C", "D")
-        for preset in all.prefix(3) { DrinkStars.star(preset, in: all) }
-        DrinkStars.unstar(all[0], in: all)
-        XCTAssertEqual(stars(all), ["1B", "2C"])
-        DrinkStars.star(all[3], in: all)
+        XCTAssertEqual(stars(all), ["1A", "2B", "3C"])
+        XCTAssertNil(DrinkStars.number(of: all[3], in: all))
+    }
+
+    func testMovingADrinkIntoTheTopThreeStarsItAndPushesOneOut() {
+        let all = drinks("A", "B", "C", "D")
+        let d = all[3]
+        QuickLogRules.reorder(QuickLogRules.moved(d, toSlot: 1, in: QuickLogRules.visible(all)), in: all)
+        XCTAssertEqual(stars(all), ["1A", "2D", "3B"])
+        XCTAssertNil(DrinkStars.number(of: all[2], in: all), "C was pushed to spot 4 and lost its star")
+    }
+
+    func testMovingAStarDownUnstarsIt() {
+        let all = drinks("A", "B", "C", "D")
+        QuickLogRules.reorder(QuickLogRules.moved(all[0], toSlot: 3, in: QuickLogRules.visible(all)), in: all)
         XCTAssertEqual(stars(all), ["1B", "2C", "3D"])
+        XCTAssertNil(DrinkStars.number(of: all[0], in: all))
     }
 
-    func testChoosingANumberSwapsOrReplaces() {
+    func testRemovingAStarFromTheQuickLogLetsTheNextOneUp() {
         let all = drinks("A", "B", "C", "D")
-        for preset in all.prefix(3) { DrinkStars.star(preset, in: all) }
-        DrinkStars.assign(all[2], number: 1, in: all)
-        XCTAssertEqual(stars(all), ["1C", "2B", "3A"], "swap")
-        DrinkStars.assign(all[3], number: 2, in: all)
-        XCTAssertEqual(stars(all), ["1C", "2D", "3A"], "replace")
-        XCTAssertNil(all[1].starNumber)
-        DrinkStars.assign(all[0], number: 3, in: all)
-        XCTAssertEqual(stars(all), ["1C", "2D", "3A"], "its own number: nothing changes")
+        all[1].isInQuickLog = false
+        XCTAssertEqual(stars(all), ["1A", "2C", "3D"])
+        XCTAssertNil(DrinkStars.number(of: all[1], in: all), "hidden drinks are never stars")
     }
 
-    func testDeletedStarLeavesNoGap() {
-        let all = drinks("A", "B", "C")
-        for preset in all { DrinkStars.star(preset, in: all) }
-        DrinkStars.compact([all[1], all[2]])   // A was deleted
-        XCTAssertEqual(stars([all[1], all[2]]), ["1B", "2C"])
+    func testFewerThanThreeDrinksMeansFewerStars() {
+        XCTAssertEqual(stars(drinks("A", "B")), ["1A", "2B"])
+        XCTAssertEqual(stars([]), [])
     }
 
-    func testOldFavouritesMoveToNumbersOnce() {
-        let all = drinks("A", "B", "C", "D", "E")
-        [all[1], all[2], all[3], all[4]].forEach { $0.isFavourite = true }
-        XCTAssertTrue(DrinkStars.migrateOldFavourites(all))
-        XCTAssertEqual(stars(all), ["1B", "2C", "3D"], "the first three in the user's order")
-        XCTAssertFalse(all.contains(where: \.isFavourite))
-        DrinkStars.unstar(all[1], in: all)
-        XCTAssertFalse(DrinkStars.migrateOldFavourites(all), "doesn't run twice")
-        XCTAssertEqual(stars(all), ["1C", "2D"])
-    }
-
-    func testWidgetShowsStarsOrElseTheFirstQuickLogDrinks() {
+    func testWidgetDrinksAreTheStarsInOrder() {
         let all = drinks("A", "B", "C", "D")
         XCTAssertEqual(DrinkStars.widgetDrinks(all).map(\.name), ["A", "B", "C"])
-        DrinkStars.star(all[3], in: all)
-        XCTAssertEqual(DrinkStars.widgetDrinks(all).map(\.name), ["D"])
+        QuickLogRules.reorder(QuickLogRules.moved(all[3], toSlot: 0, in: QuickLogRules.visible(all)), in: all)
+        XCTAssertEqual(DrinkStars.widgetDrinks(all).map(\.name), ["D", "A", "B"])
+    }
+
+    // MARK: One-time move from the old numbered stars
+
+    func testOldStarsMoveToTheTopInStarOrder() {
+        let all = drinks("A", "B", "C", "D", "E", "F", "G", "H")
+        all[7].starNumber = 2
+        all[4].starNumber = 1
+        XCTAssertTrue(DrinkStars.migrateToPositions(all))
+        XCTAssertEqual(quickLog(all), ["E", "H", "A", "B", "C", "D", "F", "G"], "the others keep their order")
+        XCTAssertEqual(stars(all), ["1E", "2H", "3A"])
+        XCTAssertTrue(all.allSatisfy { $0.starNumber == nil && !$0.isFavourite })
+    }
+
+    func testHiddenOldStarComesBackToTheQuickLog() {
+        let all = drinks("A", "B", "C")
+        all[2].isInQuickLog = false
+        all[2].starNumber = 1
+        DrinkStars.migrateToPositions(all)
+        XCTAssertEqual(quickLog(all), ["C", "A", "B"])
+    }
+
+    func testFullQuickLogHidesItsLastNonStar() {
+        let all = (0..<13).map { DrinkPreset(name: "D\($0)", category: .water, volumeML: 250, sortOrder: $0) }
+        all[12].isInQuickLog = false
+        all[12].starNumber = 1
+        DrinkStars.migrateToPositions(all)
+        XCTAssertEqual(QuickLogRules.visible(all).count, QuickLogRules.maxItems)
+        XCTAssertEqual(quickLog(all).first, "D12")
+        XCTAssertFalse(all[11].isInQuickLog, "made room")
+    }
+
+    func testOldFavouritesFillFreeStarsAfterNumberedOnes() {
+        let all = drinks("A", "B", "C", "D", "E")
+        all[3].starNumber = 1
+        [all[1], all[2], all[4]].forEach { $0.isFavourite = true }
+        DrinkStars.migrateToPositions(all)
+        XCTAssertEqual(stars(all), ["1D", "2B", "3C"])
+        XCTAssertEqual(quickLog(all), ["D", "B", "C", "A", "E"], "a fourth favourite just stays where it was")
+    }
+
+    func testMigrationRunsOnlyOnce() {
+        let all = drinks("A", "B", "C")
+        all[2].starNumber = 1
+        XCTAssertTrue(DrinkStars.migrateToPositions(all))
+        QuickLogRules.reorder(QuickLogRules.moved(all[2], toSlot: 2, in: QuickLogRules.visible(all)), in: all)
+        XCTAssertFalse(DrinkStars.migrateToPositions(all))
+        XCTAssertEqual(quickLog(all), ["A", "B", "C"], "the user's later order stays")
+    }
+
+    func testNothingToMoveChangesNothing() {
+        let all = drinks("A", "B", "C")
+        XCTAssertFalse(DrinkStars.migrateToPositions(all))
+        XCTAssertEqual(quickLog(all), ["A", "B", "C"])
     }
 }

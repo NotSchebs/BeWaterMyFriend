@@ -26,7 +26,7 @@ struct ColorLegend: View {
                     Text(total.tint.displayName)
                         .font(.caption)
                         .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-                    Text(Format.ml(total.ml))
+                    Text(Format.volume(total.ml))
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -120,9 +120,8 @@ private struct DraggedTileOffset: ViewModifier {
 }
 
 struct QuickLogGrid: View {
+    /// The grid in order. The first three are the stars (`DrinkStars`).
     var presets: [DrinkPreset]
-    /// All presets, also those not in the grid: stars are numbered across all of them.
-    var allPresets: [DrinkPreset]
     /// The tile that was just tapped, shown with a checkmark for a moment.
     var flashed: PersistentIdentifier? = nil
     /// Edit mode, like rearranging the iPhone home screen: tiles wiggle, a minus
@@ -170,27 +169,23 @@ struct QuickLogGrid: View {
             }
             .frame(maxWidth: .infinity)
         } else {
+            let indexed = Array(presets.enumerated())
+            let starCount = min(DrinkStars.maxStars, presets.count)
+            let addsTile = isEditing && !QuickLogRules.isFull(presets)
             LazyVGrid(columns: columns, spacing: 10) {
-                ForEach(Array(presets.enumerated()), id: \.element.persistentModelID) { index, preset in
-                    Group {
-                        if isEditing {
-                            editTile(preset, index: index)
-                        } else {
-                            // Tap and long press instead of a Button: a Button would
-                            // also log the drink when the long press is released.
-                            tile(preset)
-                                .contentShape(.rect(cornerRadius: 14))
-                                .onTapGesture { onTap(preset) }
-                                .onLongPressGesture(minimumDuration: 0.5) { isEditing = true }
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("Log \(preset.name), \(Format.ml(preset.volumeML))")
-                                .accessibilityAddTraits(.isButton)
-                                .accessibilityAction { onTap(preset) }
-                                .accessibilityAction(named: "Edit Quick log") { isEditing = true }
-                        }
+                // The widget drinks, then a line, then the rest. The line only shows
+                // when something follows it.
+                Section {
+                    ForEach(indexed.prefix(starCount), id: \.element.persistentModelID) { index, preset in
+                        cell(preset, index: index)
                     }
+                } footer: {
+                    if presets.count > starCount || addsTile { widgetLine }
                 }
-                if isEditing && !QuickLogRules.isFull(presets) {
+                ForEach(indexed.dropFirst(starCount), id: \.element.persistentModelID) { index, preset in
+                    cell(preset, index: index)
+                }
+                if addsTile {
                     Button(action: onAdd) {
                         VStack(spacing: 6) {
                             Image(systemName: "plus")
@@ -233,11 +228,47 @@ struct QuickLogGrid: View {
     /// `nonisolated`: `onGeometryChange` reads it off the main thread.
     nonisolated private static let gridSpace = "quickLogGrid"
 
+    @ViewBuilder
+    private func cell(_ preset: DrinkPreset, index: Int) -> some View {
+        if isEditing {
+            editTile(preset, index: index)
+        } else {
+            // Tap and long press instead of a Button: a Button would
+            // also log the drink when the long press is released.
+            tile(preset, index: index)
+                .contentShape(.rect(cornerRadius: 14))
+                .onTapGesture { onTap(preset) }
+                .onLongPressGesture(minimumDuration: 0.5) { isEditing = true }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Log \(preset.name), \(Format.volume(preset.volumeML))\(Self.starLabel(index))")
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { onTap(preset) }
+                .accessibilityAction(named: "Edit Quick log") { isEditing = true }
+        }
+    }
+
+    /// Under the first three: they are the widget drinks. Replaces the ★ badges and
+    /// the yellow edit-mode frame (user's choice, 4 Nov). VoiceOver hears it on each tile.
+    private var widgetLine: some View {
+        HStack(spacing: 8) {
+            Text("Above: on your widgets")
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.secondary)
+                .fixedSize()
+            Rectangle()
+                .fill(.secondary.opacity(0.5))
+                .frame(height: 1)
+        }
+        .padding(.horizontal, 2)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("quickLogWidgetLine")
+    }
+
     private func editTile(_ preset: DrinkPreset, index: Int) -> some View {
         let id = preset.persistentModelID
         let isDragged = draggedID == id
         let home = tileFrames.frames[id] ?? .zero
-        return tile(preset)
+        return tile(preset, index: index)
             // Solid underneath: tiles are see-through, and a dragged one passes over others.
             .background(Dojo.card, in: .rect(cornerRadius: 14))
             .overlay(alignment: .topLeading) {
@@ -254,13 +285,6 @@ struct QuickLogGrid: View {
                 .buttonStyle(.plain)
                 .offset(x: -10, y: -10)
                 .accessibilityLabel("Remove \(preset.name) from the Quick log")
-                }
-            }
-            .overlay(alignment: .topTrailing) {
-                if !isDragged {
-                    StarControl(preset: preset, presets: allPresets)
-                        .font(.caption)
-                        .padding(6)
                 }
             }
             .modifier(TileWiggle(isActive: wiggle && !isDragged, clockwise: index.isMultiple(of: 2)))
@@ -290,6 +314,7 @@ struct QuickLogGrid: View {
                                 onEnd: { endDrag() }))
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("quickLogEdit-\(preset.name)")
+            .accessibilityValue(Self.starLabel(index).isEmpty ? "" : "Star \(index + 1), on the widgets")
             .accessibilityAction(named: "Move earlier") { moveWithoutDragging(preset, toSlot: index - 1) }
             .accessibilityAction(named: "Move later") { moveWithoutDragging(preset, toSlot: index + 1) }
     }
@@ -357,16 +382,21 @@ struct QuickLogGrid: View {
             .compactMap { id in presets.first { $0.persistentModelID == id } })
     }
 
-    private func tile(_ preset: DrinkPreset) -> some View {
+    /// ", star 1 on the widgets" for the top three, otherwise nothing.
+    private static func starLabel(_ index: Int) -> String {
+        index < DrinkStars.maxStars ? ", star \(index + 1) on the widgets" : ""
+    }
+
+    private func tile(_ preset: DrinkPreset, index: Int) -> some View {
         VStack(spacing: 6) {
             Image(systemName: preset.category.symbolName)
                 .font(.title3)
-                .foregroundStyle(preset.category.isAlcoholic ? .orange : Color.accentColor)
+                .foregroundStyle(preset.category.tint.iconColor)
             Text(preset.name)
                 .font(.caption.weight(.semibold))
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
-            Text(Format.ml(preset.volumeML))
+            Text(Format.volume(preset.volumeML))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -384,13 +414,6 @@ struct QuickLogGrid: View {
         }
         .scaleEffect(flashed == preset.persistentModelID ? 0.96 : 1)
         .animation(.spring(duration: 0.3), value: flashed)
-        .overlay(alignment: .topTrailing) {
-            if !isEditing, let number = preset.starNumber {
-                StarBadge(number: number)
-                    .font(.caption2)
-                    .padding(6)
-            }
-        }
     }
 }
 
@@ -469,78 +492,6 @@ struct HoldToDrag: UIGestureRecognizerRepresentable {
     }
 }
 
-/// Picks a drink's widget star. No star yet: a tap gives it the next free number.
-/// Already starred, or all three taken: a tap opens a menu with the numbers.
-struct StarControl: View {
-    var preset: DrinkPreset
-    var presets: [DrinkPreset]
-    @Environment(\.modelContext) private var context
-
-    var body: some View {
-        let starred = DrinkStars.starred(presets)
-        Group {
-            if preset.starNumber == nil && starred.count < DrinkStars.maxStars {
-                Button {
-                    change { DrinkStars.star(preset, in: presets) }
-                } label: {
-                    Image(systemName: "star")
-                        .foregroundStyle(.secondary)
-                }
-                .accessibilityLabel("Star \(preset.name) for the widgets")
-            } else {
-                Menu {
-                    menuItems(starred)
-                } label: {
-                    if let number = preset.starNumber {
-                        StarBadge(number: number)
-                    } else {
-                        Image(systemName: "star")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .accessibilityLabel(preset.starNumber.map { "\(preset.name), star \($0). Change" }
-                                    ?? "Star \(preset.name) instead of another drink")
-            }
-        }
-        .buttonStyle(.borderless)
-    }
-
-    @ViewBuilder
-    private func menuItems(_ starred: [DrinkPreset]) -> some View {
-        if preset.starNumber != nil {
-            ForEach(starred.indices, id: \.self) { index in
-                let number = index + 1
-                Button {
-                    change { DrinkStars.assign(preset, number: number, in: presets) }
-                } label: {
-                    if starred[index] === preset {
-                        Label("★\(number)", systemImage: "checkmark")
-                    } else {
-                        Text("★\(number) (swap with \(starred[index].name))")
-                    }
-                }
-                .disabled(starred[index] === preset)
-            }
-            Button("Remove star", role: .destructive) {
-                change { DrinkStars.unstar(preset, in: presets) }
-            }
-        } else {
-            Section("Replace a star") {
-                ForEach(starred.indices, id: \.self) { index in
-                    Button("★\(index + 1): \(starred[index].name)") {
-                        change { DrinkStars.assign(preset, number: index + 1, in: presets) }
-                    }
-                }
-            }
-        }
-    }
-
-    private func change(_ action: () -> Void) {
-        action()
-        try? context.save()
-    }
-}
-
 /// "+" in the Quick log edit mode: every drink ever logged or saved that isn't in
 /// the Quick log yet. Tapping one adds it and returns to the edit mode.
 struct AddToQuickLogView: View {
@@ -578,7 +529,7 @@ struct AddToQuickLogView: View {
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: result.draft.category.symbolName)
-                                .foregroundStyle(result.draft.category.isAlcoholic ? .orange : Color.accentColor)
+                                .foregroundStyle(result.draft.category.tint.iconColor)
                                 .frame(width: 28)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(result.draft.name)
@@ -587,7 +538,7 @@ struct AddToQuickLogView: View {
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Text(Format.ml(result.draft.volumeML))
+                            Text(Format.volume(result.draft.volumeML))
                                 .font(.subheadline.monospacedDigit())
                                 .foregroundStyle(.secondary)
                         }
@@ -621,7 +572,7 @@ struct LoggedToast: View {
         HStack(spacing: 12) {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(.green)
-            Text("Logged \(entry.name) · \(Format.ml(entry.volumeML))")
+            Text("Logged \(entry.name) · \(Format.volume(entry.volumeML))")
                 .font(.subheadline.weight(.medium))
                 .lineLimit(1)
             Spacer()
@@ -643,7 +594,7 @@ struct EntryRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: entry.category.symbolName)
-                .foregroundStyle(entry.category.isAlcoholic ? .orange : Color.accentColor)
+                .foregroundStyle(entry.category.tint.iconColor)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name)
@@ -652,7 +603,7 @@ struct EntryRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Text(Format.ml(entry.volumeML))
+            Text(Format.volume(entry.volumeML))
                 .font(.subheadline.monospacedDigit())
         }
         .contentShape(.rect)

@@ -49,14 +49,14 @@ private struct DrinkRowButton: View {
             HStack(spacing: 6) {
                 Image(systemName: drink.category.symbolName)
                     .font(.caption)
-                    .foregroundStyle(Dojo.ink)
+                    .foregroundStyle(drink.category.tint.iconColor)
                     .frame(width: 18)
                 Text(drink.name)
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 StarNumber(number: drink.starNumber)
-                Text(Format.ml(drink.volumeML))
+                Text(Format.volume(drink.volumeML))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -66,7 +66,7 @@ private struct DrinkRowButton: View {
             .background(Dojo.ink.opacity(0.1), in: .rect(cornerRadius: 10))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Log \(drink.name), \(Format.ml(drink.volumeML))")
+        .accessibilityLabel("Log \(drink.name), \(Format.volume(drink.volumeML))")
     }
 }
 
@@ -82,8 +82,8 @@ private struct DrinkTileButton: View {
             layout {
                 Image(systemName: drink.category.symbolName)
                     .font(.caption)
-                    .foregroundStyle(Dojo.ink)
-                Text(Format.ml(drink.volumeML))
+                    .foregroundStyle(drink.category.tint.iconColor)
+                Text(Format.volume(drink.volumeML))
                     .font(.system(size: 10, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -93,7 +93,7 @@ private struct DrinkTileButton: View {
             .background(Dojo.ink.opacity(0.1), in: .rect(cornerRadius: 10))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Log \(drink.name), \(Format.ml(drink.volumeML))")
+        .accessibilityLabel("Log \(drink.name), \(Format.volume(drink.volumeML))")
     }
 }
 
@@ -139,8 +139,8 @@ struct SmallWidgetView: View {
     var body: some View {
         VStack(spacing: 4) {
             RingAndDrop(state: state, diameter: 76, lineWidth: 8)
-            (Text(Format.ml(state.ml)).font(.caption.bold())
-             + Text(" of \(Format.ml(state.goalML))").font(.system(size: 10)).foregroundStyle(.secondary))
+            (Text(Format.volume(state.ml)).font(.caption.bold())
+             + Text(" of \(Format.volume(state.goalML))").font(.system(size: 10)).foregroundStyle(.secondary))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 0)
@@ -167,9 +167,9 @@ struct MediumWidgetView: View {
                 RingAndDrop(state: state, diameter: 92, lineWidth: 9)
                 Spacer(minLength: 0)
                 VStack(spacing: 0) {
-                    Text(Format.ml(state.ml))
+                    Text(Format.volume(state.ml))
                         .font(.subheadline.bold())
-                    Text("of \(Format.ml(state.goalML))")
+                    Text("of \(Format.volume(state.goalML))")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -223,9 +223,9 @@ struct LargeWidgetView: View {
             HStack(spacing: 14) {
                 RingAndDrop(state: state, diameter: 118, lineWidth: 11)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(Format.ml(state.ml))
+                    Text(Format.volume(state.ml))
                         .font(.title2.bold())
-                    Text("of \(Format.ml(state.goalML)) · \(Format.percent(state.progress))")
+                    Text("of \(Format.volume(state.goalML)) · \(Format.percent(state.progress))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(state.message)
@@ -242,7 +242,7 @@ struct LargeWidgetView: View {
             HStack {
                 StatColumn(symbol: "bolt.fill", value: Format.mg(state.caffeineMg), title: "Caffeine")
                 StatColumn(symbol: "wineglass.fill", value: Format.standardDrinks(state.standardDrinks), title: "Std. drinks")
-                StatColumn(symbol: "drop", value: Format.ml(state.totalFluidML), title: "All fluids")
+                StatColumn(symbol: "drop", value: Format.volume(state.totalFluidML), title: "All fluids")
             }
 
             HStack(spacing: 6) {
@@ -278,7 +278,7 @@ struct LargeWidgetView: View {
                 Text(total.tint.displayName)
                     .font(.caption2)
                     .lineLimit(1)
-                Text(isLastWithMore ? "+\(state.totals.count - 6) more" : Format.ml(total.ml))
+                Text(isLastWithMore ? "+\(state.totals.count - 6) more" : Format.volume(total.ml))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -318,7 +318,7 @@ struct LockBarView: View {
         VStack(alignment: .leading, spacing: 3) {
             Label(Format.percent(state.progress), systemImage: "drop.fill")
                 .font(.headline)
-            Text("\(Format.ml(state.ml)) of \(Format.ml(state.goalML))")
+            Text("\(Format.volume(state.ml)) of \(Format.volume(state.goalML))")
                 .font(.caption)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

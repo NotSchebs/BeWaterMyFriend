@@ -46,6 +46,7 @@ struct DrinkEditorView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var draft: DrinkDraft
+    private var volumeUnit: VolumeUnit { UnitStore.shared.unit }
     @State private var confirmDelete = false
     @State private var askQuickLog = false
     @Query private var presets: [DrinkPreset]
@@ -131,10 +132,14 @@ struct DrinkEditorView: View {
                     }
                     LabeledContent(draft.category.isPowderMix ? "Mixed with" : "Amount") {
                         HStack {
-                            TextField("ml", value: $draft.volumeML, format: .number)
+                            // Typed in the chosen unit, stored in ml (`VolumeUnit.editedML`).
+                            TextField(volumeUnit.symbol, value: Binding(
+                                get: { volumeUnit.displayValue(draft.volumeML) },
+                                set: { draft.volumeML = volumeUnit.editedML(old: draft.volumeML, typed: $0) }
+                            ), format: .number)
                                 .keyboardType(.decimalPad)
                                 .multilineTextAlignment(.trailing)
-                            Text("ml").foregroundStyle(.secondary)
+                            Text(volumeUnit.symbol).foregroundStyle(.secondary)
                         }
                     }
                     if !mode.isPreset {
@@ -219,7 +224,7 @@ struct DrinkEditorView: View {
                        in: 0...100, step: 5)
             }
             LabeledContent("Counts toward goal",
-                           value: "\(Format.percent(draft.effectiveHydrationPercent / 100)) · \(Format.ml(DrinkMath.hydrationML(volumeML: draft.volumeML, percent: draft.effectiveHydrationPercent)))")
+                           value: "\(Format.percent(draft.effectiveHydrationPercent / 100)) · \(Format.volume(DrinkMath.hydrationML(volumeML: draft.volumeML, percent: draft.effectiveHydrationPercent)))")
         } header: {
             Text("Water goal")
         } footer: {
@@ -308,9 +313,9 @@ struct DrinkEditorView: View {
             guard ml > 0 else { return "This won't count toward your goal." }
             if let progressBefore, let progressAfter {
                 if progressBefore < 1 && progressAfter >= 1 { return "This gets us to the goal! Osu!" }
-                if progressAfter < 1 { return "+\(Format.ml(ml)). We'd be at \(Format.percent(progressAfter))." }
+                if progressAfter < 1 { return "+\(Format.volume(ml)). We'd be at \(Format.percent(progressAfter))." }
             }
-            return "This adds \(Format.ml(ml)) toward your goal."
+            return "This adds \(Format.volume(ml)) toward your goal."
         }
         switch after {
         case .drunk: return "Whoa, this would make me properly drunk. Maybe a water first?"
@@ -318,7 +323,7 @@ struct DrinkEditorView: View {
         case .hyper: return "Caffeine! This will make me hyper."
         case .strong: return "Protein! Time to flex."
         case .charged: return "Electrolytes! I'll be fully charged."
-        case .calm: return "This adds \(Format.ml(ml)) toward your goal."
+        case .calm: return "This adds \(Format.volume(ml)) toward your goal."
         }
     }
 
@@ -393,7 +398,6 @@ struct DrinkEditorView: View {
         case .editEntry(let entry): EntryActions.delete([entry], in: context)
         case .editPreset(let preset):
             context.delete(preset)
-            DrinkStars.compact(presets.filter { $0 !== preset })
             try? context.save()
         default: break
         }
@@ -414,7 +418,7 @@ struct NutrientField: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(nutrient.displayName)
                 if let total = DrinkMath.scale(value, toVolumeML: base) {
-                    Text("\(Format.amount(total, unit: nutrient.unit)) in \(Format.amount(base, unit: baseUnit))")
+                    Text("\(Format.amount(total, unit: nutrient.unit)) in \(baseUnit == "ml" ? Format.volume(base) : Format.amount(base, unit: baseUnit))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

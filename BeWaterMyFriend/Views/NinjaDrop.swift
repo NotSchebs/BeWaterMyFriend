@@ -332,6 +332,8 @@ nonisolated struct FillBand: Shape {
 extension DrinkTint {
     /// From the palette in use, see `PaletteStore`.
     var color: Color { PaletteStore.shared.colors[self] ?? Dojo.water }
+    /// For icons: the same colour, adjusted where it would be too faint (see `PaletteStore.iconColors`).
+    var iconColor: Color { PaletteStore.shared.iconColors[self] ?? Dojo.ink }
 }
 
 #Preview("Moods") {

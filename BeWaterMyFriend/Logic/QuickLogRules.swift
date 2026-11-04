@@ -71,73 +71,52 @@ enum QuickLogRules {
     }
 }
 
-/// Starred drinks exist only for the widgets' quick-log buttons: at most three,
-/// numbered ★1–★3 without gaps. The number is the widget position: ★1 is on the
-/// Small widget, Medium shows ★1 to ★3. They don't affect the Quick log.
+/// The stars are the Quick log's first three spots: ★1 is spot 1, and so on. They are
+/// the widgets' quick-log buttons in that order (Small shows ★1, Medium ★1 to ★3).
+/// Moving a drink into the top three stars it; the drink pushed to spot 4 loses its star.
 enum DrinkStars {
     static let maxStars = 3
 
     static func starred(_ presets: [DrinkPreset]) -> [DrinkPreset] {
-        presets.filter { $0.starNumber != nil }
-            .sorted { ($0.starNumber ?? 0, $0.sortOrder) < ($1.starNumber ?? 0, $1.sortOrder) }
+        Array(QuickLogRules.visible(presets).prefix(maxStars))
     }
 
-    /// The drinks a widget shows: the stars, or the first Quick log drinks if there are none.
+    /// 1, 2 or 3, or nil when the drink isn't in the top three.
+    static func number(of preset: DrinkPreset, in presets: [DrinkPreset]) -> Int? {
+        starred(presets).firstIndex { $0 === preset }.map { $0 + 1 }
+    }
+
+    /// The drinks the widgets show.
     static func widgetDrinks(_ presets: [DrinkPreset]) -> [DrinkPreset] {
-        let stars = starred(presets)
-        return stars.isEmpty ? Array(QuickLogRules.visible(presets).prefix(maxStars)) : stars
+        starred(presets)
     }
 
-    /// Gives the drink the next free number. False when all three are taken.
+    /// Once after the update: drinks that had a numbered star (or an even older
+    /// favourite heart) move to the top spots in star order, so the widgets keep
+    /// showing the same drinks. The old fields are cleared, so this runs only once.
+    /// Returns true if anything changed.
     @discardableResult
-    static func star(_ preset: DrinkPreset, in presets: [DrinkPreset]) -> Bool {
-        guard preset.starNumber == nil else { return true }
-        let list = starred(presets)
-        guard list.count < maxStars else { return false }
-        number(list + [preset])
-        return true
-    }
-
-    /// Frees the number; the others move up.
-    static func unstar(_ preset: DrinkPreset, in presets: [DrinkPreset]) {
-        preset.starNumber = nil
-        compact(presets)
-    }
-
-    /// Choosing a number: swaps with the drink that has it. A drink without a star
-    /// takes over the number, and the drink that had it loses its star.
-    static func assign(_ preset: DrinkPreset, number target: Int, in presets: [DrinkPreset]) {
-        var list = starred(presets)
-        let index = target - 1
-        guard list.indices.contains(index) else { return }
-        if let current = list.firstIndex(where: { $0 === preset }) {
-            list.swapAt(current, index)
-        } else {
-            list[index].starNumber = nil
-            list[index] = preset
-        }
-        number(list)
-    }
-
-    /// Closes gaps, e.g. after a starred drink was deleted.
-    static func compact(_ presets: [DrinkPreset]) {
-        number(starred(presets))
-    }
-
-    /// Once after the update: the first three old favourites get numbers, the rest
-    /// lose their star. Returns true if anything changed.
-    @discardableResult
-    static func migrateOldFavourites(_ presets: [DrinkPreset]) -> Bool {
-        let old = presets.filter(\.isFavourite).sorted { ($0.sortOrder, $0.name) < ($1.sortOrder, $1.name) }
-        for preset in old {
+    static func migrateToPositions(_ presets: [DrinkPreset]) -> Bool {
+        let byOrder = presets.sorted { ($0.sortOrder, $0.name) < ($1.sortOrder, $1.name) }
+        let numbered = byOrder.filter { $0.starNumber != nil }.sorted { ($0.starNumber ?? 0) < ($1.starNumber ?? 0) }
+        let favourites = byOrder.filter { $0.isFavourite && $0.starNumber == nil }
+        guard !numbered.isEmpty || !favourites.isEmpty else { return false }
+        let stars = Array((numbered + favourites).prefix(maxStars))
+        for preset in presets {
+            preset.starNumber = nil
             preset.isFavourite = false
-            star(preset, in: presets)
         }
-        return !old.isEmpty
-    }
-
-    private static func number(_ list: [DrinkPreset]) {
-        for (index, preset) in list.enumerated() { preset.starNumber = index + 1 }
+        // A star hidden from the Quick log comes back; a full grid makes room at its end.
+        for star in stars where !star.isInQuickLog {
+            if QuickLogRules.isFull(presets),
+               let last = QuickLogRules.visible(presets).last(where: { shown in !stars.contains { $0 === shown } }) {
+                last.isInQuickLog = false
+            }
+            star.isInQuickLog = true
+        }
+        let rest = byOrder.filter { preset in !stars.contains { $0 === preset } }
+        for (index, preset) in (stars + rest).enumerated() { preset.sortOrder = index }
+        return true
     }
 }
 

@@ -60,6 +60,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Logic/AppSettings.swift,
+				Logic/ColorContrast.swift,
 				Logic/CompanionLines.swift,
 				Logic/CompanionMood.swift,
 				Logic/DayBoundary.swift,
@@ -68,6 +69,7 @@
 				Logic/DrinkMath.swift,
 				Logic/DrinkPalette.swift,
 				Logic/Summaries.swift,
+				Logic/VolumeUnit.swift,
 				Logic/WidgetData.swift,
 				Model/DrinkCategory.swift,
 				Model/DrinkEntry.swift,
@@ -266,12 +268,12 @@
 						CreatedOnToolsVersion = 27.0;
 						TestTargetID = A10000000000000000000008;
 					};
-					A10000000000000000000030 = {
-						CreatedOnToolsVersion = 27.0;
-					};
 					A1000000000000000000001D = {
 						CreatedOnToolsVersion = 27.0;
 						TestTargetID = A10000000000000000000008;
+					};
+					A10000000000000000000030 = {
+						CreatedOnToolsVersion = 27.0;
 					};
 				};
 			};

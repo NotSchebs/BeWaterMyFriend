@@ -7,7 +7,8 @@ import WidgetKit
 enum WidgetBridge {
     /// Builds the snapshot from recent drinks only (performance).
     static func makeSnapshot(context: ModelContext, defaults: UserDefaults = .standard, now: Date = .now,
-                             palette: DrinkPalette = PaletteStore.shared.active) -> WidgetSnapshot {
+                             palette: DrinkPalette = PaletteStore.shared.active,
+                             volumeUnit: VolumeUnit = UnitStore.shared.unit) -> WidgetSnapshot {
         let dayEnd = defaults.object(forKey: SettingsKey.dayEndMinutes) as? Int ?? SettingsDefault.dayEndMinutes
         let boundary = DayBoundary(dayEndMinutes: dayEnd)
         let todayStart = boundary.interval(forLogicalDay: boundary.logicalDay(for: now)).start
@@ -25,8 +26,13 @@ enum WidgetBridge {
             beltRaw: Belt.belt(forGoalDays: goalDays).rawValue,
             prestige: defaults.integer(forKey: SettingsKey.prestigeLevel),
             palette: palette,
+            volumeUnit: volumeUnit,
             recent: recent.map(WidgetDrink.init(entry:)),
-            quickDrinks: DrinkStars.widgetDrinks(presets).map { WidgetDrink(preset: $0, now: now) }
+            quickDrinks: DrinkStars.widgetDrinks(presets).enumerated().map { index, preset in
+                var drink = WidgetDrink(preset: preset, now: now)
+                drink.starNumber = index + 1
+                return drink
+            }
         )
     }
 

@@ -142,7 +142,7 @@ final class ReminderScheduler {
         var actions: [UNNotificationAction] = []
         if let last = lastDrink {
             actions.append(UNNotificationAction(identifier: ActionID.logLast,
-                                                title: "Log \(last.name) (\(Format.ml(last.volumeML))) again",
+                                                title: "Log \(last.name) (\(Format.volume(last.volumeML))) again",
                                                 options: []))
         }
         actions.append(UNNotificationAction(identifier: ActionID.newDrink, title: "New drink", options: [.foreground]))

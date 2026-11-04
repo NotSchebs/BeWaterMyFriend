@@ -34,6 +34,8 @@ enum SettingsKey {
     static let coldThresholdC = "coldThresholdC"
     static let coldExtraML = "coldExtraML"
     static let temperatureUnit = "temperatureUnit"
+    /// `VolumeUnit` raw value. Missing = the region's unit.
+    static let volumeUnit = "volumeUnit"
     static let goalBreakdown = "goalBreakdown"
     /// Days before this are done for `DayGoalRecorder.fillMissing`.
     static let dayGoalsFilledUntil = "dayGoalsFilledUntil"

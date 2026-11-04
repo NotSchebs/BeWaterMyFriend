@@ -148,7 +148,7 @@ struct TodayView: View {
             )
 
             Section {
-                QuickLogGrid(presets: sortedPresets, allPresets: presets, flashed: flashedPreset, isEditing: Bindable(router).editingQuickLog,
+                QuickLogGrid(presets: sortedPresets, flashed: flashedPreset, isEditing: Bindable(router).editingQuickLog,
                              onTap: { log($0) },
                              onReorder: { order in
                                  QuickLogRules.reorder(order, in: presets)
@@ -170,8 +170,8 @@ struct TodayView: View {
             } footer: {
                 if router.editingQuickLog {
                     Text(QuickLogRules.isFull(presets)
-                         ? "Drag to rearrange, – to remove, ★ for the widgets. The Quick log is full (\(QuickLogRules.maxItems)): remove one to add another."
-                         : "Drag to rearrange, – to remove, + to add, ★ for the widgets.")
+                         ? "Drag a drink above the line to put it on your widgets. – removes. The Quick log is full (\(QuickLogRules.maxItems)): remove one to add another."
+                         : "Drag a drink above the line to put it on your widgets. – removes, + adds.")
                 } else {
                     Text("Tap a drink to log it now. Long-press to rearrange or manage your drinks.")
                 }
@@ -278,9 +278,9 @@ struct TodayView: View {
     private var goalExtrasText: String? {
         guard let b = GoalService.shared.breakdown else { return nil }
         var parts: [String] = []
-        if b.workoutML > 0 { parts.append("+\(Format.ml(b.workoutML)) for workouts") }
-        if b.heatML > 0 { parts.append("+\(Format.ml(b.heatML)) for heat") }
-        if b.coldML > 0 { parts.append("+\(Format.ml(b.coldML)) for cold") }
+        if b.workoutML > 0 { parts.append("+\(Format.volume(b.workoutML)) for workouts") }
+        if b.heatML > 0 { parts.append("+\(Format.volume(b.heatML)) for heat") }
+        if b.coldML > 0 { parts.append("+\(Format.volume(b.coldML)) for cold") }
         return parts.isEmpty ? nil : "Goal includes " + parts.joined(separator: " · ")
     }
 
@@ -328,12 +328,12 @@ struct TodayView: View {
                     ProgressRing(progress: progress, layers: layers)
                         .frame(width: 170, height: 170)
                     VStack(spacing: 2) {
-                        Text(Format.ml(summary.goalFluidML))
+                        Text(Format.volume(summary.goalFluidML))
                             .minimumScaleFactor(0.6)
                             .lineLimit(1)
                             .font(.title2.bold())
                             .contentTransition(.numericText())
-                        Text("of \(Format.ml(goalML))")
+                        Text("of \(Format.volume(goalML))")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         Text(Format.percent(progress))
@@ -372,7 +372,7 @@ struct TodayView: View {
                 } message: {
                     Text(FAQ.standardDrink)
                 }
-                StatTile(title: "All fluids", value: Format.ml(summary.totalFluidML), symbol: "drop")
+                StatTile(title: "All fluids", value: Format.volume(summary.totalFluidML), symbol: "drop")
             }
         }
         .frame(maxWidth: .infinity)

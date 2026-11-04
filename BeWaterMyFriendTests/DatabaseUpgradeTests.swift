@@ -48,6 +48,16 @@ final class DatabaseUpgradeTests: XCTestCase {
         XCTAssertTrue(presets[2].isFavourite, "still waiting for its one-time move to a numbered star")
     }
 
+    /// Old ★ and favourites become the Quick log's top spots, so the widgets keep their drinks.
+    func testOldStarsMoveToTheTopOfTheQuickLog() throws {
+        let (container, _) = try openSample()
+        let context = ModelContext(container)
+        let presets = try context.fetch(FetchDescriptor<DrinkPreset>())
+        XCTAssertTrue(DrinkStars.migrateToPositions(presets))
+        XCTAssertEqual(DrinkStars.starred(presets).map(\.name), ["Glass of water", "Old favourite"])
+        XCTAssertFalse(presets.first { $0.name == "Hidden" }?.isInQuickLog ?? true, "never starred: stays hidden")
+    }
+
     /// `DrinksV2.store` was saved with version 2, like real phones since 2 Nov 2026.
     func testVersion2DatabaseOpensWithEverythingInIt() throws {
         let (container, _) = try openSample("DrinksV2")

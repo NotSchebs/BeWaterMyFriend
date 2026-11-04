@@ -77,12 +77,43 @@ final class DrinkPaletteTests: XCTestCase {
         let store = PaletteStore(defaults: defaults)
         store.select(.clearSight)
         store.setColor("#112233", for: .tea)
-        store.rename(to: "Mine")
+        store.rename(store.active, to: "Mine")
         store.saveCustom()
         let restarted = PaletteStore(defaults: defaults)
         XCTAssertEqual(restarted.active.name, "Mine")
         XCTAssertEqual(restarted.active.hex(for: .tea), "#112233")
         XCTAssertEqual(restarted.custom.count, 1)
+    }
+
+    func testPickingAnotherDrinksColourNudgesIt() {
+        let store = PaletteStore(defaults: defaults)
+        store.select(.clearSight)
+        store.setColor(DrinkPalette.clearSight.hex(for: .coffee), for: .beer)
+        XCTAssertNil(store.active.lookalike(), "no two drinks share a colour")
+        XCTAssertNotEqual(store.active.hex(for: .beer), DrinkPalette.clearSight.hex(for: .beer), "the change still happened")
+        XCTAssertEqual(store.nudged?.tint, .beer)
+        XCTAssertEqual(store.nudged?.tooCloseTo, .coffee)
+        store.setColor("#FF00FF", for: .beer)
+        XCTAssertNil(store.nudged, "a fine colour clears the note")
+    }
+
+    func testOldPaletteWithTwinColoursIsFixedOnLoad() throws {
+        var old = DrinkPalette.garden.copy(id: "old", existingNames: [])
+        old.colors[DrinkTint.spirits.key] = old.hex(for: .wine)
+        let data = try JSONEncoder().encode([old])
+        defaults.set(String(decoding: data, as: UTF8.self), forKey: SettingsKey.customPalettes)
+        defaults.set("old", forKey: SettingsKey.selectedPalette)
+        let store = PaletteStore(defaults: defaults)
+        XCTAssertNil(store.active.lookalike())
+        XCTAssertEqual(store.active.hex(for: .wine), DrinkPalette.garden.hex(for: .wine))
+    }
+
+    func testEveryDrinkHasAnIconColour() {
+        let store = PaletteStore(defaults: defaults)
+        for palette in DrinkPalette.presets {
+            store.select(palette)
+            XCTAssertEqual(Set(store.iconColors.keys), Set(DrinkTint.allCases), palette.name)
+        }
     }
 
     func testDeletingTheActivePaletteGoesBackToClassic() {
@@ -94,12 +125,73 @@ final class DrinkPaletteTests: XCTestCase {
         XCTAssertEqual(defaults.string(forKey: SettingsKey.selectedPalette), DrinkPalette.dojo.id)
     }
 
-    func testPresetsCantBeDeletedOrRenamed() {
+    func testPresetsCantBeDeleted() {
         let store = PaletteStore(defaults: defaults)
         store.select(.steps)
         store.delete(.steps)
-        store.rename(to: "Nope")
         XCTAssertEqual(store.active, .steps)
+    }
+
+    // MARK: Renaming
+
+    func testRenamingACustomPalette() {
+        let store = PaletteStore(defaults: defaults)
+        store.addCopyOfActive()
+        let id = store.active.id
+        XCTAssertTrue(store.rename(store.active, to: "  Sunset  "))
+        XCTAssertEqual(store.active.name, "Sunset", "trimmed")
+        XCTAssertEqual(store.active.id, id, "the same palette, not a copy")
+        XCTAssertEqual(store.custom.count, 1)
+    }
+
+    func testRenamingABuiltInMakesANamedCopy() {
+        let store = PaletteStore(defaults: defaults)
+        store.select(.garden)
+        XCTAssertTrue(store.rename(.garden, to: "Forest"))
+        XCTAssertEqual(store.custom.count, 1)
+        XCTAssertEqual(store.active.name, "Forest")
+        XCTAssertFalse(store.active.isPreset)
+        XCTAssertEqual(store.active.colors, DrinkPalette.garden.colors)
+        XCTAssertEqual(store.all.first { $0.id == DrinkPalette.garden.id }?.name, "Garden", "the built-in stays")
+    }
+
+    func testRenamingAnotherPaletteKeepsTheSelection() {
+        let store = PaletteStore(defaults: defaults)
+        store.addCopyOfActive()
+        let other = store.active
+        store.select(.clearSight)
+        XCTAssertTrue(store.rename(other, to: "Later"))
+        XCTAssertEqual(store.active.id, DrinkPalette.clearSight.id)
+        XCTAssertEqual(store.custom.first?.name, "Later")
+    }
+
+    func testEmptyNameIsRefused() {
+        let store = PaletteStore(defaults: defaults)
+        store.addCopyOfActive()
+        let before = store.active.name
+        XCTAssertFalse(store.rename(store.active, to: ""))
+        XCTAssertFalse(store.rename(store.active, to: "   \n"))
+        XCTAssertEqual(store.active.name, before)
+        XCTAssertFalse(store.rename(.garden, to: " "))
+        XCTAssertEqual(store.custom.count, 1, "no copy for a refused name")
+    }
+
+    func testTakenNameGetsANumber() {
+        let store = PaletteStore(defaults: defaults)
+        store.addCopyOfActive()
+        XCTAssertTrue(store.rename(store.active, to: "garden"))
+        XCTAssertEqual(store.active.name, "garden 2", "Garden is taken, whatever the case")
+        XCTAssertTrue(store.rename(store.active, to: "garden 2"))
+        XCTAssertEqual(store.active.name, "garden 2", "its own name isn't a clash")
+    }
+
+    func testRenamedNameSurvivesARestart() {
+        let store = PaletteStore(defaults: defaults)
+        store.rename(.steps, to: "Mono")
+        store.saveCustom()
+        let restarted = PaletteStore(defaults: defaults)
+        XCTAssertEqual(restarted.active.name, "Mono")
+        XCTAssertEqual(restarted.custom.map(\.name), ["Mono"])
     }
 
     func testUnknownSelectionOrBrokenSavedDataStartsWithClassic() {

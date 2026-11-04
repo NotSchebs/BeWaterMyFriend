@@ -58,7 +58,7 @@ enum CompanionLines {
     // MARK: History
 
     static func bestDay(ml: Double, dayText: String, monthText: String, seed: Int) -> String {
-        let amount = Format.ml(ml)
+        let amount = Format.volume(ml)
         return pick(["Best day of the month: \(amount) on \(dayText).",
                      "My favourite day in \(monthText): \(amount)!",
                      "\(amount) on \(dayText). The best one this month."], seed: seed)
@@ -73,14 +73,14 @@ enum CompanionLines {
                          "\(dayText) is a blank page.",
                          "\(dayText): no entries, no verdict."], seed: seed)
         }
-        let amount = Format.ml(ml)
+        let amount = Format.volume(ml)
         if goalML > 0 && ml >= goalML {
             return pick(["\(dayText): \(amount). Goal reached!",
                          "\(dayText): \(amount). Well trained!",
                          "\(dayText): \(amount). That's how a ninja trains.",
                          "\(dayText): \(amount). Flowing like a river that day."], seed: seed)
         }
-        let missing = Format.ml(max(goalML - ml, 0))
+        let missing = Format.volume(max(goalML - ml, 0))
         return pick(["\(dayText): \(amount), \(missing) short.",
                      "\(dayText): \(amount). \(missing) to go that day.",
                      "\(dayText): \(amount). Every sip counts, \(missing) more next time.",
@@ -117,7 +117,7 @@ enum CompanionLines {
 
     /// `weekdayText` is the full name ("Saturday").
     static func statsWeekday(ml: Double, weekdayText: String, seed: Int) -> String {
-        let amount = Format.ml(ml)
+        let amount = Format.volume(ml)
         return pick(["\(weekdayText)s: \(amount) on average.",
                      "A usual \(weekdayText): \(amount).",
                      "\(weekdayText)s average out at \(amount). Nice rhythm.",
@@ -131,7 +131,7 @@ enum CompanionLines {
     }
 
     static func addSuggestion(name: String, ml: Double, seed: Int) -> String {
-        pick(["Around this time you usually have \(name) (\(Format.ml(ml))). Tap me to log it.",
+        pick(["Around this time you usually have \(name) (\(Format.volume(ml))). Tap me to log it.",
               "It's \(name) time, isn't it? Tap me and it's ready."], seed: seed)
     }
 
@@ -145,7 +145,7 @@ enum CompanionLines {
 
     static func statsDrinkType(name: String, ml: Double, share: Double, seed: Int) -> String {
         let percent = Format.percent(share)
-        let amount = Format.ml(ml)
+        let amount = Format.volume(ml)
         return pick(["\(name): \(amount), \(percent) of what you drank.",
                      "\(name): \(percent) of the donut. That's \(amount).",
                      "\(name) has a \(percent) slice: \(amount) in total.",

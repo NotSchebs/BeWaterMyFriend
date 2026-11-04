@@ -155,14 +155,15 @@ nonisolated enum OpenFoodFacts {
         }
     }
 
-    /// Package size in ml from the structured quantity, or parsed from text like "33 cl" or "0.5l".
+    /// Package size in ml from the structured quantity, or parsed from text like "33 cl",
+    /// "0.5l" or "12 fl oz" (US labels; plain "oz" on a drink is taken as fl oz too).
     /// Grams are treated as millilitres (drinks are close to water).
     static func volumeML(quantity: String?, productQuantity: Double?, unit: String?) -> Double? {
         if let productQuantity, productQuantity > 0, let factor = unitFactor(unit) {
             return productQuantity * factor
         }
         guard let quantity else { return nil }
-        let pattern = #"(\d+(?:[.,]\d+)?)\s*(ml|cl|dl|l|g)\b"#
+        let pattern = #"(\d+(?:[.,]\d+)?)\s*(fl\.?\s*oz|ml|cl|dl|l|g|oz)\b"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive),
               let match = regex.firstMatch(in: quantity, range: NSRange(quantity.startIndex..., in: quantity)),
               let numberRange = Range(match.range(at: 1), in: quantity),
@@ -174,8 +175,9 @@ nonisolated enum OpenFoodFacts {
     }
 
     private static func unitFactor(_ unit: String?) -> Double? {
-        switch unit?.lowercased() {
+        switch unit?.lowercased().replacingOccurrences(of: ".", with: "").replacingOccurrences(of: " ", with: "") {
         case "ml", "g": 1
+        case "floz", "oz": VolumeUnit.mlPerUSFluidOunce
         case "cl": 10
         case "dl": 100
         case "l", "kg": 1000

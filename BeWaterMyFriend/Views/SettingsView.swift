@@ -53,6 +53,20 @@ struct SettingsView: View {
                     }
                 }
 
+                Section {
+                    Picker("Volume", selection: Binding(get: { UnitStore.shared.unit },
+                                                        set: { UnitStore.shared.select($0) })) {
+                        Text("ml").tag(VolumeUnit.ml)
+                        Text("fl oz (US)").tag(VolumeUnit.usFluidOunce)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("volumeUnitPicker")
+                } header: {
+                    Text("Units")
+                } footer: {
+                    Text("Only changes what you see. Drinks are saved in ml, so switching back and forth never changes an amount. Apple Health shows its own unit.")
+                }
+
                 BackupSection()
 
                 Section("About") {
@@ -266,11 +280,11 @@ struct PresetListView: View {
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: preset.category.symbolName)
-                                .foregroundStyle(Color.accentColor)
+                                .foregroundStyle(preset.category.tint.iconColor)
                                 .frame(width: 28)
                             VStack(alignment: .leading) {
                                 Text(preset.name)
-                                Text("\(preset.category.displayName) · \(Format.ml(preset.volumeML))")
+                                Text("\(preset.category.displayName) · \(Format.volume(preset.volumeML))")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -291,13 +305,17 @@ struct PresetListView: View {
                     .disabled(!preset.isInQuickLog && QuickLogRules.isFull(presets))
                     .accessibilityLabel(preset.isInQuickLog ? "Remove from Quick log" : "Add to Quick log")
 
-                    StarControl(preset: preset, presets: presets)
+                    if let number = DrinkStars.number(of: preset, in: presets) {
+                        StarBadge(number: number)
+                            .font(.caption)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("Star \(number), on the widgets")
+                    }
                 }
             }
             .onDelete { offsets in
                 let deleted = offsets.map { presets[$0] }
                 deleted.forEach(context.delete)
-                DrinkStars.compact(presets.filter { preset in !deleted.contains { $0 === preset } })
                 try? context.save()
             }
             .onMove { from, to in

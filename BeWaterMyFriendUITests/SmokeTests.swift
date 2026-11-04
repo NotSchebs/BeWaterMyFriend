@@ -87,7 +87,7 @@ final class SmokeTests: XCTestCase {
 
     /// Long press → edit mode (without logging), drag, remove, add, Done.
     func testQuickLogEditMode() {
-        let water = app.buttons["Log Glass of water, 250 ml"].firstMatch
+        let water = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Log Glass of water, 250 ml")).firstMatch
         for _ in 0..<4 where !water.isHittable { app.swipeUp() }
         XCTAssertTrue(water.waitForExistence(timeout: 5))
         water.press(forDuration: 1.0)
@@ -196,7 +196,7 @@ final class SmokeTests: XCTestCase {
 
     /// Everything in the Quick log edit mode, many times, as fast as a person could.
     func testQuickLogEditModeStress() {
-        let water = app.buttons["Log Glass of water, 250 ml"].firstMatch
+        let water = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Log Glass of water, 250 ml")).firstMatch
         for _ in 0..<4 where !water.isHittable { app.swipeUp() }
         XCTAssertTrue(water.waitForExistence(timeout: 5))
         for round in 0..<3 {
@@ -227,35 +227,47 @@ final class SmokeTests: XCTestCase {
         assertAlive("stressing the Quick log")
     }
 
-    /// Stars in the preset list (Quick log edit mode): numbered, a fourth needs a choice,
-    /// removing moves others up.
-    func testStarsInPresets() {
+    /// Stars are the Quick log's top three, above a line: taking a
+    /// star out of the Quick log lets the next drink move up and take its star.
+    func testStarsAreTheTopThree() {
         tab("Today")
-        let quickWater = app.buttons["Log Glass of water, 250 ml"].firstMatch
+        let quickWater = app.buttons["Log Glass of water, 250 ml, star 1 on the widgets"].firstMatch
         for _ in 0..<4 where !quickWater.isHittable { app.swipeUp() }
         XCTAssertTrue(quickWater.waitForExistence(timeout: 5))
+        // A line under the first row marks the widget drinks, outside edit mode too.
+        let line = app.descendants(matching: .any)["quickLogWidgetLine"].firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: 3))
+        XCTAssertGreaterThan(line.frame.minY, quickWater.frame.maxY, "The line sits under the widget drinks")
+        let fourth = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log ' AND NOT (label CONTAINS 'on the widgets')")).firstMatch
+        XCTAssertTrue(fourth.exists)
+        XCTAssertLessThan(line.frame.maxY, fourth.frame.minY, "…and above the others")
+        // Screenshot with the line clear of the tab bar, then back to the tile.
+        app.swipeUp(velocity: .slow)
+        attachScreenshot("widget-line")
+        for _ in 0..<3 where !quickWater.isHittable { app.swipeDown(velocity: .slow) }
         quickWater.press(forDuration: 1.0)
+        XCTAssertTrue(line.waitForExistence(timeout: 3), "Still there in edit mode")
+        sleep(1)
+        attachScreenshot("widget-line-edit")
+        let editTile = app.descendants(matching: .any)["quickLogEdit-Glass of water"].firstMatch
+        XCTAssertTrue(editTile.waitForExistence(timeout: 5))
+        XCTAssertEqual(editTile.value as? String, "Star 1, on the widgets")
         let presetsLink = app.buttons["All drink presets"].firstMatch
         XCTAssertTrue(presetsLink.waitForExistence(timeout: 5))
         XCTAssertTrue(presetsLink.isHittable, "Must be reachable: the page doesn't scroll in edit mode")
         presetsLink.tap()
-        // The tiles behind the sheet have the same star labels.
         let list = app.collectionViews["presetList"]
         XCTAssertTrue(list.waitForExistence(timeout: 5))
-        let starCoffee = list.buttons["Star Coffee for the widgets"]
-        XCTAssertFalse(starCoffee.exists, "All three are taken at the start, so it's a menu")
-        let replace = list.buttons["Star Coffee instead of another drink"]
-        XCTAssertTrue(replace.waitForExistence(timeout: 5))
-        let first = list.buttons["Glass of water, star 1. Change"]
-        XCTAssertTrue(first.exists)
-        first.tap()
-        let removeStar = app.buttons["Remove star"]
-        XCTAssertTrue(removeStar.waitForExistence(timeout: 3))
-        removeStar.tap()
-        XCTAssertTrue(list.buttons["Bottle of water, star 1. Change"].waitForExistence(timeout: 3), "Others move up")
-        XCTAssertTrue(starCoffee.waitForExistence(timeout: 3), "A number is free now, so one tap stars it")
-        starCoffee.tap()
-        XCTAssertTrue(list.buttons["Coffee, star 3. Change"].waitForExistence(timeout: 3))
+        for number in 1...3 {
+            XCTAssertTrue(list.descendants(matching: .any)["Star \(number), on the widgets"].waitForExistence(timeout: 3))
+        }
+        XCTAssertFalse(list.descendants(matching: .any)["Star 4, on the widgets"].exists)
+        // Glass of water is first: taking it out of the Quick log moves the others up.
+        let firstRemove = list.buttons.matching(identifier: "Remove from Quick log").firstMatch
+        XCTAssertTrue(firstRemove.waitForExistence(timeout: 3))
+        firstRemove.tap()
+        XCTAssertTrue(list.descendants(matching: .any)["Star 3, on the widgets"].waitForExistence(timeout: 3),
+                      "The fourth drink moved up and took the free star")
         assertAlive("changing stars")
     }
 
@@ -290,12 +302,83 @@ final class SmokeTests: XCTestCase {
         XCTAssertFalse(mine.exists)
     }
 
+    /// Renaming a built-in palette from the list makes a copy with the new name.
+    func testRenamePalette() {
+        tab("Settings")
+        let link = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Drink colours'")).firstMatch
+        for _ in 0..<5 where !link.isHittable { app.swipeUp() }
+        link.tap()
+        let garden = app.staticTexts["Garden"].firstMatch
+        XCTAssertTrue(garden.waitForExistence(timeout: 5))
+        garden.swipeLeft()
+        app.buttons["Rename"].firstMatch.tap()
+        let alert = app.alerts["Rename palette"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        let field = alert.textFields.firstMatch
+        attachScreenshot("rename-alert")
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20) + "Forest")
+        let rename = alert.buttons["Rename"]
+        XCTAssertTrue(rename.isEnabled, "Rename must work after the field was cleared and retyped")
+        sleep(1)   // a tap while the keyboard's suggestion bar appears gets lost
+        rename.tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 5), "the alert closes")
+        XCTAssertTrue(app.staticTexts["Forest"].waitForExistence(timeout: 5))
+        XCTAssertTrue(garden.exists, "the built-in stays")
+        attachScreenshot("renamed")
+        assertAlive("renaming a palette")
+    }
+
+    /// Switching to fl oz changes what's shown everywhere, and back to ml shows the same amounts again.
+    func testFluidOunces() {
+        tab("Settings")
+        let picker = app.segmentedControls["volumeUnitPicker"]
+        for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
+        picker.buttons["fl oz (US)"].tap()
+        tab("Settings")
+        app.swipeDown(); app.swipeDown()
+        XCTAssertTrue(app.staticTexts["Daily water goal, 68 fl oz"].waitForExistence(timeout: 5), "goal 2000 ml in fl oz")
+        attachScreenshot("oz-goal")
+
+        tab("Today")
+        sleep(1)
+        attachScreenshot("oz-today-top")
+        app.buttons["Add drink"].firstMatch.tap()
+        // A row in the sheet ("Bottle of water, …"), not the Quick log tile ("Log Bottle of water, …").
+        let bottle = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bottle of water'")).firstMatch
+        XCTAssertTrue(bottle.waitForExistence(timeout: 5))
+        bottle.tap()
+        sleep(2)
+        attachScreenshot("oz-editor")
+        app.buttons["Cancel"].firstMatch.tap()
+
+        let water = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Log Glass of water, 8.5 fl oz")).firstMatch
+        for _ in 0..<4 where !water.isHittable { app.swipeUp() }
+        XCTAssertTrue(water.waitForExistence(timeout: 5), "Quick log tiles in fl oz")
+        attachScreenshot("oz-today")
+
+        tab("Settings")
+        for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
+        picker.buttons["ml"].tap()
+        tab("Today")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Log Glass of water, 250 ml")).firstMatch
+            .waitForExistence(timeout: 5), "back to exactly 250 ml")
+        assertAlive("switching units")
+    }
+
+    private func attachScreenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     /// Very large text: a swipe on a tile scrolls the page (the grid may not fit), holding drags.
     func testQuickLogEditModeWithLargeText() {
         app.terminate()
         app.launchArguments = ["-UITestMode", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         app.launch()
-        let water = app.buttons["Log Glass of water, 250 ml"].firstMatch
+        let water = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Log Glass of water, 250 ml")).firstMatch
         for _ in 0..<6 where !water.isHittable { app.swipeUp() }
         water.press(forDuration: 1.0)
         let first = app.otherElements["quickLogEdit-Glass of water"]

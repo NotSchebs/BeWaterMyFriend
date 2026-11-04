@@ -44,6 +44,7 @@ struct DrinkWidgetView: View {
     init(state: WidgetState) {
         self.state = state
         PaletteStore.shared.use(state.palette)
+        UnitStore.shared.use(state.volumeUnit)
     }
 
     var body: some View {

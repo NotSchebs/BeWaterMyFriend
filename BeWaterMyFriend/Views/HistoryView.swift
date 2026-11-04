@@ -220,7 +220,7 @@ struct MonthSummaryRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             StatTileRow {
-                StatTile(title: "Avg / day", value: Format.ml(month.averageGoalFluidPerLoggedDay), symbol: "chart.bar.fill")
+                StatTile(title: "Avg / day", value: Format.volume(month.averageGoalFluidPerLoggedDay), symbol: "chart.bar.fill")
                 StatTile(title: "Goal reached", value: "\(month.daysGoalReached) / \(month.loggedDays)", symbol: "checkmark.seal.fill")
                 StatTile(title: "Caffeine", value: Format.mg(month.caffeineMg), symbol: "bolt.fill")
             }
@@ -254,7 +254,7 @@ struct DayRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Text(Format.ml(day.goalFluidML))
+            Text(Format.volume(day.goalFluidML))
                 .font(.subheadline.monospacedDigit())
         }
     }
@@ -304,8 +304,8 @@ struct DayDetailView: View {
             }
 
             Section("Totals") {
-                LabeledContent("Toward goal", value: "\(Format.ml(summary.goalFluidML)) (\(Format.percent(summary.progress(goalML: goalML))))")
-                LabeledContent("All fluids", value: Format.ml(summary.totalFluidML))
+                LabeledContent("Toward goal", value: "\(Format.volume(summary.goalFluidML)) (\(Format.percent(summary.progress(goalML: goalML))))")
+                LabeledContent("All fluids", value: Format.volume(summary.totalFluidML))
                 LabeledContent("Caffeine", value: Format.mg(summary.caffeineMg))
                 LabeledContent("Alcohol", value: "\(Format.amount(summary.alcoholGrams, unit: "g")) · \(Format.standardDrinks(summary.standardDrinks)) std drinks")
             }

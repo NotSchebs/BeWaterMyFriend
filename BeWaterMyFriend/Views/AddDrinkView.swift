@@ -52,7 +52,7 @@ struct AddDrinkView: View {
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: result.draft.category.symbolName)
-                                    .foregroundStyle(result.draft.category.isAlcoholic ? .orange : Color.accentColor)
+                                    .foregroundStyle(result.draft.category.tint.iconColor)
                                     .frame(width: 28)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(result.draft.name)
@@ -61,7 +61,7 @@ struct AddDrinkView: View {
                                         .foregroundStyle(.secondary)
                                 }
                                 Spacer()
-                                Text(Format.ml(result.draft.volumeML))
+                                Text(Format.volume(result.draft.volumeML))
                                     .font(.subheadline.monospacedDigit())
                                     .foregroundStyle(.secondary)
                             }

@@ -202,13 +202,13 @@ enum CompanionLogic {
     /// The drop's one or two sentences about a past day.
     static func dayCaption(_ day: DaySummary, goalML: Double, seed: Int = 0) -> String {
         var parts: [String] = []
-        let amount = Format.ml(day.goalFluidML)
+        let amount = Format.volume(day.goalFluidML)
         if day.goalReached(goalML: goalML) {
             parts.append(CompanionLines.pick(["Goal reached with \(amount). Well trained!",
                                               "\(amount), goal reached. A good day in the dojo!",
                                               "We made it: \(amount). Osu!"], seed: seed))
         } else {
-            let missing = Format.ml(max(goalML - day.goalFluidML, 0))
+            let missing = Format.volume(max(goalML - day.goalFluidML, 0))
             parts.append(CompanionLines.pick(["\(missing) short of the goal.",
                                               "Only \(missing) missing to the goal.",
                                               "\(missing) away from the goal. Next time!"], seed: seed))

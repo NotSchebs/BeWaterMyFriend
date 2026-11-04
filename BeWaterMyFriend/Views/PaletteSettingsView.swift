@@ -5,6 +5,11 @@ import SwiftUI
 struct PaletteSettingsView: View {
     private let store = PaletteStore.shared
     @Environment(\.scenePhase) private var scenePhase
+    /// The palette being renamed in the alert, and the text typed so far.
+    @State private var renaming: DrinkPalette?
+    @State private var newName = ""
+    /// The name field for your own palette; saved when you press Return or leave.
+    @State private var nameDraft = ""
 
     private static let previewLayers = DrinkTint.allCases.map {
         FillLayer(tint: $0, fraction: 1 / Double(DrinkTint.allCases.count))
@@ -39,8 +44,12 @@ struct PaletteSettingsView: View {
 
             Section {
                 if !store.active.isPreset {
-                    TextField("Palette name", text: Binding(get: { store.active.name },
-                                                            set: { store.rename(to: $0) }))
+                    TextField("Palette name", text: $nameDraft)
+                        .submitLabel(.done)
+                        .onSubmit(saveNameDraft)
+                        .onAppear { nameDraft = store.active.name }
+                        .onChange(of: store.active.id) { nameDraft = store.active.name }
+                        .accessibilityIdentifier("paletteNameField")
                 }
                 ForEach(DrinkTint.allCases, id: \.self) { tint in
                     ColorPicker(tint.displayName, selection: colorBinding(for: tint), supportsOpacity: false)
@@ -54,7 +63,22 @@ struct PaletteSettingsView: View {
         .dojoBackground()
         .navigationTitle("Drink colours")
         .navigationBarTitleDisplayMode(.inline)
-        .onDisappear { store.saveCustom() }
+        .alert("Rename palette", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField("Name", text: $newName)
+            Button("Cancel", role: .cancel) {}
+            Button("Rename") {
+                if let palette = renaming { store.rename(palette, to: newName) }
+            }
+            .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        } message: {
+            if renaming?.isPreset == true {
+                Text("Built-in palettes stay as they are: this makes your own copy with the new name.")
+            }
+        }
+        .onDisappear {
+            saveNameDraft()
+            store.saveCustom()
+        }
         .onChange(of: scenePhase) { store.saveCustom() }
     }
 
@@ -85,7 +109,13 @@ struct PaletteSettingsView: View {
             if !palette.isPreset {
                 Button("Delete", role: .destructive) { store.delete(palette) }
             }
+            Button("Rename") { startRenaming(palette) }
+                .tint(.indigo)
         }
+        .contextMenu {
+            Button("Rename", systemImage: "pencil") { startRenaming(palette) }
+        }
+        .accessibilityAction(named: "Rename") { startRenaming(palette) }
     }
 
     /// Drawn from the palette itself, not the active one, and drawn once as one layer.
@@ -101,8 +131,23 @@ struct PaletteSettingsView: View {
         .accessibilityHidden(true)
     }
 
+    private func startRenaming(_ palette: DrinkPalette) {
+        newName = palette.isPreset ? "My \(palette.name)" : palette.name
+        renaming = palette
+    }
+
+    /// An empty field keeps the old name.
+    private func saveNameDraft() {
+        guard !store.active.isPreset, nameDraft != store.active.name else { return }
+        if !store.rename(store.active, to: nameDraft) || nameDraft != store.active.name {
+            nameDraft = store.active.name
+        }
+    }
+
     private var footerText: some View {
-        if store.active.isPreset {
+        if let nudged = store.nudged {
+            Text("\(nudged.tint.displayName) was almost the same colour as \(nudged.tooCloseTo.displayName), so it was changed a little. Each drink keeps its own colour.")
+        } else if store.active.isPreset {
             Text("Changing a colour makes your own copy, the preset stays as it is.")
         } else if let (first, second) = store.active.greyClash() {
             Text("\(first.displayName) and \(second.displayName) look almost the same in the iPhone's Greyscale filter. Make one lighter or darker if you use it.")
