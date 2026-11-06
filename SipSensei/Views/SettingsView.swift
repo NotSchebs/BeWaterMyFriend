@@ -22,67 +22,137 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                GoalSection()
-
-                remindersSection
-
+            List {
                 Section {
-                    Picker("Day ends at", selection: $dayEndMinutes) {
-                        ForEach(Array(stride(from: 0, through: 6 * 60, by: 30)), id: \.self) { minutes in
-                            Text(timeLabel(minutes)).tag(minutes)
-                        }
-                    }
-                } footer: {
-                    Text("Drinks before this time count for the previous day. Useful if you go to bed after midnight.")
-                }
-
-                healthSection
-
-                Section("Appearance") {
-                    Picker("Appearance", selection: $appearanceRaw) {
-                        ForEach(Appearance.allCases) { appearance in
-                            Text(appearance.label).tag(appearance.rawValue)
-                        }
-                    }
-                    .pickerStyle(.segmented)
                     NavigationLink {
-                        PaletteSettingsView()
+                        settingsPage("Goal") {
+                            GoalSection()
+                            dayEndSection
+                        }
                     } label: {
-                        LabeledContent("Drink colours", value: PaletteStore.shared.active.name)
+                        SettingsRow("Goal", symbol: "target", color: .blue, value: Format.volume(goalML))
                     }
+                    .accessibilityIdentifier("settingsGoal")
+                    NavigationLink {
+                        settingsPage("Reminders") { remindersSection }
+                    } label: {
+                        SettingsRow("Reminders", symbol: "bell.fill", color: .red,
+                                    value: remindersEnabled ? String(localized: "On") : String(localized: "Off"))
+                    }
+                    .accessibilityIdentifier("settingsReminders")
+                    NavigationLink {
+                        settingsPage("Data & Health") {
+                            healthSection
+                            BackupSection()
+                        }
+                        .sensoryFeedback(.success, trigger: health.manualSyncCount)
+                    } label: {
+                        SettingsRow("Data & Health", symbol: "heart.fill", color: .pink)
+                    }
+                    .accessibilityIdentifier("settingsData")
                 }
 
                 Section {
-                    Picker("Volume", selection: Binding(get: { UnitStore.shared.unit },
-                                                        set: { UnitStore.shared.select($0) })) {
-                        Text("ml").tag(VolumeUnit.ml)
-                        Text("fl oz (US)").tag(VolumeUnit.usFluidOunce)
+                    NavigationLink {
+                        settingsPage("Appearance") {
+                            appearanceSection
+                            unitsSection
+                        }
+                    } label: {
+                        SettingsRow("Appearance", symbol: "paintbrush.fill", color: .purple)
                     }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("volumeUnitPicker")
-                } header: {
-                    Text("Units")
-                } footer: {
-                    Text("Only changes what you see. Drinks are saved in ml, so switching back and forth never changes an amount. Apple Health shows its own unit.")
+                    .accessibilityIdentifier("settingsAppearance")
+                    NavigationLink {
+                        PresetListView()
+                    } label: {
+                        SettingsRow("Drink presets", symbol: "square.grid.2x2.fill", color: .teal)
+                    }
+                    .accessibilityIdentifier("settingsPresets")
                 }
 
-                BackupSection()
-
-                Section("About") {
-                    NavigationLink("FAQ") { FAQView() }
-                    Text("SipSensei tracks water, caffeine, alcohol and nutrients. All values are estimates, not medical advice.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                Section {
+                    NavigationLink {
+                        settingsPage("About") { aboutSection }
+                    } label: {
+                        SettingsRow("About", symbol: "info", color: .gray)
+                    }
+                    .accessibilityIdentifier("settingsAbout")
+                } footer: {
+                    Text("Estimates, not medical advice.")
                 }
 
                 #if DEBUG
-                DojoTestSection()
+                Section {
+                    NavigationLink {
+                        settingsPage("Dojo test mode") { DojoTestSection() }
+                    } label: {
+                        SettingsRow("Dojo test mode", symbol: "hammer.fill", color: .orange)
+                    }
+                }
                 #endif
             }
             .dojoBackground()
-            .sensoryFeedback(.success, trigger: health.manualSyncCount)
             .navigationTitle("Settings")
+        }
+    }
+
+    /// One sub-screen of Settings: a Form with the app's background.
+    private func settingsPage(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
+        Form { content() }
+            .dojoBackground()
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var dayEndSection: some View {
+        Section {
+            Picker("Day ends at", selection: $dayEndMinutes) {
+                ForEach(Array(stride(from: 0, through: 6 * 60, by: 30)), id: \.self) { minutes in
+                    Text(timeLabel(minutes)).tag(minutes)
+                }
+            }
+        } footer: {
+            Text("Drinks before this time count for the previous day. Useful if you go to bed after midnight.")
+        }
+    }
+
+    private var appearanceSection: some View {
+        Section("Appearance") {
+            Picker("Appearance", selection: $appearanceRaw) {
+                ForEach(Appearance.allCases) { appearance in
+                    Text(appearance.label).tag(appearance.rawValue)
+                }
+            }
+            .pickerStyle(.segmented)
+            NavigationLink {
+                PaletteSettingsView()
+            } label: {
+                LabeledContent("Drink colours", value: PaletteStore.shared.active.name)
+            }
+        }
+    }
+
+    private var unitsSection: some View {
+        Section {
+            Picker("Volume", selection: Binding(get: { UnitStore.shared.unit },
+                                                set: { UnitStore.shared.select($0) })) {
+                Text("ml").tag(VolumeUnit.ml)
+                Text("fl oz (US)").tag(VolumeUnit.usFluidOunce)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("volumeUnitPicker")
+        } header: {
+            Text("Units")
+        } footer: {
+            Text("Only changes what you see. Drinks are saved in ml, so switching back and forth never changes an amount. Apple Health shows its own unit.")
+        }
+    }
+
+    private var aboutSection: some View {
+        Section {
+            NavigationLink("FAQ") { FAQView() }
+        } footer: {
+            Text("SipSensei tracks water, caffeine, alcohol and nutrients. All values are estimates, not medical advice.")
         }
     }
 
@@ -359,4 +429,37 @@ struct PresetListView: View {
 #Preview {
     SettingsView()
         .modelContainer(PreviewData.container)
+}
+
+/// A row of the main Settings list: a white symbol in a coloured square, like
+/// the iPhone's Settings app, with an optional value on the right.
+struct SettingsRow: View {
+    let title: LocalizedStringKey
+    let symbol: String
+    let color: Color
+    var value: String?
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 29
+
+    init(_ title: LocalizedStringKey, symbol: String, color: Color, value: String? = nil) {
+        self.title = title
+        self.symbol = symbol
+        self.color = color
+        self.value = value
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol)
+                .font(.system(size: size * 0.55, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: size, height: size)
+                .background(color.gradient, in: .rect(cornerRadius: size * 0.24))
+                .accessibilityHidden(true)
+            if let value {
+                LabeledContent(title, value: value)
+            } else {
+                Text(title)
+            }
+        }
+    }
 }
