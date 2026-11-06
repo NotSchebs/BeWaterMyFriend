@@ -28,14 +28,27 @@ struct GoalSection: View {
                         Text(Format.volume(goalML)).bold()
                     }
                 }
-                if let b = service.breakdown {
-                    GoalBreakdownRows(breakdown: b, rules: GoalService.rules(),
-                                      unit: TemperatureUnit(rawValue: unitRaw) ?? .celsius,
-                                      weightFromHealth: service.weightIsFromHealth)
+                // The calculation and its numbers live one level deeper.
+                NavigationLink("How today's goal is calculated") {
+                    Form {
+                        if let b = service.breakdown {
+                            Section {
+                                GoalBreakdownRows(breakdown: b, rules: GoalService.rules(),
+                                                  unit: TemperatureUnit(rawValue: unitRaw) ?? .celsius,
+                                                  weightFromHealth: service.weightIsFromHealth)
+                            }
+                        }
+                        Section {
+                            NavigationLink("Adjust the formula") {
+                                GoalRulesView()
+                            }
+                        }
+                    }
+                    .dojoBackground()
+                    .navigationTitle("Today's goal")
+                    .navigationBarTitleDisplayMode(.inline)
                 }
-                NavigationLink("Adjust the formula") {
-                    GoalRulesView()
-                }
+                .accessibilityIdentifier("goalCalculationLink")
             }
             Toggle("Drinking pace notes", isOn: $paceNotes)
                 .accessibilityIdentifier("paceNotesToggle")

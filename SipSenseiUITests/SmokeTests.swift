@@ -25,6 +25,16 @@ final class SmokeTests: XCTestCase {
     }
 
     /// Fails if the app is no longer running (it crashed or was killed).
+    /// Opens a Settings sub-screen from the main list (going back to the list first).
+    private func openSettings(_ id: String) {
+        tab("Settings")
+        let row = app.buttons[id].firstMatch
+        for _ in 0..<3 where !row.waitForExistence(timeout: 1) {
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+        row.tap()
+    }
+
     private func assertAlive(_ step: String) {
         XCTAssertEqual(app.state, .runningForeground, "App stopped after: \(step)")
     }
@@ -256,7 +266,7 @@ final class SmokeTests: XCTestCase {
 
     /// Drink colours: choose a preset, make a copy, delete it again.
     func testDrinkColours() {
-        tab("Settings")
+        openSettings("settingsAppearance")
         let link = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Drink colours'")).firstMatch
         for _ in 0..<5 where !link.isHittable { app.swipeUp() }
         link.tap()
@@ -274,7 +284,7 @@ final class SmokeTests: XCTestCase {
 
     /// Renaming a built-in palette from the list makes a copy with the new name.
     func testRenamePalette() {
-        tab("Settings")
+        openSettings("settingsAppearance")
         let link = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Drink colours'")).firstMatch
         for _ in 0..<5 where !link.isHittable { app.swipeUp() }
         link.tap()
@@ -301,12 +311,11 @@ final class SmokeTests: XCTestCase {
 
     /// Switching to fl oz changes what's shown everywhere, and back to ml shows the same amounts again.
     func testFluidOunces() {
-        tab("Settings")
+        openSettings("settingsAppearance")
         let picker = app.segmentedControls["volumeUnitPicker"]
         for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
         picker.buttons["fl oz (US)"].tap()
-        tab("Settings")
-        app.swipeDown(); app.swipeDown()
+        openSettings("settingsGoal")
         XCTAssertTrue(app.staticTexts["Daily water goal, 68 fl oz"].waitForExistence(timeout: 5), "goal 2000 ml in fl oz")
         attachScreenshot("oz-goal")
 
@@ -327,7 +336,7 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(water.waitForExistence(timeout: 5), "Quick log tiles in fl oz")
         attachScreenshot("oz-today")
 
-        tab("Settings")
+        openSettings("settingsAppearance")
         for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
         picker.buttons["ml"].tap()
         tab("Today")
