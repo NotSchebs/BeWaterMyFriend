@@ -483,6 +483,34 @@
         }
       }
     },
+    "%@ plain or sparkling water" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Wasser, still oder mit Kohlensäure"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Wasser, still oder mit Kohlensäure"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ d'eau plate ou gazeuse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ agua, con o sin gas"
+          }
+        }
+      }
+    },
     "%@ short of the goal." : {
       "localizations" : {
         "de" : {
@@ -2111,6 +2139,100 @@
         }
       }
     },
+    "%lld days" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage"
+                }
+              }
+            }
+          }
+        },
+        "de-CH" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jours"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld días"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld days logged, %lld with the goal reached. Keep flowing." : {
       "localizations" : {
         "de" : {
@@ -2837,6 +2959,178 @@
         }
       }
     },
+    "%lld goal days to the %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@n@ to the %2$@"
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg goal day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg goal days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ in %#@n@"
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Zieltag"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Zieltagen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ in %#@n@"
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Zieltag"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg Zieltagen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ dans %#@n@"
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg jour d'objectif"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg jours d'objectif"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ en %#@n@"
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg día de meta"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg días de meta"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld goal days, %lld days logged" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieltage: %lld, Tage mit Einträgen: %lld"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieltage: %lld, Tage mit Einträgen: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours d'objectif : %lld, jours avec entrées : %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días de meta: %lld, días con registros: %lld"
+          }
+        }
+      }
+    },
     "%lld h" : {
       "localizations" : {
         "de" : {
@@ -3209,6 +3503,34 @@
         }
       }
     },
+    "%lld of %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von %lld"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sur %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de %lld"
+          }
+        }
+      }
+    },
     "%lld of %lld days on target. Every day is training." : {
       "localizations" : {
         "de" : {
@@ -3383,6 +3705,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "(trans. Stephen Mitchell)"
+          }
+        }
+      }
+    },
+    "+ finds every other drink, and you can scan a barcode." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ findet jedes andere Getränk, und du kannst einen Strichcode scannen."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ findet jedes andere Getränk, und du kannst einen Strichcode scannen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ trouve toutes les autres boissons, et tu peux scanner un code-barres."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ encuentra cualquier otra bebida, y puedes escanear un código de barras."
           }
         }
       }
@@ -3611,6 +3961,34 @@
         }
       }
     },
+    "30 days before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 Tage davor"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 Tage davor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 jours avant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 días antes"
+          }
+        }
+      }
+    },
     "7-day average" : {
       "localizations" : {
         "de" : {
@@ -3635,6 +4013,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Media de 7 días"
+          }
+        }
+      }
+    },
+    "A gentle nudge if you forget, only between the times you choose." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein sanfter Stups, wenn du es vergisst, nur zwischen den Zeiten, die du wählst."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein sanfter Stups, wenn du es vergisst, nur zwischen den Zeiten, die du wählst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit rappel si tu oublies, seulement entre les heures que tu choisis."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un empujoncito si se te olvida, solo entre las horas que elijas."
           }
         }
       }
@@ -3695,6 +4101,34 @@
         }
       }
     },
+    "A rough estimate, not medical advice: caffeine halves about every 5 hours, but this differs a lot from person to person (2 to 10 hours)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine grobe Schätzung, keine medizinische Beratung: Koffein halbiert sich etwa alle 5 Stunden, aber das ist von Mensch zu Mensch sehr verschieden (2 bis 10 Stunden)."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine grobe Schätzung, keine medizinische Beratung: Koffein halbiert sich etwa alle 5 Stunden, aber das ist von Mensch zu Mensch sehr verschieden (2 bis 10 Stunden)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une estimation grossière, pas un avis médical : la caféine diminue de moitié environ toutes les 5 heures, mais cela varie beaucoup d'une personne à l'autre (2 à 10 heures)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una estimación aproximada, no consejo médico: la cafeína se reduce a la mitad cada 5 horas más o menos, pero varía mucho de una persona a otra (de 2 a 10 horas)."
+          }
+        }
+      }
+    },
     "A usual %@: %@." : {
       "localizations" : {
         "de" : {
@@ -3747,6 +4181,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acerca de"
+          }
+        }
+      }
+    },
+    "About %@ now (rough estimate)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt etwa %@ (grobe Schätzung)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt etwa %@ (grobe Schätzung)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %@ maintenant (estimation grossière)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora unos %@ (estimación aproximada)"
           }
         }
       }
@@ -3947,6 +4409,34 @@
         }
       }
     },
+    "Add %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hinzufügen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hinzufügen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir %@"
+          }
+        }
+      }
+    },
     "Add %@ to Quick log?" : {
       "localizations" : {
         "de" : {
@@ -4027,6 +4517,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir una bebida al Acceso rápido"
+          }
+        }
+      }
+    },
+    "Add cards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten hinzufügen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten hinzufügen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des cartes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir tarjetas"
           }
         }
       }
@@ -4283,6 +4801,34 @@
         }
       }
     },
+    "Afternoon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachmittag"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachmittag"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après-midi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarde"
+          }
+        }
+      }
+    },
     "Alcohol" : {
       "localizations" : {
         "de" : {
@@ -4339,6 +4885,34 @@
         }
       }
     },
+    "Alcohol-free days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alkoholfreie Tage"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alkoholfreie Tage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours sans alcool"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días sin alcohol"
+          }
+        }
+      }
+    },
     "All drink presets" : {
       "localizations" : {
         "de" : {
@@ -4391,6 +4965,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todas las bebidas están en Apple Salud"
+          }
+        }
+      }
+    },
+    "All fluid" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Flüssigkeit"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Flüssigkeit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout le liquide"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo el líquido"
           }
         }
       }
@@ -4503,6 +5105,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cantidad"
+          }
+        }
+      }
+    },
+    "Amount per day against the day's highest temperature" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menge pro Tag im Vergleich zur Höchsttemperatur des Tages"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menge pro Tag im Vergleich zur Höchsttemperatur des Tages"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantité par jour selon la température maximale du jour"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cantidad por día frente a la temperatura máxima del día"
+          }
+        }
+      }
+    },
+    "An even pace spreads your goal from 7:00 to 22:00. At 15:00 that's about half of it. Only days you logged count." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein gleichmässiges Tempo verteilt dein Ziel von 7:00 bis 22:00. Um 15:00 ist das etwa die Hälfte. Nur Tage mit Einträgen zählen."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein gleichmässiges Tempo verteilt dein Ziel von 7:00 bis 22:00. Um 15:00 ist das etwa die Hälfte. Nur Tage mit Einträgen zählen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un rythme régulier répartit ton objectif de 7 h à 22 h. À 15 h, c'est environ la moitié. Seuls les jours avec entrées comptent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ritmo uniforme reparte tu meta de 7:00 a 22:00. A las 15:00 es más o menos la mitad. Solo cuentan los días con registros."
           }
         }
       }
@@ -4853,6 +5511,62 @@
         }
       }
     },
+    "Average per logged day. Saturday and Sunday count as the weekend." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnitt pro Tag mit Einträgen. Samstag und Sonntag zählen als Wochenende."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnitt pro Tag mit Einträgen. Samstag und Sonntag zählen als Wochenende."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moyenne par jour avec entrées. Samedi et dimanche comptent comme le week-end."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media por día con registros. Sábado y domingo cuentan como fin de semana."
+          }
+        }
+      }
+    },
+    "Average time of the last coffee, tea or energy drink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchschnittliche Zeit des letzten Kaffees, Tees oder Energydrinks"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchschnittliche Zeit des letzten Kaffees, Tees oder Energydrinks"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure moyenne du dernier café, thé ou boisson énergisante"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora media del último café, té o bebida energética"
+          }
+        }
+      }
+    },
     "Avg / day" : {
       "localizations" : {
         "de" : {
@@ -5049,6 +5763,34 @@
         }
       }
     },
+    "Base" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grundbedarf"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grundbedarf"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base"
+          }
+        }
+      }
+    },
     "Beer" : {
       "localizations" : {
         "de" : {
@@ -5129,6 +5871,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empezar de nuevo con prestigio ★%lld"
+          }
+        }
+      }
+    },
+    "Belt progress" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gürtel-Fortschritt"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gürtel-Fortschritt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progression de ceinture"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progreso del cinturón"
           }
         }
       }
@@ -5413,6 +6183,34 @@
         }
       }
     },
+    "Blues, mist and stone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blau, Nebel und Stein"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blau, Nebel und Stein"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleus, brume et pierre"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Azules, bruma y piedra"
+          }
+        }
+      }
+    },
     "Body weight" : {
       "localizations" : {
         "de" : {
@@ -5465,6 +6263,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Peso %1$@%2$@ × %3$lld ml/kg"
+          }
+        }
+      }
+    },
+    "Both stay off unless you turn them on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beide bleiben aus, bis du sie einschaltest."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beide bleiben aus, bis du sie einschaltest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les deux restent désactivés tant que tu ne les actives pas."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dos siguen apagados hasta que los actives."
+          }
+        }
+      }
+    },
+    "Bottle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flasche"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flasche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bouteille"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botella"
           }
         }
       }
@@ -5637,6 +6491,34 @@
         }
       }
     },
+    "Caffeine left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koffein übrig"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koffein übrig"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caféine restante"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cafeína restante"
+          }
+        }
+      }
+    },
     "Caffeine rush! Zoom zoom!" : {
       "localizations" : {
         "de" : {
@@ -5717,6 +6599,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calcio"
+          }
+        }
+      }
+    },
+    "Calendar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendrier"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendario"
           }
         }
       }
@@ -5857,34 +6767,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hidratos de carbono"
-          }
-        }
-      }
-    },
-    "Cards" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Karten"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Karten"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cartes"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tarjetas"
           }
         }
       }
@@ -6337,6 +7219,34 @@
         }
       }
     },
+    "Compare" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergleich"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergleich"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparar"
+          }
+        }
+      }
+    },
     "Continue" : {
       "localizations" : {
         "de" : {
@@ -6533,6 +7443,34 @@
         }
       }
     },
+    "Counts toward the goal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zählt zum Ziel"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zählt zum Ziel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte pour l'objectif"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta para la meta"
+          }
+        }
+      }
+    },
     "Current" : {
       "localizations" : {
         "de" : {
@@ -6557,6 +7495,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corriente"
+          }
+        }
+      }
+    },
+    "Current streak" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuelle Serie"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuelle Serie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série actuelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Racha actual"
+          }
+        }
+      }
+    },
+    "Custom" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnalisée"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizada"
+          }
+        }
+      }
+    },
+    "Customise" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anpassen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anpassen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnaliser"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizar"
           }
         }
       }
@@ -6613,6 +7635,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cantidades diarias frente a la meta de cada día"
+          }
+        }
+      }
+    },
+    "Daily goal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesziel"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesziel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif quotidien"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meta diaria"
           }
         }
       }
@@ -6837,6 +7887,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Días con alcohol"
+          }
+        }
+      }
+    },
+    "Days you logged without alcohol, in a row. Days without any entries are skipped, not counted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage mit Einträgen ohne Alkohol, am Stück. Tage ohne Einträge werden übersprungen, nicht gezählt."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage mit Einträgen ohne Alkohol, am Stück. Tage ohne Einträge werden übersprungen, nicht gezählt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours avec entrées sans alcool, d'affilée. Les jours sans entrée sont ignorés, pas comptés."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días con registros sin alcohol, seguidos. Los días sin registros se saltan, no cuentan."
           }
         }
       }
@@ -7149,6 +8227,34 @@
         }
       }
     },
+    "Drag to reorder, − to hide" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziehen zum Ordnen, − zum Ausblenden"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziehen zum Ordnen, − zum Ausblenden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glisse pour réordonner, − pour masquer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra para ordenar, − para ocultar"
+          }
+        }
+      }
+    },
     "Drink colours" : {
       "localizations" : {
         "de" : {
@@ -7233,6 +8339,62 @@
         }
       }
     },
+    "Drinking and temperature" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trinken und Temperatur"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trinken und Temperatur"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boire et température"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beber y temperatura"
+          }
+        }
+      }
+    },
+    "Drinking and workouts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trinken und Training"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trinken und Training"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boire et entraînements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beber y entrenamientos"
+          }
+        }
+      }
+    },
     "Drinking pace notes" : {
       "localizations" : {
         "de" : {
@@ -7313,6 +8475,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las bebidas antes de esta hora cuentan para el día anterior. Útil si te acuestas después de medianoche."
+          }
+        }
+      }
+    },
+    "Drinks per day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getränke pro Tag"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getränke pro Tag"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boissons par jour"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bebidas por día"
           }
         }
       }
@@ -7877,6 +9067,34 @@
         }
       }
     },
+    "Espresso" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espresso"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espresso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espresso"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espresso"
+          }
+        }
+      }
+    },
     "Estimate, change it any time." : {
       "localizations" : {
         "de" : {
@@ -7961,6 +9179,34 @@
         }
       }
     },
+    "Evening" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abend"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abend"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soir"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noche"
+          }
+        }
+      }
+    },
     "Every" : {
       "localizations" : {
         "de" : {
@@ -7985,6 +9231,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cada"
+          }
+        }
+      }
+    },
+    "Every card is shown." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Karten werden angezeigt."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Karten werden angezeigt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les cartes sont affichées."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se muestran todas las tarjetas."
           }
         }
       }
@@ -8297,6 +9571,62 @@
         }
       }
     },
+    "First and last drink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstes und letztes Getränk"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstes und letztes Getränk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Première et dernière boisson"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primera y última bebida"
+          }
+        }
+      }
+    },
+    "First drink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstes Getränk"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstes Getränk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Première boisson"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primera bebida"
+          }
+        }
+      }
+    },
     "Flow like water." : {
       "localizations" : {
         "de" : {
@@ -8405,6 +9735,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carpeta"
+          }
+        }
+      }
+    },
+    "Forest" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wald"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wald"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forêt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bosque"
           }
         }
       }
@@ -8521,6 +9879,34 @@
         }
       }
     },
+    "From the suggested goal: workouts from Apple Health, temperature from the weather. With a manual goal there's nothing to show." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem vorgeschlagenen Ziel: Training aus Apple Health, Temperatur aus dem Wetter. Mit einem eigenen Ziel gibt es hier nichts zu zeigen."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem vorgeschlagenen Ziel: Training aus Apple Health, Temperatur aus dem Wetter. Mit einem eigenen Ziel gibt es hier nichts zu zeigen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vient de l'objectif suggéré : entraînements depuis Apple Santé, température depuis la météo. Avec un objectif manuel, il n'y a rien à montrer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viene de la meta sugerida: entrenamientos de Apple Salud, temperatura del tiempo. Con una meta manual no hay nada que mostrar."
+          }
+        }
+      }
+    },
     "Fully charged with electrolytes!" : {
       "localizations" : {
         "de" : {
@@ -8601,6 +9987,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glaciar"
+          }
+        }
+      }
+    },
+    "Glass" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glas"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verre"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaso"
           }
         }
       }
@@ -8713,6 +10127,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Días de meta"
+          }
+        }
+      }
+    },
+    "Goal days in a row. Today only adds to a streak, it never breaks it while the day is still running." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieltage am Stück. Heute verlängert eine Serie nur, solange der Tag läuft, bricht sie aber nie ab."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieltage am Stück. Heute verlängert eine Serie nur, solange der Tag läuft, bricht sie aber nie ab."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours d'objectif d'affilée. Aujourd'hui ne fait qu'allonger une série, il ne la casse jamais tant que la journée n'est pas finie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días de meta seguidos. Hoy solo alarga una racha, nunca la rompe mientras el día sigue."
           }
         }
       }
@@ -8857,6 +10299,34 @@
         }
       }
     },
+    "Goal-day streak" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieltage-Serie"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieltage-Serie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série de jours d'objectif"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Racha de días de meta"
+          }
+        }
+      }
+    },
     "Green belt" : {
       "localizations" : {
         "de" : {
@@ -8969,58 +10439,30 @@
         }
       }
     },
-    "Hidden" : {
+    "Hide %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgeblendet"
+            "value" : "%@ ausblenden"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ausgeblendet"
+            "value" : "%@ ausblenden"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masquée"
+            "value" : "Masquer %@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oculta"
-          }
-        }
-      }
-    },
-    "Hides this card" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blendet diese Karte aus"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blendet diese Karte aus"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masque cette carte"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oculta esta tarjeta"
+            "value" : "Ocultar %@"
           }
         }
       }
@@ -9305,6 +10747,34 @@
         }
       }
     },
+    "How your goal changed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie sich dein Ziel verändert hat"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie sich dein Ziel verändert hat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment ton objectif a changé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo cambió tu meta"
+          }
+        }
+      }
+    },
     "I tapped a drink by accident." : {
       "localizations" : {
         "de" : {
@@ -9469,6 +10939,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En el Acceso rápido"
+          }
+        }
+      }
+    },
+    "In a row now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt am Stück"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt am Stück"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'affilée maintenant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguidos ahora"
           }
         }
       }
@@ -9837,6 +11335,34 @@
         }
       }
     },
+    "Last drink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letztes Getränk"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letztes Getränk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière boisson"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última bebida"
+          }
+        }
+      }
+    },
     "Last: %@" : {
       "localizations" : {
         "de" : {
@@ -9861,6 +11387,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Última vez: %@"
+          }
+        }
+      }
+    },
+    "Latest caffeine" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spätestes Koffein"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spätestes Koffein"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière caféine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última cafeína"
           }
         }
       }
@@ -10169,6 +11723,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ registrada · %2$@"
+          }
+        }
+      }
+    },
+    "Longest in this period" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längste in diesem Zeitraum"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längste in diesem Zeitraum"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La plus longue sur cette période"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La más larga en este periodo"
           }
         }
       }
@@ -10873,6 +12455,90 @@
         }
       }
     },
+    "Morning" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matin"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mañana"
+          }
+        }
+      }
+    },
+    "Moss, bark and berries" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moos, Rinde und Beeren"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moos, Rinde und Beeren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mousse, écorce et baies"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musgo, corteza y bayas"
+          }
+        }
+      }
+    },
+    "Most drinks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meiste Getränke"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meiste Getränke"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le plus de boissons"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más bebidas"
+          }
+        }
+      }
+    },
     "Most of your caffeine comes after 4 pm. Might be worth an earlier coffee." : {
       "localizations" : {
         "de" : {
@@ -11321,6 +12987,34 @@
         }
       }
     },
+    "Next" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente"
+          }
+        }
+      }
+    },
     "Next month" : {
       "localizations" : {
         "de" : {
@@ -11373,6 +13067,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niacina (B3)"
+          }
+        }
+      }
+    },
+    "Night" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nacht"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nacht"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Madrugada"
           }
         }
       }
@@ -11489,6 +13211,34 @@
         }
       }
     },
+    "No data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Daten"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Daten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de données"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin datos"
+          }
+        }
+      }
+    },
     "No data for %@. Was I forgotten?" : {
       "localizations" : {
         "de" : {
@@ -11573,6 +13323,34 @@
         }
       }
     },
+    "No goals stored for these days yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Tage sind noch keine Ziele gespeichert."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Tage sind noch keine Ziele gespeichert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun objectif enregistré pour ces jours pour l'instant."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay metas guardadas para estos días."
+          }
+        }
+      }
+    },
     "No presets" : {
       "localizations" : {
         "de" : {
@@ -11625,6 +13403,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay estadísticas"
+          }
+        }
+      }
+    },
+    "Not enough data yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch zu wenig Daten"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch zu wenig Daten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore assez de données"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay suficientes datos"
           }
         }
       }
@@ -11881,6 +13687,34 @@
         }
       }
     },
+    "Number of drinks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzahl Getränke"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzahl Getränke"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de boissons"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Número de bebidas"
+          }
+        }
+      }
+    },
     "Nutrients" : {
       "localizations" : {
         "de" : {
@@ -12021,6 +13855,34 @@
         }
       }
     },
+    "On pace at 3 pm on %lld of %lld days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um 15 Uhr im Tempo an %lld von %lld Tagen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um 15 Uhr im Tempo an %lld von %lld Tagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans le rythme à 15 h sur %lld des %lld jours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al ritmo a las 15:00 en %lld de %lld días"
+          }
+        }
+      }
+    },
     "One standard drink is 10 g of pure alcohol (the WHO's measure). A 330 ml beer with 5 % is about 1.3, a 150 ml glass of wine with 12 % about 1.4, a 40 ml shot with 40 % about 1.3. Apple Health uses the same unit." : {
       "localizations" : {
         "de" : {
@@ -12045,6 +13907,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una bebida estándar son 10 g de alcohol puro (la medida de la OMS). Una cerveza de 330 ml al 5 % son unas 1,3, una copa de vino de 150 ml al 12 % unas 1,4, un chupito de 40 ml al 40 % unas 1,3. Apple Salud usa la misma unidad."
+          }
+        }
+      }
+    },
+    "One tap to log" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Tipp zum Eintragen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Tipp zum Eintragen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un geste pour noter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un toque para registrar"
           }
         }
       }
@@ -12101,6 +13991,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo cambia lo que ves. Las bebidas se guardan en ml, así que cambiar de una a otra nunca altera una cantidad. Apple Salud muestra su propia unidad."
+          }
+        }
+      }
+    },
+    "Only days with nutrient data count." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Tage mit Nährwertdaten zählen."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Tage mit Nährwertdaten zählen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seuls les jours avec des valeurs nutritives comptent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo cuentan los días con datos de nutrientes."
           }
         }
       }
@@ -12217,6 +14135,34 @@
         }
       }
     },
+    "Or let the app suggest one from your weight, workouts and the weather: Settings › Goal." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oder lass dir eines aus Gewicht, Training und Wetter vorschlagen: Einstellungen › Ziel."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oder lass dir eines aus Gewicht, Training und Wetter vorschlagen: Einstellungen › Ziel."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou laisse l'app en proposer un selon ton poids, tes entraînements et la météo : Réglages › Objectif."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O deja que la app te sugiera una según tu peso, entrenamientos y el tiempo: Ajustes › Meta."
+          }
+        }
+      }
+    },
     "Orange belt" : {
       "localizations" : {
         "de" : {
@@ -12273,6 +14219,34 @@
         }
       }
     },
+    "Osu! I'm your water sensei." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osu! Ich bin dein Wasser-Sensei."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osu! Ich bin dein Wasser-Sensei."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osu ! Je suis ton sensei de l'eau."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Osu! Soy tu sensei del agua."
+          }
+        }
+      }
+    },
     "Other" : {
       "localizations" : {
         "de" : {
@@ -12297,6 +14271,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otra"
+          }
+        }
+      }
+    },
+    "Pace check" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo-Check"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo-Check"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôle du rythme"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control de ritmo"
           }
         }
       }
@@ -12437,6 +14439,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ácido pantoténico"
+          }
+        }
+      }
+    },
+    "Part" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teil"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teil"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte"
           }
         }
       }
@@ -12605,6 +14635,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fósforo"
+          }
+        }
+      }
+    },
+    "Pick a number to start with. You can change it any time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähl eine Zahl für den Anfang. Du kannst sie jederzeit ändern."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähl eine Zahl für den Anfang. Du kannst sie jederzeit ändern."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis un nombre pour commencer. Tu peux le changer à tout moment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un número para empezar. Puedes cambiarlo cuando quieras."
           }
         }
       }
@@ -12829,6 +14887,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Polvo: los valores son por 100 g de polvo. Indica tu cacito y con cuánto líquido lo mezclaste."
+          }
+        }
+      }
+    },
+    "Premium later" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später Premium"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später Premium"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium plus tard"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium más adelante"
+          }
+        }
+      }
+    },
+    "Premium later. Free while testing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später Premium. Während der Testphase gratis."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später Premium. Während der Testphase gratis."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium plus tard. Gratuit pendant les tests."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium más adelante. Gratis durante las pruebas."
           }
         }
       }
@@ -13225,6 +15339,34 @@
         }
       }
     },
+    "Records" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekorde"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekorde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récords"
+          }
+        }
+      }
+    },
     "Remind me to drink" : {
       "localizations" : {
         "de" : {
@@ -13473,6 +15615,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repitiendo el día"
+          }
+        }
+      }
+    },
+    "Rest days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhetage"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhetage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours de repos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días de descanso"
           }
         }
       }
@@ -13981,58 +16151,142 @@
         }
       }
     },
-    "Shown" : {
+    "Share" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eingeblendet"
+            "value" : "Teilen"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eingeblendet"
+            "value" : "Teilen"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affichée"
+            "value" : "Partager"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Visible"
+            "value" : "Compartir"
           }
         }
       }
     },
-    "Shows this card" : {
+    "Share as image" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blendet diese Karte ein"
+            "value" : "Als Bild teilen"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blendet diese Karte ein"
+            "value" : "Als Bild teilen"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche cette carte"
+            "value" : "Partager en image"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra esta tarjeta"
+            "value" : "Compartir como imagen"
+          }
+        }
+      }
+    },
+    "Share card" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte teilen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte teilen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager la carte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir tarjeta"
+          }
+        }
+      }
+    },
+    "Share of your drinks by time of day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteil deiner Getränke nach Tageszeit"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteil deiner Getränke nach Tageszeit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part de tes boissons selon le moment de la journée"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte de tus bebidas según la hora del día"
+          }
+        }
+      }
+    },
+    "Show tutorial again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einführung nochmals zeigen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einführung nochmals zeigen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoir le tutoriel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver el tutorial otra vez"
           }
         }
       }
@@ -14120,6 +16374,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SipSensei registra agua, cafeína, alcohol y nutrientes. Todos los valores son estimaciones, no un consejo médico."
+          }
+        }
+      }
+    },
+    "SipSensei tracks water, coffee, tea and everything else you drink." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei erfasst Wasser, Kaffee, Tee und alles andere, was du trinkst."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei erfasst Wasser, Kaffee, Tee und alles andere, was du trinkst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei suit l'eau, le café, le thé et tout ce que tu bois."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SipSensei registra agua, café, té y todo lo demás que bebes."
+          }
+        }
+      }
+    },
+    "Skip" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saltar"
           }
         }
       }
@@ -14572,6 +16882,34 @@
         }
       }
     },
+    "Start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los geht's"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los geht's"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est parti"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar"
+          }
+        }
+      }
+    },
     "Start again at white belt?" : {
       "localizations" : {
         "de" : {
@@ -14908,30 +17246,30 @@
         }
       }
     },
-    "Tap a card to show or hide it." : {
+    "Tap a Quick log tile to log it. Long-press to arrange them. The first three are on your widgets." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tipp auf eine Karte, um sie ein- oder auszublenden."
+            "value" : "Tipp auf eine Kachel im Schnellzugriff, um sie einzutragen. Lang drücken zum Anordnen. Die ersten drei sind auf deinen Widgets."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tipp auf eine Karte, um sie ein- oder auszublenden."
+            "value" : "Tipp auf eine Kachel im Schnellzugriff, um sie einzutragen. Lang drücken zum Anordnen. Die ersten drei sind auf deinen Widgets."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touche une carte pour l'afficher ou la masquer."
+            "value" : "Touche une tuile de l'accès rapide pour la noter. Appui long pour les ranger. Les trois premières sont sur tes widgets."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca una tarjeta para mostrarla u ocultarla."
+            "value" : "Toca una casilla del acceso rápido para registrarla. Mantén pulsado para ordenarlas. Las tres primeras están en tus widgets."
           }
         }
       }
@@ -15104,6 +17442,118 @@
         }
       }
     },
+    "The average time over the days you logged. After midnight counts for the day before if your day ends later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die durchschnittliche Zeit über die Tage mit Einträgen. Nach Mitternacht zählt zum Vortag, wenn dein Tag später endet."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die durchschnittliche Zeit über die Tage mit Einträgen. Nach Mitternacht zählt zum Vortag, wenn dein Tag später endet."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'heure moyenne sur les jours avec entrées. Après minuit compte pour la veille si ta journée finit plus tard."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La hora media en los días con registros. Después de medianoche cuenta para el día anterior si tu día termina más tarde."
+          }
+        }
+      }
+    },
+    "The highest rank. Osu!" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der höchste Rang. Osu!"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der höchste Rang. Osu!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le plus haut rang. Osu !"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El rango más alto. ¡Osu!"
+          }
+        }
+      }
+    },
+    "The last 365 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die letzten 365 Tage"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die letzten 365 Tage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les 365 derniers jours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los últimos 365 días"
+          }
+        }
+      }
+    },
+    "The last 365 days. Darker means more of that day's goal." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die letzten 365 Tage. Je dunkler, desto mehr vom Ziel des Tages."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die letzten 365 Tage. Je dunkler, desto mehr vom Ziel des Tages."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les 365 derniers jours. Plus c'est foncé, plus l'objectif du jour est atteint."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los últimos 365 días. Cuanto más oscuro, más de la meta de ese día."
+          }
+        }
+      }
+    },
     "The last automatic backup failed (%@): the folder can't be reached. Choose the folder again." : {
       "localizations" : {
         "de" : {
@@ -15272,6 +17722,34 @@
         }
       }
     },
+    "The typical glass is the middle amount of all your drinks, so one big bottle doesn't move it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das typische Glas ist die mittlere Menge all deiner Getränke, eine grosse Flasche verschiebt es also nicht."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das typische Glas ist die mittlere Menge all deiner Getränke, eine grosse Flasche verschiebt es also nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le verre typique est la quantité médiane de toutes tes boissons, une grande bouteille ne le change donc pas."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El vaso típico es la cantidad mediana de todas tus bebidas, así que una botella grande no lo cambia."
+          }
+        }
+      }
+    },
     "The weekend ninja strikes: %lld %% more than on weekdays." : {
       "localizations" : {
         "de" : {
@@ -15324,6 +17802,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Así la próxima vez será un solo toque."
+          }
+        }
+      }
+    },
+    "These 30 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese 30 Tage"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese 30 Tage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces 30 jours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos 30 días"
           }
         }
       }
@@ -15524,6 +18030,34 @@
         }
       }
     },
+    "This week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Woche"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Woche"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette semaine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta semana"
+          }
+        }
+      }
+    },
     "This will make me a bit tipsy." : {
       "localizations" : {
         "de" : {
@@ -15632,6 +18166,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hora"
+          }
+        }
+      }
+    },
+    "Time of day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tageszeit"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tageszeit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moment de la journée"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora del día"
           }
         }
       }
@@ -15972,6 +18534,34 @@
         }
       }
     },
+    "Two optional helpers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei freiwillige Helfer"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei freiwillige Helfer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux aides facultatives"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos ayudas opcionales"
+          }
+        }
+      }
+    },
     "Type" : {
       "localizations" : {
         "de" : {
@@ -16024,6 +18614,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tifón"
+          }
+        }
+      }
+    },
+    "Typical glass" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typisches Glas"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typisches Glas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verre typique"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaso típico"
           }
         }
       }
@@ -16304,6 +18922,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usa tu último peso de Apple Salud, así la meta sigue a tu peso. Si no hay ninguno, se usa %@. Alrededor del 20 %% del agua viene de la comida, así que la app descuenta esa parte."
+          }
+        }
+      }
+    },
+    "Value" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wert"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wert"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeur"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valor"
           }
         }
       }
@@ -16812,6 +19458,34 @@
         }
       }
     },
+    "Water share" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wasseranteil"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wasseranteil"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part d'eau"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte de agua"
+          }
+        }
+      }
+    },
     "Waterfall" : {
       "localizations" : {
         "de" : {
@@ -16952,6 +19626,34 @@
         }
       }
     },
+    "Week before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche davor"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche davor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaine d'avant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semana anterior"
+          }
+        }
+      }
+    },
     "Weekday" : {
       "localizations" : {
         "de" : {
@@ -16976,6 +19678,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Día de la semana"
+          }
+        }
+      }
+    },
+    "Weekdays" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochentage"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochentage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En semaine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre semana"
+          }
+        }
+      }
+    },
+    "Weekdays vs. weekend" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochentage vs. Wochenende"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochentage vs. Wochenende"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaine vs week-end"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre semana vs. fin de semana"
+          }
+        }
+      }
+    },
+    "Weekend" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochenende"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochenende"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week-end"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin de semana"
           }
         }
       }
@@ -17484,6 +20270,62 @@
         }
       }
     },
+    "Workout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento"
+          }
+        }
+      }
+    },
+    "Workout days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingstage"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingstage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours d'entraînement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días de entrenamiento"
+          }
+        }
+      }
+    },
     "Workouts" : {
       "localizations" : {
         "de" : {
@@ -17718,6 +20560,34 @@
         }
       }
     },
+    "Year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jahr"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jahr"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Année"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Año"
+          }
+        }
+      }
+    },
     "Yellow belt" : {
       "localizations" : {
         "de" : {
@@ -17882,6 +20752,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alcanzaste tu meta %1$lld de %2$lld días registrados."
+          }
+        }
+      }
+    },
+    "You'll find both in Settings later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beide findest du später in den Einstellungen."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beide findest du später in den Einstellungen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu retrouveras les deux dans les Réglages."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontrarás los dos en Ajustes más adelante."
           }
         }
       }
@@ -18138,6 +21036,62 @@
         }
       }
     },
+    "Your drinks show up in Health, and a suggested goal can use your weight and workouts." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Getränke erscheinen in Health, und ein vorgeschlagenes Ziel kann dein Gewicht und Training nutzen."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Getränke erscheinen in Health, und ein vorgeschlagenes Ziel kann dein Gewicht und Training nutzen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes boissons apparaissent dans Santé, et un objectif suggéré peut utiliser ton poids et tes entraînements."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus bebidas aparecen en Salud, y una meta sugerida puede usar tu peso y entrenamientos."
+          }
+        }
+      }
+    },
+    "Your goal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Ziel"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Ziel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton objectif"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu meta"
+          }
+        }
+      }
+    },
     "Your ninja drop is getting thirsty." : {
       "localizations" : {
         "de" : {
@@ -18278,6 +21232,34 @@
         }
       }
     },
+    "day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jour"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "día"
+          }
+        }
+      }
+    },
     "e.g. 5" : {
       "localizations" : {
         "de" : {
@@ -18358,6 +21340,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "g"
+          }
+        }
+      }
+    },
+    "mg" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mg"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mg"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mg"
           }
         }
       }
@@ -18470,6 +21480,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "beb. estándar"
+          }
+        }
+      }
+    },
+    "°C" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°C"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°C"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°C"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "°C"
           }
         }
       }
@@ -18638,6 +21676,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水"
+          }
+        }
+      }
+    },
+    "🔒 = Premium later. Free for now while the app is being tested." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🔒 = später Premium. Vorerst gratis, solange die App getestet wird."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🔒 = später Premium. Vorerst gratis, solange die App getestet wird."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🔒 = Premium plus tard. Gratuit pour l'instant, pendant les tests de l'app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "🔒 = Premium más adelante. Gratis por ahora, mientras se prueba la app."
           }
         }
       }

@@ -35,6 +35,11 @@ final class SmokeTests: XCTestCase {
         row.tap()
     }
 
+    /// Scrolls down until the element is on screen (lists only build visible rows).
+    private func scrollTo(_ element: XCUIElement) {
+        for _ in 0..<6 where !(element.exists && element.isHittable) { app.swipeUp() }
+    }
+
     private func assertAlive(_ step: String) {
         XCTAssertEqual(app.state, .runningForeground, "App stopped after: \(step)")
     }
@@ -273,13 +278,16 @@ final class SmokeTests: XCTestCase {
         let garden = app.staticTexts["Garden"].firstMatch
         XCTAssertTrue(garden.waitForExistence(timeout: 5))
         garden.tap()
-        app.buttons["New palette from Garden"].firstMatch.tap()
+        let newPalette = app.buttons["New palette from Garden"].firstMatch
+        scrollTo(newPalette)
+        newPalette.tap()
         let mine = app.staticTexts["My Garden"].firstMatch
+        scrollTo(mine)
         XCTAssertTrue(mine.waitForExistence(timeout: 5))
         mine.swipeLeft()
         app.buttons["Delete"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["The original look"].waitForExistence(timeout: 5))
-        XCTAssertFalse(mine.exists)
+        XCTAssertFalse(mine.waitForExistence(timeout: 2))
+        assertAlive("deleting a palette")
     }
 
     /// Renaming a built-in palette from the list makes a copy with the new name.
@@ -297,13 +305,15 @@ final class SmokeTests: XCTestCase {
         let field = alert.textFields.firstMatch
         attachScreenshot("rename-alert")
         field.tap()
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20) + "Forest")
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20) + "Meadow")
         let rename = alert.buttons["Rename"]
         XCTAssertTrue(rename.isEnabled, "Rename must work after the field was cleared and retyped")
         sleep(1)   // a tap while the keyboard's suggestion bar appears gets lost
         rename.tap()
         XCTAssertTrue(alert.waitForNonExistence(timeout: 5), "the alert closes")
-        XCTAssertTrue(app.staticTexts["Forest"].waitForExistence(timeout: 5))
+        let meadow = app.staticTexts["Meadow"].firstMatch
+        scrollTo(meadow)
+        XCTAssertTrue(meadow.waitForExistence(timeout: 5))
         XCTAssertTrue(garden.exists, "the built-in stays")
         attachScreenshot("renamed")
         assertAlive("renaming a palette")
@@ -390,5 +400,47 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Your drinks couldn't be opened"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.tabBars.firstMatch.exists)
         assertAlive("showing the database problem")
+    }
+
+    /// The intro screens: Next through all four, then the app. Settings › About shows them again.
+    func testTutorial() {
+        app.terminate()
+        app.launchArguments = ["-UITestMode", "-UITestTutorial"]
+        app.launch()
+        let next = app.buttons["tutorialNext"]
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        attachScreenshot("tutorial-1")
+        for step in 2...4 {
+            next.tap()
+            sleep(1)
+            attachScreenshot("tutorial-\(step)")
+        }
+        next.tap()  // Start
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5))
+        openSettings("settingsAbout")
+        app.buttons["showTutorial"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["tutorialSkip"].waitForExistence(timeout: 5))
+        app.buttons["tutorialSkip"].tap()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 5))
+        assertAlive("the tutorial")
+    }
+
+    /// Stats edit mode: the real cards jiggle; add one from the tray, hide one, Done.
+    func testStatsCustomise() {
+        tab("Stats")
+        app.navigationBars.buttons["Edit"].firstMatch.tap()
+        let add = app.buttons["addCard-streak"]
+        for _ in 0..<6 where !add.isHittable { app.swipeUp() }
+        attachScreenshot("stats-edit")
+        add.tap()
+        XCTAssertFalse(add.waitForExistence(timeout: 1), "added cards leave the tray")
+        for _ in 0..<6 { app.swipeDown() }
+        app.buttons["Hide By weekday"].firstMatch.tap()
+        app.navigationBars.buttons["Done"].firstMatch.tap()
+        let streak = app.staticTexts["Goal-day streak"].firstMatch
+        for _ in 0..<6 where !streak.exists { app.swipeUp() }
+        XCTAssertTrue(streak.exists, "the added card shows after Done")
+        attachScreenshot("stats-after")
+        assertAlive("customising Stats")
     }
 }

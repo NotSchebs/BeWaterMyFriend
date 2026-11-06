@@ -294,11 +294,14 @@ struct AppearanceSettingsPage: View {
 // MARK: About
 
 struct AboutSettingsPage: View {
+    @AppStorage(SettingsKey.tutorialSeen) private var tutorialSeen = false
+
     var body: some View {
         SettingsPage("About") {
             Section {
                 NavigationLink("FAQ") { FAQView() }
-                // "Show tutorial again" goes here once the tutorial exists.
+                Button("Show tutorial again", systemImage: "sparkles") { tutorialSeen = false }
+                    .accessibilityIdentifier("showTutorial")
             } footer: {
                 Text("SipSensei tracks water, caffeine, alcohol and nutrients. All values are estimates, not medical advice.")
             }

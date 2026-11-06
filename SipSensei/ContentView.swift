@@ -7,6 +7,7 @@ struct ContentView: View {
     @AppStorage(SettingsKey.appearance) private var appearanceRaw = Appearance.system.rawValue
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @State private var selectedTab = AppTab.today
+    @AppStorage(SettingsKey.tutorialSeen) private var tutorialSeen = false
     @State private var saveWork: Task<Void, Never>?
     private var router = AppRouter.shared
 
@@ -70,6 +71,12 @@ struct ContentView: View {
         .animation(.snappy, value: router.editingQuickLog)
         .fontDesign(.rounded)
         .preferredColorScheme(colorScheme)
+        // The intro screens: once on a new install, again from Settings › About.
+        .fullScreenCover(isPresented: Binding(get: { !tutorialSeen }, set: { tutorialSeen = !$0 })) {
+            TutorialView()
+                .fontDesign(.rounded)
+                .preferredColorScheme(colorScheme)
+        }
         // Widgets: on opening, turn drinks logged from a widget into real ones and
         // follow its "+"; on leaving, leave them today's numbers.
         .onChange(of: scenePhase, initial: true) { _, phase in
