@@ -44,6 +44,8 @@ struct StatsView: View {
     /// Cards (almost) fully on screen, so his spot on the heading is visible.
     /// Changes only when one comes or goes.
     @State private var inView: Set<StatsCard> = []
+    /// The chart the insight sentence is about (has room for the bubble); follows the data.
+    @State private var insightChart: StatsCompanion.Chart?
     /// Taps on cards without a chart: a little gulp.
     @State private var cardTaps = 0
     /// A tap wins for a moment even if the list briefly reports the card as
@@ -75,6 +77,10 @@ struct StatsView: View {
                 ? StatsCalculator.weeks(entries: entries, weeks: 8, goals: data.goals, today: data.today, boundary: data.boundary)
                 : []
             let chart = activeCard.flatMap { data.hasContent($0) ? $0.dropChart : nil }
+            // Computed here once per update, so the room for his bubble stays put.
+            let currentInsight = editLayout == nil
+                ? StatsCompanion.insightChart(report: data.report, entries: entries, calendar: boundary.calendar, today: today)
+                : nil
             let spot = editLayout == nil
                 ? chart.flatMap { StatsCompanion.cardSpot(chart: $0, pin: pin, report: data.report, weekdays: data.weekdays,
                                                           weeks: weeks, entries: entries, calendar: boundary.calendar,
@@ -153,6 +159,7 @@ struct StatsView: View {
                 }
             }
             .environment(\.editMode, .constant(editLayout == nil ? .inactive : .active))
+            .onChange(of: currentInsight, initial: true) { _, chart in insightChart = chart }
             .dojoBackground()
             .navigationTitle("Stats")
             .toolbar {
@@ -227,6 +234,9 @@ struct StatsView: View {
         let showsPose = activeCard == card
             && (!hasContent || (card.dropChart == nil && !(card == .drinkTypes && donutTint != nil)))
         return cardTitle(card)
+            // Always the same room on the right, so a long title (large text) never
+            // runs under him and nothing moves when he comes or goes.
+            .padding(.trailing, 52)
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .bottomTrailing) {
                 if showsPose {
@@ -381,7 +391,7 @@ struct StatsView: View {
         }
         .frame(height: 200)
         .padding(.vertical, 6)
-        .padding(.top, spot?.chart == .daily && pin != nil ? bubbleSpace : 0)
+        .padding(.top, hasBubble(.daily, spot: spot) ? bubbleSpace : 0)
         .accessibilityLabel("Daily amounts against each day's own goal")
     }
 
@@ -435,7 +445,7 @@ struct StatsView: View {
         }
         .frame(height: 180)
         .padding(.vertical, 6)
-        .padding(.top, spot?.chart == .weekly && pin != nil ? bubbleSpace : 0)
+        .padding(.top, hasBubble(.weekly, spot: spot) ? bubbleSpace : 0)
     }
 
     private func weekdayChart(_ points: [WeekdayPoint], spot: StatsCompanion.Spot?, calendar: Calendar) -> some View {
@@ -476,7 +486,7 @@ struct StatsView: View {
         }
         .frame(height: 160)
         .padding(.vertical, 6)
-        .padding(.top, spot?.chart == .weekday && pin != nil ? bubbleSpace : 0)
+        .padding(.top, hasBubble(.weekday, spot: spot) ? bubbleSpace : 0)
     }
 
     /// Tapping a slice puts the drop in the middle of the donut, filled with that
@@ -565,7 +575,7 @@ struct StatsView: View {
         }
         .frame(height: 110)
         .padding(.vertical, 6)
-        .padding(.top, spot?.chart == kind && pin != nil ? bubbleSpace : 0)
+        .padding(.top, hasBubble(kind, spot: spot) ? bubbleSpace : 0)
     }
 
     @ViewBuilder
@@ -603,7 +613,7 @@ struct StatsView: View {
     private func dropAndBubble(_ spot: StatsCompanion.Spot, x: CGFloat, y: CGFloat, width: CGFloat) -> some View {
         // He only talks after a tap: a bubble needs room above the chart, and making
         // room while scrolling would shift the list under the finger.
-        if pin != nil {
+        if pin != nil || spot.chart == insightChart {
             SpeechBubble(text: spot.text, tailEdge: .bottom, tailX: x)
                 .frame(width: width, alignment: .leading)
                 .frame(height: bubbleSpace - 4, alignment: .bottom)
@@ -627,6 +637,12 @@ struct StatsView: View {
     }
 
     // MARK: One drop, many cards
+
+    /// Room for the bubble above a chart: after a tap on it, and always on the
+    /// insight's chart (so scrolling never shifts the list).
+    private func hasBubble(_ chart: StatsCompanion.Chart, spot: StatsCompanion.Spot?) -> Bool {
+        (spot?.chart == chart && pin != nil) || insightChart == chart
+    }
 
     /// A card tapped anywhere: the drop goes there (and stays while it's in view).
     private func select(_ card: StatsCard) {

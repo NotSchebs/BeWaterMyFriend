@@ -107,5 +107,4 @@ struct StatsLayout: Equatable {
     var addable: [StatsCard] { order.filter { hidden.contains($0) } }
 
     /// Charts the drop may stand on: only visible ones.
-    var dropCharts: Set<StatsCompanion.Chart> { Set(visible.compactMap(\.dropChart)) }
 }

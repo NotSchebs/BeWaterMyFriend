@@ -15,56 +15,51 @@ final class StatsCompanionTests: XCTestCase {
         return (report, StatsCalculator.weekdays(report.points, calendar: zurich))
     }
 
-    func testWithoutATapTheDropStandsOnTheInsightSpot() throws {
-        // Weekends drier than weekdays → the weekday chart, on Sunday.
+    private func cardSpot(_ chart: StatsCompanion.Chart, _ entries: [DrinkEntry], pin: StatsCompanion.Pin? = nil) -> StatsCompanion.Spot? {
+        let (report, weekdays) = setup(entries)
+        return StatsCompanion.cardSpot(chart: chart, pin: pin, report: report, weekdays: weekdays, weeks: [],
+                                       entries: entries, calendar: zurich, today: today, taps: 0)
+    }
+
+    func testTheInsightIsSaidOnItsChart() throws {
+        // Most caffeine after 4 pm → the insight is about the caffeine chart.
+        var coffee = Nutrients(); coffee.caffeineMg = 200
+        let entries = (20...25).flatMap { day in
+            [water(1500, on: day),
+             DrinkEntry(timestamp: date(2026, 10, day, 18), name: "Espresso", category: .coffee, volumeML: 60, nutrientsPer100ml: coffee)]
+        }
+        let (report, _) = setup(entries)
+        XCTAssertEqual(StatsCompanion.insightChart(report: report, entries: entries, calendar: zurich, today: today), .caffeine)
+        let spot = try XCTUnwrap(cardSpot(.caffeine, entries))
+        XCTAssertTrue(spot.text.contains("4 pm"), spot.text)
+    }
+
+    func testByWeekdayKeepsTheBestDayInsteadOfTheWeekendInsight() {
+        // Weekends drier than weekdays: an insight about the weekday chart, which
+        // stands on the best day instead (user, 6 Nov), so no chart says it.
         var entries = (20...23).map { water(2000, on: $0) }
         entries += [water(1200, on: 24), water(800, on: 25)]
-        let (report, weekdays) = setup(entries)
-        let spot = try XCTUnwrap(StatsCompanion.spot(pin: nil, report: report, weekdays: weekdays, entries: entries,
-                                                     calendar: zurich, today: today, taps: 0))
-        XCTAssertEqual(spot.chart, .weekday)
-        XCTAssertEqual(spot.weekday, 1)
-        XCTAssertTrue(spot.text.contains("weekends"), spot.text)
+        let (report, _) = setup(entries)
+        XCTAssertNil(StatsCompanion.insightChart(report: report, entries: entries, calendar: zurich, today: today))
     }
 
     func testTappedBarWinsAndDescribesThatDay() throws {
         let entries = (20...25).map { water($0 == 23 ? 2500 : 1500, on: $0) }
-        let (report, weekdays) = setup(entries)
-        let pin = StatsCompanion.Pin(chart: .daily, day: date(2026, 10, 23))
-        let spot = try XCTUnwrap(StatsCompanion.spot(pin: pin, report: report, weekdays: weekdays, entries: entries,
-                                                     calendar: zurich, today: today, taps: 0))
+        let spot = try XCTUnwrap(cardSpot(.daily, entries, pin: .init(chart: .daily, day: date(2026, 10, 23))))
         XCTAssertEqual(spot.day, date(2026, 10, 23))
         XCTAssertTrue(spot.text.contains("Goal reached"), spot.text)
         XCTAssertEqual(spot.progress, 1.25, accuracy: 0.001)
 
         // A day without drinks still gets a drop ("nothing logged"); a day outside the chart doesn't.
-        let empty = try XCTUnwrap(StatsCompanion.spot(pin: .init(chart: .daily, day: date(2026, 10, 26)), report: report,
-                                                      weekdays: weekdays, entries: entries, calendar: zurich, today: today, taps: 0))
+        let empty = try XCTUnwrap(cardSpot(.daily, entries, pin: .init(chart: .daily, day: date(2026, 10, 26))))
         XCTAssertTrue(empty.text.contains("Nothing logged"), empty.text)
-        XCTAssertNil(StatsCompanion.spot(pin: .init(chart: .daily, day: date(2026, 9, 1)), report: report,
-                                         weekdays: weekdays, entries: entries, calendar: zurich, today: today, taps: 0))
+        XCTAssertNil(cardSpot(.daily, entries, pin: .init(chart: .daily, day: date(2026, 9, 1))))
     }
 
-    func testDropNeverStandsOnAHiddenCard() throws {
-        // Same data as the insight test: the insight is about the weekday chart.
-        var entries = (20...23).map { water(2000, on: $0) }
-        entries += [water(1200, on: 24), water(800, on: 25)]
-        let (report, weekdays) = setup(entries)
-        // Weekday hidden → the drop moves to the latest day with drinks on the daily chart.
-        let spot = try XCTUnwrap(StatsCompanion.spot(pin: nil, report: report, weekdays: weekdays, entries: entries,
-                                                     calendar: zurich, today: today, taps: 0, visible: [.daily]))
-        XCTAssertEqual(spot.chart, .daily)
-        XCTAssertEqual(spot.day, date(2026, 10, 25))
-        // Nothing it may stand on → no drop.
-        XCTAssertNil(StatsCompanion.spot(pin: nil, report: report, weekdays: weekdays, entries: entries,
-                                         calendar: zurich, today: today, taps: 0, visible: [.alcohol]))
-    }
-
-    func testNoDropWithTooLittleData() {
+    func testNoInsightWithTooLittleData() {
         let entries = [water(2000, on: 26)]
-        let (report, weekdays) = setup(entries)
-        XCTAssertNil(StatsCompanion.spot(pin: nil, report: report, weekdays: weekdays, entries: entries,
-                                         calendar: zurich, today: today, taps: 0))
+        let (report, _) = setup(entries)
+        XCTAssertNil(StatsCompanion.insightChart(report: report, entries: entries, calendar: zurich, today: today))
     }
 
     func testDonutSliceFromTapPosition() {

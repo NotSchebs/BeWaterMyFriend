@@ -26,11 +26,6 @@ final class StatsCardsTests: XCTestCase {
         XCTAssertTrue(layout.hidden.contains(.bestDay), "a card added later starts hidden")
     }
 
-    func testVisibleChartsForTheDrop() {
-        let layout = StatsLayout(stored: "")
-        XCTAssertEqual(layout.dropCharts, [.daily, .weekday])
-    }
-
     func testMoveReordersOnlyTheShownCards() {
         var layout = StatsLayout(stored: "")
         layout.show(.caffeine)

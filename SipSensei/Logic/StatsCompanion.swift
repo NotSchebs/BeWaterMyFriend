@@ -24,32 +24,6 @@ enum StatsCompanion {
         var progress: Double
     }
 
-    /// The tapped bar (`pin`), or the insight's spot when nothing is tapped.
-    /// nil when there's nothing to stand on (too little data, a bar without data).
-    /// `visible`: the charts on screen. The drop never stands on a hidden one:
-    /// if the insight is about one, it stands on the latest day with drinks instead.
-    static func spot(pin: Pin?, report: StatsReport, weekdays: [WeekdayPoint], entries: [DrinkEntry],
-                     calendar: Calendar, today: Date, taps: Int,
-                     visible: Set<Chart> = Set(Chart.allCases)) -> Spot? {
-        if let pin {
-            guard visible.contains(pin.chart) else { return nil }
-            return spot(for: pin, text: nil, report: report, weekdays: weekdays, calendar: calendar, seed: taps)
-        }
-        guard let insight = StatsInsight.make(report: report, entries: entries, calendar: calendar,
-                                              seed: CompanionLines.daySeed(today, calendar: calendar)) else { return nil }
-        let target: Pin = switch insight.target {
-        case .daily(let day): Pin(chart: .daily, day: day)
-        case .weekday(let weekday): Pin(chart: .weekday, weekday: weekday)
-        case .caffeine(let day): Pin(chart: .caffeine, day: day)
-        }
-        if visible.contains(target.chart) {
-            return spot(for: target, text: insight.text, report: report, weekdays: weekdays, calendar: calendar, seed: taps)
-        }
-        guard visible.contains(.daily), let latest = report.points.last(where: { $0.ml != nil }) else { return nil }
-        return spot(for: Pin(chart: .daily, day: latest.day), text: nil, report: report, weekdays: weekdays,
-                    calendar: calendar, seed: taps)
-    }
-
     private static func spot(for pin: Pin, text: String?, report: StatsReport, weekdays: [WeekdayPoint],
                              calendar: Calendar, seed: Int) -> Spot? {
         if pin.chart == .weekday {
@@ -106,6 +80,25 @@ enum StatsCompanion {
         }
     }
 
+    /// The chart the insight sentence is about, if any. That chart keeps room for
+    /// his bubble all the time (no shifting while scrolling), and he says the
+    /// insight whenever he stands on it. Not By weekday: there he stands on the
+    /// best day (user, 6 Nov), so a weekday insight isn't said.
+    static func insightChart(report: StatsReport, entries: [DrinkEntry], calendar: Calendar, today: Date) -> Chart? {
+        insight(report: report, entries: entries, calendar: calendar, today: today)?.pin.chart
+    }
+
+    private static func insight(report: StatsReport, entries: [DrinkEntry], calendar: Calendar,
+                                today: Date) -> (pin: Pin, text: String)? {
+        guard let insight = StatsInsight.make(report: report, entries: entries, calendar: calendar,
+                                              seed: CompanionLines.daySeed(today, calendar: calendar)) else { return nil }
+        switch insight.target {
+        case .daily(let day): return (Pin(chart: .daily, day: day), insight.text)
+        case .caffeine(let day): return (Pin(chart: .caffeine, day: day), insight.text)
+        case .weekday: return nil
+        }
+    }
+
     /// Where he stands on one bar chart: the tapped bar, else the insight's spot
     /// if it's about this chart, else a default (By weekday: always the best day; Caffeine
     /// and Alcohol: the day with the most; Daily and Weekly: the latest with data).
@@ -125,14 +118,10 @@ enum StatsCompanion {
         var text: String?
         if let pin, pin.chart == chart {
             target = pin
-        } else if chart != .weekday, let insight = StatsInsight.make(report: report, entries: entries, calendar: calendar,
-                                                  seed: CompanionLines.daySeed(today, calendar: calendar)) {
-            let insightPin: Pin = switch insight.target {
-            case .daily(let day): Pin(chart: .daily, day: day)
-            case .weekday(let weekday): Pin(chart: .weekday, weekday: weekday)
-            case .caffeine(let day): Pin(chart: .caffeine, day: day)
-            }
-            if insightPin.chart == chart { target = insightPin; text = insight.text }
+        } else if let insight = insight(report: report, entries: entries, calendar: calendar, today: today),
+                  insight.pin.chart == chart {
+            target = insight.pin
+            text = insight.text
         }
         if target == nil {
             switch chart {
