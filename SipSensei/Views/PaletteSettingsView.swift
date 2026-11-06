@@ -55,7 +55,8 @@ struct PaletteSettingsView: View {
                     ColorPicker(tint.displayName, selection: colorBinding(for: tint), supportsOpacity: false)
                 }
             } header: {
-                Text("Colours in \(store.active.name)")
+                InfoHeader(verbatimTitle: Text("Colours in \(store.active.name)"),
+                           info: Text("Each drink is also named in the legend, and tapping the Stats donut names a slice."))
             } footer: {
                 footerText
             }
@@ -144,6 +145,7 @@ struct PaletteSettingsView: View {
         }
     }
 
+    @ViewBuilder
     private var footerText: some View {
         if let nudged = store.nudged {
             Text("\(nudged.tint.displayName) was almost the same colour as \(nudged.tooCloseTo.displayName), so it was changed a little. Each drink keeps its own colour.")
@@ -151,8 +153,6 @@ struct PaletteSettingsView: View {
             Text("Changing a colour makes your own copy, the preset stays as it is.")
         } else if let (first, second) = store.active.greyClash() {
             Text("\(first.displayName) and \(second.displayName) look almost the same in the iPhone's Greyscale filter. Make one lighter or darker if you use it.")
-        } else {
-            Text("Each drink is also named in the legend, and tapping the Stats donut names a slice.")
         }
     }
 

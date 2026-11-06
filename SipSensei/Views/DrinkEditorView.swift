@@ -231,11 +231,9 @@ struct DrinkEditorView: View {
             LabeledContent("Counts toward goal",
                            value: "\(Format.percent(draft.effectiveHydrationPercent / 100)) · \(Format.volume(DrinkMath.hydrationML(volumeML: draft.volumeML, percent: draft.effectiveHydrationPercent)))")
         } header: {
-            Text("Water goal")
-        } footer: {
-            Text(draft.category.isAlcoholic
+            InfoHeader("Water goal", info: Text(draft.category.isAlcoholic
                  ? "Automatic counts the non-alcohol part of the drink (a 5 % beer counts 95 %). An estimate, not medical advice."
-                 : "Automatic counts the whole drink. Lower it if you want this drink to count less.")
+                 : "Automatic counts the whole drink. Lower it if you want this drink to count less."))
         }
     }
 
@@ -253,9 +251,12 @@ struct DrinkEditorView: View {
                 }
             } footer: {
                 if group == Nutrient.Group.allCases.last {
-                    Text(draft.category.isPowderMix
-                         ? "Values per 100 g of powder, as on the package. Leave empty if unknown. All values are estimates."
-                         : "Values per 100 ml. Leave empty if unknown. All values are estimates.")
+                    HStack(spacing: 6) {
+                        Text(draft.category.isPowderMix ? "Per 100 g powder." : "Per 100 ml.")
+                        InfoButton(Text(draft.category.isPowderMix
+                             ? "Values per 100 g of powder, as on the package. Leave empty if unknown. All values are estimates."
+                             : "Values per 100 ml. Leave empty if unknown. All values are estimates."))
+                    }
                 }
             }
         }

@@ -171,14 +171,12 @@ struct TodayView: View {
                     Button("All drink presets", systemImage: "list.bullet") { showPresets = true }
                 }
             } header: {
-                Text("Quick log")
+                InfoHeader("Quick log", info: Text("Tap a drink to log it now. Long-press to rearrange or manage your drinks."))
             } footer: {
                 if router.editingQuickLog {
                     Text(QuickLogRules.isFull(presets)
                          ? "Drag a drink above the line to put it on your widgets. – removes. The Quick log is full (\(QuickLogRules.maxItems)): remove one to add another."
                          : "Drag a drink above the line to put it on your widgets. – removes, + adds.")
-                } else {
-                    Text("Tap a drink to log it now. Long-press to rearrange or manage your drinks.")
                 }
             }
 

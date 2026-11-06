@@ -68,25 +68,22 @@ struct StatsView: View {
                         StatTile(title: "Trend", value: trendText(report.averageChangePercent), symbol: trendSymbol(report.averageChangePercent))
                     }
                     .padding(.vertical, 4)
-                } footer: {
-                    Text(period == .week ? "Trend compares the average with the week before. Days without entries are left out, not counted as zero." : "Trend compares the average with the 30 days before. Days without entries are left out, not counted as zero.")
+                } header: {
+                    InfoHeader(period == .week ? "Last 7 days" : "Last 30 days",
+                               info: Text(period == .week ? "Trend compares the average with the week before. Days without entries are left out, not counted as zero." : "Trend compares the average with the 30 days before. Days without entries are left out, not counted as zero."))
                 }
 
                 Section {
                     dailyChart(report, spot: spot, calendar: boundary.calendar)
                 } header: {
-                    Text("Daily amount")
-                } footer: {
-                    Text("The red mark is that day's own goal.")
+                    InfoHeader("Daily amount", info: Text("The red mark is that day's own goal."))
                 }
 
                 if period == .month {
                     Section {
                         weeklyChart(StatsCalculator.weeks(entries: entries, weeks: 8, goals: goals, today: today, boundary: boundary))
                     } header: {
-                        Text("Weekly average")
-                    } footer: {
-                        Text("The red band shows how far your goal moved that week, from lowest to highest.")
+                        InfoHeader("Weekly average", info: Text("The red band shows how far your goal moved that week, from lowest to highest."))
                     }
                 }
 
@@ -94,10 +91,8 @@ struct StatsView: View {
                     Section {
                         weekdayChart(weekdays, spot: spot, calendar: boundary.calendar)
                     } header: {
-                        Text("By weekday")
-                    } footer: {
-                        Text(period == .week ? "The red mark is that day's own goal."
-                             : "The red band shows your lowest to highest goal on that weekday.")
+                        InfoHeader("By weekday", info: Text(period == .week ? "The red mark is that day's own goal."
+                                                            : "The red band shows your lowest to highest goal on that weekday."))
                     }
                 }
 

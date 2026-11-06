@@ -31,8 +31,10 @@ struct HistoryView: View {
                                       belt: Belt.belt(forGoalDays: max(bestGoalDays - prestigeBase, 0)))
                 }
                 if let monthSummary {
-                    Section("This month") {
+                    Section {
                         MonthSummaryRow(month: monthSummary)
+                    } header: {
+                        InfoHeader("This month", info: Text("Average over the \(monthSummary.loggedDays) days with entries. Days without entries count as no data, not zero."))
                     }
                 }
                 Section("Days") {
@@ -224,9 +226,6 @@ struct MonthSummaryRow: View {
                 StatTile(title: "Goal reached", value: "\(month.daysGoalReached) / \(month.loggedDays)", symbol: "checkmark.seal.fill")
                 StatTile(title: "Caffeine", value: Format.mg(month.caffeineMg), symbol: "bolt.fill")
             }
-            Text("Average over the \(month.loggedDays) days with entries. Days without entries count as no data, not zero.")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
     }
@@ -332,9 +331,7 @@ struct DayDetailView: View {
                                        value: Format.amount(summary.nutrientTotals[nutrient] ?? 0, unit: nutrient.unit))
                     }
                 } header: {
-                    Text("Nutrients")
-                } footer: {
-                    Text("Only from drinks with nutrient data. Drinks without data are not counted as zero.")
+                    InfoHeader("Nutrients", info: Text("Only from drinks with nutrient data. Drinks without data are not counted as zero."))
                 }
             }
         }

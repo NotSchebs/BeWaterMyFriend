@@ -125,9 +125,8 @@ struct PresetListView: View {
                 try? context.save()
             }
             } header: {
-                Text("Quick log: \(presets.filter(\.isInQuickLog).count) of \(QuickLogRules.maxItems)")
-            } footer: {
-                Text("▦ shows a drink in the Quick log (at most \(QuickLogRules.maxItems)); drinks not in it are still found with search when you tap +. ★1–★3 are the drinks for the home screen widgets; tap a star to change its number.")
+                InfoHeader(verbatimTitle: Text("Quick log: \(presets.filter(\.isInQuickLog).count) of \(QuickLogRules.maxItems)"),
+                           info: Text("▦ shows a drink in the Quick log (at most \(QuickLogRules.maxItems)); drinks not in it are still found with search when you tap +. ★1–★3 are the drinks for the home screen widgets; tap a star to change its number."))
             }
         }
         .dojoBackground()

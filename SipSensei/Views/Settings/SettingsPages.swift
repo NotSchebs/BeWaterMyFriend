@@ -35,8 +35,20 @@ struct GoalSettingsPage: View {
                         Text(timeLabel(minutes)).tag(minutes)
                     }
                 }
-            } footer: {
-                Text("Drinks before this time count for the previous day. Useful if you go to bed after midnight.")
+            } header: {
+                InfoHeader("Day", info: Text("Drinks before this time count for the previous day. Useful if you go to bed after midnight."))
+            }
+
+            Section {
+                Picker("Volume", selection: Binding(get: { UnitStore.shared.unit },
+                                                    set: { UnitStore.shared.select($0) })) {
+                    Text("ml").tag(VolumeUnit.ml)
+                    Text("fl oz (US)").tag(VolumeUnit.usFluidOunce)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("volumeUnitPicker")
+            } header: {
+                InfoHeader("Units", info: Text("Only changes what you see. Drinks are saved in ml, so switching back and forth never changes an amount. Apple Health shows its own unit."))
             }
         }
     }
@@ -95,10 +107,10 @@ struct RemindersSettingsPage: View {
                         Toggle("Skip when I'm on track", isOn: $reminderSkipOnTrack)
                     }
                 }
-            } footer: {
-                Text(reminderSmart
+            } header: {
+                InfoHeader("Reminders", info: Text(reminderSmart
                      ? "Smart: a reminder at a random moment within each interval, so it doesn't feel robotic. \"Skip when I'm on track\" leaves out reminders while you're ahead of an even pace. Long-press a reminder to log your last drink again, add a new one, or scan."
-                     : "Reminders come exactly every interval, starting at the \"From\" time. Long-press a reminder to log your last drink again, add a new one, or scan.")
+                     : "Reminders come exactly every interval, starting at the \"From\" time. Long-press a reminder to log your last drink again, add a new one, or scan."))
             }
             .onChange(of: [reminderStart, reminderEnd, reminderInterval]) {
                 Task { await ReminderScheduler.shared.reschedule(context: context) }
@@ -198,9 +210,7 @@ struct DataHealthSettingsPage: View {
                     .foregroundStyle(.secondary)
             }
         } header: {
-            Text("Apple Health")
-        } footer: {
-            Text("Writes water (with each drink's percentage), caffeine, alcohol and known nutrients. Waiting gives you time to fix mistakes before they reach Health; drinks keep their original time. Edits and deletes are updated in Health too. Writing happens while the app is open.")
+            InfoHeader("Apple Health", info: Text("Writes water (with each drink's percentage), caffeine, alcohol and known nutrients. Waiting gives you time to fix mistakes before they reach Health; drinks keep their original time. Edits and deletes are updated in Health too. Writing happens while the app is open."))
         }
     }
 
@@ -273,20 +283,6 @@ struct AppearanceSettingsPage: View {
                 } label: {
                     LabeledContent("Drink colours", value: PaletteStore.shared.active.name)
                 }
-            }
-
-            Section {
-                Picker("Volume", selection: Binding(get: { UnitStore.shared.unit },
-                                                    set: { UnitStore.shared.select($0) })) {
-                    Text("ml").tag(VolumeUnit.ml)
-                    Text("fl oz (US)").tag(VolumeUnit.usFluidOunce)
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("volumeUnitPicker")
-            } header: {
-                Text("Units")
-            } footer: {
-                Text("Only changes what you see. Drinks are saved in ml, so switching back and forth never changes an amount. Apple Health shows its own unit.")
             }
 
             // Room for the ninja drop's look and app icons (Premium, later).

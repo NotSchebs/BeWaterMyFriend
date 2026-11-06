@@ -68,9 +68,12 @@ struct ScanView: View {
                     VStack(spacing: 8) {
                         Label("Needs an internet connection (Wi-Fi or mobile data)", systemImage: "wifi")
                             .font(.footnote.weight(.semibold))
-                        Text("Point the camera at a drink's barcode. Product data comes from Open Food Facts. Drinks you saved before also work offline.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                        HStack(spacing: 6) {
+                            Text("Point the camera at a barcode.")
+                            InfoButton(Text("Product data comes from Open Food Facts. Drinks you saved before also work offline."))
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                     }
                     .multilineTextAlignment(.center)
                 case .looking(let code):

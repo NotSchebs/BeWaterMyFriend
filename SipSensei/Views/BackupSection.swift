@@ -44,9 +44,9 @@ struct BackupSection: View {
                 showImporter = true
             }
         } header: {
-            Text("Backup")
+            InfoHeader("Backup", info: Text("Export a backup (e.g. to Files or iCloud Drive) to move to a new phone or restore after reinstalling. Importing adds what's missing and never deletes anything. Automatic backups are written when you open the app, once a week, and the newest \(AutoBackup.keep) are kept."))
         } footer: {
-            Text("Your drinks live only on this phone. Export a backup (e.g. to Files or iCloud Drive) to move to a new phone or restore after reinstalling. Importing adds what's missing and never deletes anything. Automatic backups are written when you open the app, once a week, and the newest \(AutoBackup.keep) are kept.")
+            Text("Your drinks live only on this phone.")
         }
         .fileExporter(isPresented: $showExporter, document: exportDocument, contentType: .json,
                       defaultFilename: Backup.fileName()) { result in
@@ -105,7 +105,6 @@ struct AutoBackupRows: View {
     @AppStorage(SettingsKey.autoBackupLastSuccess) private var lastSuccess = 0.0
     @AppStorage(SettingsKey.autoBackupError) private var errorText = ""
     var chooseFolder: () -> Void
-    @State private var showInfo = false
     @State private var kind: AutoBackup.FolderKind?
 
     var body: some View {
@@ -113,13 +112,8 @@ struct AutoBackupRows: View {
         // Toggle's label can swallow the taps meant for the switch.
         HStack(spacing: 6) {
             Text("Automatic backup")
-            Button {
-                withAnimation { showInfo.toggle() }
-            } label: {
-                Image(systemName: "info.circle")
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel("About automatic backups")
+            InfoButton(Text("Choose a folder in iCloud Drive or another cloud service in Files. A folder \"On My iPhone\" is lost together with the phone, and the app's own folder is deleted when you delete the app."),
+                       accessibilityLabel: "About automatic backups")
             Spacer()
             Toggle("Automatic backup", isOn: $enabled)
                 .labelsHidden()
@@ -128,11 +122,6 @@ struct AutoBackupRows: View {
         .task(id: folderName) { kind = AutoBackup.folderKind() }
         .onChange(of: enabled) { _, on in
             if on && folderName.isEmpty { chooseFolder() }
-        }
-        if showInfo {
-            Text("Choose a folder in iCloud Drive or another cloud service in Files. A folder \"On My iPhone\" is lost together with the phone, and the app's own folder is deleted when you delete the app.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         }
         if enabled {
             Button {
