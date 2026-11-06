@@ -4969,6 +4969,34 @@
         }
       }
     },
+    "Alcohol (std. drinks)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alkohol (Std.-Getränke)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alkohol (Std.-Getränke)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcool (verres standard)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcohol (bebidas estándar)"
+          }
+        }
+      }
+    },
     "Alcohol by volume" : {
       "localizations" : {
         "de" : {
@@ -5221,6 +5249,34 @@
         }
       }
     },
+    "Amount (ml)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menge (ml)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menge (ml)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantité (ml)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cantidad (ml)"
+          }
+        }
+      }
+    },
     "Amount per day against the day's highest temperature" : {
       "localizations" : {
         "de" : {
@@ -5385,6 +5441,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Salud, el tiempo y el escaneo de códigos de barras están desactivados hasta que los actives."
+          }
+        }
+      }
+    },
+    "Are you really sure?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bist du wirklich sicher?"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bist du wirklich sicher?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu es vraiment sûr ?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Estás realmente seguro?"
+          }
+        }
+      }
+    },
+    "Are you sure?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bist du sicher?"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bist du sicher?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu es sûr ?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Estás seguro?"
           }
         }
       }
@@ -6015,6 +6127,34 @@
         }
       }
     },
+    "Before we start: do you want to make a backup first?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevor wir anfangen: Möchtest du zuerst ein Backup machen?"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevor wir anfangen: Möchtest du zuerst ein Backup machen?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant de commencer : veux-tu d'abord faire une sauvegarde ?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de empezar: ¿quieres hacer primero una copia de seguridad?"
+          }
+        }
+      }
+    },
     "Begin again" : {
       "localizations" : {
         "de" : {
@@ -6631,6 +6771,34 @@
         }
       }
     },
+    "CSV saved." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV gespeichert."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV gespeichert."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV enregistré."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CSV guardado."
+          }
+        }
+      }
+    },
     "Caffeine" : {
       "localizations" : {
         "de" : {
@@ -6655,6 +6823,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cafeína"
+          }
+        }
+      }
+    },
+    "Caffeine (mg)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koffein (mg)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koffein (mg)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caféine (mg)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cafeína (mg)"
           }
         }
       }
@@ -6991,6 +7187,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Casa DJ et al. National Athletic Trainers' Association position statement: fluid replacement for the physically active. Pérdidas por sudor de 0,5 a más de 2,5 l por hora; no beber más de lo que se suda; en días largos, beber según la sed y añadir algo de sal."
+          }
+        }
+      }
+    },
+    "Category" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategorie"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategorie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catégorie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categoría"
           }
         }
       }
@@ -7499,6 +7723,34 @@
         }
       }
     },
+    "Continue without backup" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Backup weiter"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Backup weiter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer sans sauvegarde"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir sin copia"
+          }
+        }
+      }
+    },
     "Copper" : {
       "localizations" : {
         "de" : {
@@ -7579,6 +7831,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo crear la copia: %@"
+          }
+        }
+      }
+    },
+    "Couldn't delete everything: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konnte nicht alles löschen: %@"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konnte nicht alles löschen: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de tout effacer : %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo borrar todo: %@"
           }
         }
       }
@@ -8031,6 +8311,34 @@
         }
       }
     },
+    "Date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha"
+          }
+        }
+      }
+    },
     "Day" : {
       "localizations" : {
         "de" : {
@@ -8195,6 +8503,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Borrar"
+          }
+        }
+      }
+    },
+    "Delete all data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Daten löschen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Daten löschen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer toutes les données"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar todos los datos"
           }
         }
       }
@@ -8507,6 +8843,34 @@
         }
       }
     },
+    "Drink" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getränk"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getränk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boisson"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bebida"
+          }
+        }
+      }
+    },
     "Drink colours" : {
       "localizations" : {
         "de" : {
@@ -8703,30 +9067,86 @@
         }
       }
     },
-    "Drinks before this time count for the previous day. Useful if you go to bed after midnight." : {
+    "Drinks already in Apple Health stay there." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Getränke vor dieser Uhrzeit zählen zum Vortag. Praktisch, wenn du nach Mitternacht ins Bett gehst."
+            "value" : "Getränke, die schon in Apple Health sind, bleiben dort."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Getränke vor dieser Uhrzeit zählen zum Vortag. Praktisch, wenn du nach Mitternacht ins Bett gehst."
+            "value" : "Getränke, die schon in Apple Health sind, bleiben dort."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les boissons avant cette heure comptent pour la veille. Pratique si tu te couches après minuit."
+            "value" : "Les boissons déjà dans Apple Santé y restent."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las bebidas antes de esta hora cuentan para el día anterior. Útil si te acuestas después de medianoche."
+            "value" : "Las bebidas que ya están en Apple Salud se quedan allí."
+          }
+        }
+      }
+    },
+    "Drinks already written to Apple Health are not deleted. To remove them: open the Health app, tap your profile picture, then Apps › SipSensei › Delete All Data from “SipSensei”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getränke, die schon in Apple Health geschrieben wurden, werden nicht gelöscht. So entfernst du sie: Öffne die Health-App, tippe auf dein Profilbild, dann Apps › SipSensei › Alle Daten von „SipSensei“ löschen."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getränke, die schon in Apple Health geschrieben wurden, werden nicht gelöscht. So entfernst du sie: Öffne die Health-App, tippe auf dein Profilbild, dann Apps › SipSensei › Alle Daten von „SipSensei“ löschen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les boissons déjà écrites dans Apple Santé ne sont pas effacées. Pour les supprimer : ouvre l'app Santé, touche ta photo de profil, puis Apps › SipSensei › Supprimer toutes les données de « SipSensei »."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las bebidas ya escritas en Apple Salud no se borran. Para quitarlas: abre la app Salud, toca tu foto de perfil y luego Apps › SipSensei › Eliminar todos los datos de “SipSensei”."
+          }
+        }
+      }
+    },
+    "Drinks before this time count for the previous day. Useful if you go to bed after midnight. The start of the week is used by Stats and the History calendar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getränke vor dieser Uhrzeit zählen zum Vortag. Praktisch, wenn du nach Mitternacht ins Bett gehst. Der Wochenbeginn gilt für die Statistik und den Verlaufskalender."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getränke vor dieser Uhrzeit zählen zum Vortag. Praktisch, wenn du nach Mitternacht ins Bett gehst. Der Wochenbeginn gilt für die Statistik und den Verlaufskalender."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les boissons avant cette heure comptent pour la veille. Pratique si tu te couches après minuit. Le début de semaine sert aux statistiques et au calendrier de l'historique."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las bebidas antes de esta hora cuentan para el día anterior. Útil si te acuestas después de medianoche. El inicio de semana se usa en las estadísticas y el calendario del historial."
           }
         }
       }
@@ -9623,6 +10043,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportar copia"
+          }
+        }
+      }
+    },
+    "Export drinks (CSV)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getränke exportieren (CSV)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getränke exportieren (CSV)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporter les boissons (CSV)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar bebidas (CSV)"
           }
         }
       }
@@ -10719,6 +11167,34 @@
         }
       }
     },
+    "Haptics" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haptik"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haptik"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour haptique"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibración"
+          }
+        }
+      }
+    },
     "Heat and workout overlap" : {
       "localizations" : {
         "de" : {
@@ -11811,6 +12287,34 @@
         }
       }
     },
+    "Last warning: do you want to delete all your data?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Warnung: Möchtest du alle deine Daten löschen?"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Warnung: Möchtest du alle deine Daten löschen?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernier avertissement : veux-tu effacer toutes tes données ?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último aviso: ¿quieres borrar todos tus datos?"
+          }
+        }
+      }
+    },
     "Last: %@" : {
       "localizations" : {
         "de" : {
@@ -12455,6 +12959,34 @@
         }
       }
     },
+    "Make a backup first" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuerst ein Backup machen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuerst ein Backup machen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'abord faire une sauvegarde"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer primero una copia"
+          }
+        }
+      }
+    },
     "Mallett LJ et al. (2021). Total water intake by kilogram of body weight. Nutrition & Dietetics 78(5):496–505. Median for adults: 35.5 ml/kg (food and drinks). This is what people drink, not a minimum requirement." : {
       "localizations" : {
         "de" : {
@@ -12703,6 +13235,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Molibdeno"
+          }
+        }
+      }
+    },
+    "Monday" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montag"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montag"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lundi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunes"
           }
         }
       }
@@ -15423,6 +15983,34 @@
         }
       }
     },
+    "Premium. Every drink with date, time, type, amount, caffeine and alcohol, for a spreadsheet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium. Jedes Getränk mit Datum, Uhrzeit, Art, Menge, Koffein und Alkohol, für eine Tabelle."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium. Jedes Getränk mit Datum, Uhrzeit, Art, Menge, Koffein und Alkohol, für eine Tabelle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium. Chaque boisson avec date, heure, type, quantité, caféine et alcool, pour un tableur."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium. Cada bebida con fecha, hora, tipo, cantidad, cafeína y alcohol, para una hoja de cálculo."
+          }
+        }
+      }
+    },
     "Presets" : {
       "localizations" : {
         "de" : {
@@ -17106,6 +17694,34 @@
         }
       }
     },
+    "Small vibrations when you log a drink, earn a belt or arrange tiles." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleine Vibrationen, wenn du ein Getränk einträgst, einen Gurt verdienst oder Kacheln anordnest."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleine Vibrationen, wenn du ein Getränk einträgst, einen Gurt verdienst oder Kacheln anordnest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petites vibrations quand tu enregistres une boisson, gagnes une ceinture ou ranges les tuiles."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pequeñas vibraciones al registrar una bebida, ganar un cinturón u ordenar las fichas."
+          }
+        }
+      }
+    },
     "Smart reminders" : {
       "localizations" : {
         "de" : {
@@ -17582,6 +18198,34 @@
         }
       }
     },
+    "Start of week" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochenbeginn"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochenbeginn"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début de semaine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio de semana"
+          }
+        }
+      }
+    },
     "Start the ranks again at white belt and earn a permanent prestige seal. Your history and goal days are kept." : {
       "localizations" : {
         "de" : {
@@ -17858,6 +18502,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sugerida"
+          }
+        }
+      }
+    },
+    "Sunday" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonntag"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonntag"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimanche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domingo"
           }
         }
       }
@@ -18670,6 +19342,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esto suma %@ a tu meta."
+          }
+        }
+      }
+    },
+    "This deletes all drinks, presets, goals, belts and progress, and every setting. The app starts again like new." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das löscht alle Getränke, Vorlagen, Ziele, Gurte und Fortschritte sowie alle Einstellungen. Die App startet wie neu."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das löscht alle Getränke, Vorlagen, Ziele, Gurte und Fortschritte sowie alle Einstellungen. Die App startet wie neu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela efface toutes les boissons, les modèles, les objectifs, les ceintures et la progression, ainsi que tous les réglages. L'app repart comme neuve."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto borra todas las bebidas, plantillas, metas, cinturones y progreso, y todos los ajustes. La app empieza como nueva."
           }
         }
       }
@@ -21564,6 +22264,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cinturón amarillo"
+          }
+        }
+      }
+    },
+    "Yes, I'm really sure" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja, ich bin wirklich sicher"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja, ich bin wirklich sicher"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oui, j'en suis vraiment sûr"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, estoy realmente seguro"
+          }
+        }
+      }
+    },
+    "Yes, continue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja, weiter"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja, weiter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oui, continuer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, continuar"
           }
         }
       }

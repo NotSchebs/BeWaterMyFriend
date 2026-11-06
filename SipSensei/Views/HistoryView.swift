@@ -7,13 +7,14 @@ struct HistoryView: View {
     @Query private var dayGoals: [DayGoal]
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
+    @AppStorage(SettingsKey.weekStart) private var weekStartRaw: String?
     @State private var month = CalendarGrid.startOfMonth(.now, calendar: .current)
     @AppStorage(SettingsKey.dojoBestGoalDays) private var bestGoalDays = 0
     @AppStorage(SettingsKey.prestigeBaseGoalDays) private var prestigeBase = 0
 
     var body: some View {
         NavigationStack {
-            let boundary = DayBoundary(dayEndMinutes: dayEndMinutes)
+            let boundary = DayBoundary(dayEndMinutes: dayEndMinutes, calendar: WeekStart.calendar(raw: weekStartRaw))
             // Only the shown month is calculated (performance): filtering by time is
             // cheap, adding up drinks is not.
             let monthEntries = entries.filter { monthRange(boundary).contains($0.timestamp) }

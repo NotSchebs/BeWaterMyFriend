@@ -206,9 +206,9 @@ struct QuickLogGrid: View {
                 }
             }
             .coordinateSpace(.named(Self.gridSpace))
-            .sensoryFeedback(.impact, trigger: isEditing) { _, editing in editing }
-            .sensoryFeedback(.selection, trigger: draggedID) { _, id in id != nil }
-            .sensoryFeedback(.impact(weight: .light), trigger: swaps)
+            .haptic(.impact, trigger: isEditing) { _, editing in editing }
+            .haptic(.selection, trigger: draggedID) { _, id in id != nil }
+            .haptic(.impact(weight: .light), trigger: swaps)
             // The gesture was cancelled (e.g. a call came in): put the tile down.
             .onChange(of: isDragActive) { _, active in
                 if !active { endDrag() }

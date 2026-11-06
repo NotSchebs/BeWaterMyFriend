@@ -25,6 +25,7 @@ struct SettingsPage<Content: View>: View {
 
 struct GoalSettingsPage: View {
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
+    @AppStorage(SettingsKey.weekStart) private var weekStartRaw = WeekStart.regionDefault().rawValue
 
     var body: some View {
         SettingsPage("Goal") {
@@ -35,8 +36,14 @@ struct GoalSettingsPage: View {
                         Text(timeLabel(minutes)).tag(minutes)
                     }
                 }
+                Picker("Start of week", selection: $weekStartRaw) {
+                    ForEach(WeekStart.allCases) { start in
+                        Text(start.label).tag(start.rawValue)
+                    }
+                }
+                .accessibilityIdentifier("weekStartPicker")
             } header: {
-                InfoHeader("Day", info: Text("Drinks before this time count for the previous day. Useful if you go to bed after midnight."))
+                InfoHeader("Day", info: Text("Drinks before this time count for the previous day. Useful if you go to bed after midnight. The start of the week is used by Stats and the History calendar."))
             }
 
             Section {
@@ -152,8 +159,10 @@ struct DataHealthSettingsPage: View {
         SettingsPage("Data & Health") {
             healthSection
             BackupSection()
+            CSVExportSection()
+            DeleteAllDataSection()
         }
-        .sensoryFeedback(.success, trigger: health.manualSyncCount)
+        .haptic(.success, trigger: health.manualSyncCount)
     }
 
     @ViewBuilder
@@ -268,6 +277,7 @@ struct DataHealthSettingsPage: View {
 
 struct AppearanceSettingsPage: View {
     @AppStorage(SettingsKey.appearance) private var appearanceRaw = Appearance.system.rawValue
+    @AppStorage(SettingsKey.hapticsEnabled) private var hapticsEnabled = true
 
     var body: some View {
         SettingsPage("Appearance") {
@@ -283,6 +293,13 @@ struct AppearanceSettingsPage: View {
                 } label: {
                     LabeledContent("Drink colours", value: PaletteStore.shared.active.name)
                 }
+            }
+
+            Section {
+                Toggle("Haptics", isOn: $hapticsEnabled)
+                    .accessibilityIdentifier("hapticsToggle")
+            } footer: {
+                Text("Small vibrations when you log a drink, earn a belt or arrange tiles.")
             }
 
             // Room for the ninja drop's look and app icons (Premium, later).

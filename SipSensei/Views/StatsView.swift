@@ -18,6 +18,7 @@ struct StatsView: View {
     }
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
+    @AppStorage(SettingsKey.weekStart) private var weekStartRaw: String?
     @State private var period = Period.week
     /// Which cards show, stored as text (`StatsLayout`). Empty = the simple default.
     @AppStorage(SettingsKey.statsCards) private var cardsStored = ""
@@ -54,7 +55,7 @@ struct StatsView: View {
 
     var body: some View {
         NavigationStack {
-            let boundary = DayBoundary(dayEndMinutes: dayEndMinutes)
+            let boundary = DayBoundary(dayEndMinutes: dayEndMinutes, calendar: WeekStart.calendar(raw: weekStartRaw))
             let today = boundary.logicalDay(for: .now)
             let goals = DayGoals.make(rows: dayGoals, todayGoal: goalML, today: today, calendar: boundary.calendar)
             let data = cardData(boundary: boundary, today: today, goals: goals)

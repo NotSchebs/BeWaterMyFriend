@@ -100,7 +100,7 @@ struct TodayView: View {
             .fullScreenCover(item: $earnedBelt) { belt in
                 BeltEarnedView(belt: belt)
             }
-            .sensoryFeedback(.success, trigger: loggedCount)
+            .haptic(.success, trigger: loggedCount)
             // Opened from a reminder's "New drink" or "Scan" button (or a link).
             .onChange(of: router.pendingAction, initial: true) { handlePendingAction() }
             .onChange(of: scenePhase) { handlePendingAction() }

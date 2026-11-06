@@ -75,6 +75,7 @@ enum Backup {
         SettingsKey.useWorkouts, SettingsKey.workoutMlPerHour, SettingsKey.useWeather,
         SettingsKey.heatThresholdC, SettingsKey.heatExtraML, SettingsKey.heatMaxExtraML,
         SettingsKey.coldThresholdC, SettingsKey.coldExtraML, SettingsKey.temperatureUnit, SettingsKey.volumeUnit, SettingsKey.paceNotes,
+        SettingsKey.weekStart, SettingsKey.hapticsEnabled,
     ]
 
     @MainActor

@@ -443,4 +443,43 @@ final class SmokeTests: XCTestCase {
         attachScreenshot("stats-after")
         assertAlive("customising Stats")
     }
+
+    /// Delete all data: cancel at each of the four steps, then go through all of
+    /// them (test mode: sample drinks in memory). The tutorial shows afterwards.
+    func testDeleteAllDataSteps() {
+        for cancelAt in 0...3 {
+            openSettings("settingsData")
+            let delete = app.buttons["deleteAllData"].firstMatch
+            for _ in 0..<5 where !delete.isHittable { app.swipeUp() }
+            delete.tap()
+            XCTAssertTrue(app.otherElements["deleteStep0"].waitForExistence(timeout: 5) || app.buttons["deleteNext"].exists)
+            for step in 0..<cancelAt {
+                if step == 0 { attachScreenshot("delete-backup-offer") }
+                app.buttons["deleteNext"].firstMatch.tap()
+            }
+            if cancelAt == 3 { attachScreenshot("delete-last-warning") }
+            app.buttons["deleteCancelStep"].firstMatch.tap()
+            XCTAssertTrue(delete.waitForExistence(timeout: 5), "cancel at step \(cancelAt) goes back")
+            assertAlive("cancel at step \(cancelAt)")
+        }
+        let delete = app.buttons["deleteAllData"].firstMatch
+        delete.tap()
+        for _ in 0..<3 { app.buttons["deleteNext"].firstMatch.tap() }
+        app.buttons["deleteConfirm"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["tutorialSkip"].waitForExistence(timeout: 5), "starts again like a new install")
+        app.buttons["tutorialSkip"].tap()
+        assertAlive("deleting all data")
+    }
+
+    /// CSV export opens the save dialog (Premium, unlocked for now).
+    func testCSVExport() {
+        openSettings("settingsData")
+        let export = app.buttons["exportCSV"].firstMatch
+        for _ in 0..<5 where !export.isHittable { app.swipeUp() }
+        XCTAssertTrue(export.isEnabled)
+        export.tap()
+        sleep(2)
+        attachScreenshot("csv-export")
+        assertAlive("CSV export")
+    }
 }

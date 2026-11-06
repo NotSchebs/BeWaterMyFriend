@@ -80,6 +80,12 @@ nonisolated enum WidgetStore {
         defaults.set(try? JSONEncoder().encode(snapshot), forKey: snapshotKey)
     }
 
+    /// Delete all data: the widgets go back to empty until the app publishes again.
+    static func clear(in defaults: UserDefaults = shared) {
+        defaults.removeObject(forKey: snapshotKey)
+        defaults.removeObject(forKey: pendingKey)
+    }
+
     static func pending(in defaults: UserDefaults = shared) -> [WidgetDrink] {
         defaults.data(forKey: pendingKey).flatMap { try? JSONDecoder().decode([WidgetDrink].self, from: $0) } ?? []
     }

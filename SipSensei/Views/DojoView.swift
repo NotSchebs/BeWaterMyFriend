@@ -201,7 +201,7 @@ struct BeltEarnedView: View {
             .padding(.horizontal)
         }
         .padding()
-        .sensoryFeedback(.success, trigger: appear)
+        .haptic(.success, trigger: appear)
         .onAppear {
             withAnimation(.spring(duration: 0.8, bounce: 0.5)) { appear = true }
         }

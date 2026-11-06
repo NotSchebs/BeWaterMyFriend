@@ -58,6 +58,10 @@ enum SettingsKey {
     static let statsCustomMetric = "statsCustomMetric"
     /// The intro screens were shown (or skipped). Settings › About shows them again.
     static let tutorialSeen = "tutorialSeen"
+    /// `WeekStart` raw value. Missing = the region's first day of the week.
+    static let weekStart = "weekStart"
+    /// Vibration feedback (default on).
+    static let hapticsEnabled = "hapticsEnabled"
     /// `FirstLaunch` has looked at this install.
     static let firstLaunchChecked = "firstLaunchChecked"
 }
@@ -102,6 +106,35 @@ enum SettingsDefault {
 extension DayBoundary {
     /// The day boundary from the user's "Day ends at" setting.
     static func current(defaults: UserDefaults = .standard) -> DayBoundary {
-        DayBoundary(dayEndMinutes: defaults.object(forKey: SettingsKey.dayEndMinutes) as? Int ?? SettingsDefault.dayEndMinutes)
+        DayBoundary(dayEndMinutes: defaults.object(forKey: SettingsKey.dayEndMinutes) as? Int ?? SettingsDefault.dayEndMinutes,
+                    calendar: WeekStart.calendar(raw: defaults.string(forKey: SettingsKey.weekStart)))
+    }
+}
+
+/// First day of the week for Stats and the History calendar (6 Nov 2026).
+/// Until the user picks one, it follows the region (Sunday in the US, Monday in
+/// Switzerland); regions that start on another day get Monday.
+nonisolated enum WeekStart: String, CaseIterable, Identifiable, Sendable {
+    case monday, sunday
+
+    var id: String { rawValue }
+    var firstWeekday: Int { self == .sunday ? 1 : 2 }
+
+    var label: String {
+        switch self {
+        case .monday: String(localized: "Monday")
+        case .sunday: String(localized: "Sunday")
+        }
+    }
+
+    static func regionDefault(_ base: Calendar = .current) -> WeekStart {
+        base.firstWeekday == 1 ? .sunday : .monday
+    }
+
+    /// `base` with the chosen (or the region's) first day of the week.
+    static func calendar(raw: String?, base: Calendar = .current) -> Calendar {
+        var calendar = base
+        calendar.firstWeekday = (raw.flatMap(WeekStart.init(rawValue:)) ?? regionDefault(base)).firstWeekday
+        return calendar
     }
 }
