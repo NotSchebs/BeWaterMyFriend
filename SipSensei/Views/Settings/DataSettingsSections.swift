@@ -71,10 +71,11 @@ struct DeleteAllDataSection: View {
             Button("Delete all data", systemImage: "trash", role: .destructive) { showFlow = true }
                 .foregroundStyle(.red)
                 .accessibilityIdentifier("deleteAllData")
+                // On the row: a sheet on a Form section didn't open.
+                .sheet(isPresented: $showFlow) { DeleteAllDataFlow() }
         } footer: {
             Text("Drinks already in Apple Health stay there.")
         }
-        .sheet(isPresented: $showFlow) { DeleteAllDataFlow() }
     }
 }
 

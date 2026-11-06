@@ -30,9 +30,11 @@ enum AboutInfo {
 
 /// "Weather data by Open-Meteo.com", required next to any weather value.
 struct WeatherCredit: View {
+    var font: Font = .caption
+
     var body: some View {
         Link("Weather data by Open-Meteo.com", destination: AboutInfo.openMeteo)
-            .font(.caption)
+            .font(font)
     }
 }
 
@@ -129,7 +131,7 @@ struct AboutCreditsView: View {
                 Text("Product data © Open Food Facts contributors, available under the ODbL; individual contents under the DbCL.")
             }
             Section {
-                WeatherCredit().font(.body)
+                WeatherCredit(font: .body)
                 Link(destination: AboutInfo.ccBy4) { Text(verbatim: "Creative Commons Attribution 4.0 (CC BY 4.0)") }
             } header: {
                 Text(verbatim: "Open-Meteo")
