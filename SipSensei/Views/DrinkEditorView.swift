@@ -329,7 +329,7 @@ struct DrinkEditorView: View {
         guard after != before else {
             guard ml > 0 else { return String(localized: "This won't count toward your goal.") }
             if let progressBefore, let progressAfter {
-                if progressBefore < 1 && progressAfter >= 1 { return String(localized: "This gets us to the goal! Osu!") }
+                if progressBefore < 1 && progressAfter >= 1 { return String(localized: "This gets us to the goal! Oss!") }
                 if progressAfter < 1 { return String(localized: "+\(Format.volume(ml)). We'd be at \(Format.percent(progressAfter)).") }
             }
             return String(localized: "This adds \(Format.volume(ml)) toward your goal.")

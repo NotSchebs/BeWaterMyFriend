@@ -94,7 +94,7 @@ private struct WelcomeStep: View {
         NinjaDrop(progress: 0.7, belt: .white, mood: .calm)
             .frame(width: 110, height: 140)
             .accessibilityHidden(true)
-        StepText(title: "Osu! I'm your water sensei.",
+        StepText(title: "Oss! I'm your Sip Sensei.",
                  text: "SipSensei tracks water, coffee, tea and everything else you drink.")
         Label("Estimates, not medical advice.", systemImage: "info.circle")
             .font(.footnote)

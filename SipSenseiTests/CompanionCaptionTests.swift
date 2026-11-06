@@ -28,7 +28,7 @@ final class CompanionCaptionTests: XCTestCase {
         XCTAssertEqual(DrinkEditorView.previewText(before: .calm, after: .calm, ml: 250, progressBefore: 0.4, progressAfter: 0.5),
                        "+250 ml. We'd be at 50%.")
         XCTAssertEqual(DrinkEditorView.previewText(before: .calm, after: .calm, ml: 500, progressBefore: 0.9, progressAfter: 1.15),
-                       "This gets us to the goal! Osu!")
+                       "This gets us to the goal! Oss!")
         XCTAssertEqual(CompanionLogic.mood(for: .coffee), .hyper)
         XCTAssertEqual(CompanionLogic.mood(for: .wine), .tipsy)
         XCTAssertEqual(CompanionLogic.mood(for: .water), .calm)

@@ -398,7 +398,7 @@ private struct BeltCard: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
-                Text("The highest rank. Osu!")
+                Text("The highest rank. Oss!")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -2787,30 +2787,30 @@
         }
       }
     },
-    "%lld goal days out of %lld. Osu!" : {
+    "%lld goal days out of %lld. Oss!" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld Zieltage von %2$lld. Osu!"
+            "value" : "%1$lld Zieltage von %2$lld. Oss!"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld Zieltage von %2$lld. Osu!"
+            "value" : "%1$lld Zieltage von %2$lld. Oss!"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld jours d'objectif sur %2$lld. Osu !"
+            "value" : "%1$lld jours d'objectif sur %2$lld. Oss !"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld días de meta de %2$lld. ¡Osu!"
+            "value" : "%1$lld días de meta de %2$lld. ¡Oss!"
           }
         }
       }
@@ -14219,30 +14219,30 @@
         }
       }
     },
-    "Osu! I'm your water sensei." : {
+    "Oss! I'm your Sip Sensei." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Osu! Ich bin dein Wasser-Sensei."
+            "value" : "Oss! Ich bin dein Sip Sensei."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Osu! Ich bin dein Wasser-Sensei."
+            "value" : "Oss! Ich bin dein Sip Sensei."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Osu ! Je suis ton sensei de l'eau."
+            "value" : "Oss ! Je suis ton Sip Sensei."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Osu! Soy tu sensei del agua."
+            "value" : "¡Oss! Soy tu Sip Sensei."
           }
         }
       }
@@ -17470,30 +17470,30 @@
         }
       }
     },
-    "The highest rank. Osu!" : {
+    "The highest rank. Oss!" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der höchste Rang. Osu!"
+            "value" : "Der höchste Rang. Oss!"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der höchste Rang. Osu!"
+            "value" : "Der höchste Rang. Oss!"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le plus haut rang. Osu !"
+            "value" : "Le plus haut rang. Oss !"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El rango más alto. ¡Osu!"
+            "value" : "El rango más alto. ¡Oss!"
           }
         }
       }
@@ -17974,30 +17974,30 @@
         }
       }
     },
-    "This gets us to the goal! Osu!" : {
+    "This gets us to the goal! Oss!" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Damit sind wir am Ziel! Osu!"
+            "value" : "Damit sind wir am Ziel! Oss!"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Damit sind wir am Ziel! Osu!"
+            "value" : "Damit sind wir am Ziel! Oss!"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avec ça, on atteint l'objectif ! Osu !"
+            "value" : "Avec ça, on atteint l'objectif ! Oss !"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¡Con esto llegamos a la meta! ¡Osu!"
+            "value" : "¡Con esto llegamos a la meta! ¡Oss!"
           }
         }
       }
@@ -19514,30 +19514,30 @@
         }
       }
     },
-    "We made it: %@. Osu!" : {
+    "We made it: %@. Oss!" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschafft: %@. Osu!"
+            "value" : "Geschafft: %@. Oss!"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geschafft: %@. Osu!"
+            "value" : "Geschafft: %@. Oss!"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On l'a fait : %@. Osu !"
+            "value" : "On l'a fait : %@. Oss !"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo logramos: %@. ¡Osu!"
+            "value" : "Lo logramos: %@. ¡Oss!"
           }
         }
       }

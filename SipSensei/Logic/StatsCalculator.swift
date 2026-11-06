@@ -281,7 +281,7 @@ enum StatsInsight {
         // 4. Goal rate: on the latest goal day (or the latest logged day).
         let spot = logged.last(where: \.goalReached) ?? lastLogged
         let text = CompanionLines.pick([String(localized: "You reached your goal on \(report.goalDays) of \(logged.count) logged days."),
-                                        String(localized: "\(report.goalDays) goal days out of \(logged.count). Osu!"),
+                                        String(localized: "\(report.goalDays) goal days out of \(logged.count). Oss!"),
                                         String(localized: "\(logged.count) days logged, \(report.goalDays) with the goal reached. Keep flowing."),
                                         String(localized: "\(report.goalDays) of \(logged.count) days on target. Every day is training.")], seed: seed)
         return Result(text: text, target: .daily(spot.day))

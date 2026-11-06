@@ -206,7 +206,7 @@ enum CompanionLogic {
         if day.goalReached(goalML: goalML) {
             parts.append(CompanionLines.pick([String(localized: "Goal reached with \(amount). Well trained!"),
                                               String(localized: "\(amount), goal reached. A good day in the dojo!"),
-                                              String(localized: "We made it: \(amount). Osu!")], seed: seed))
+                                              String(localized: "We made it: \(amount). Oss!")], seed: seed))
         } else {
             let missing = Format.volume(max(goalML - day.goalFluidML, 0))
             parts.append(CompanionLines.pick([String(localized: "\(missing) short of the goal."),
