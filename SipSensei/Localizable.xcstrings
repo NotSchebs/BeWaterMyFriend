@@ -4507,34 +4507,6 @@
         }
       }
     },
-    "An estimate, not medical advice. Choose what fits you." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Schätzung, kein medizinischer Rat. Wähl, was zu dir passt."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Schätzung, kein medizinischer Rat. Wähl, was zu dir passt."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une estimation, pas un avis médical. Choisis ce qui te convient."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una estimación, no un consejo médico. Elige lo que te encaje."
-          }
-        }
-      }
-    },
     "Appearance" : {
       "localizations" : {
         "de" : {
@@ -5749,34 +5721,6 @@
         }
       }
     },
-    "Calculated each day. An estimate, not medical advice; switch to Manual any time to set your own goal." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird jeden Tag berechnet. Eine Schätzung, kein medizinischer Rat; wechsle jederzeit zu Manuell, um dein eigenes Ziel zu setzen."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird jeden Tag berechnet. Eine Schätzung, kein medizinischer Rat; wechsle jederzeit zu Manuell, um dein eigenes Ziel zu setzen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calculé chaque jour. Une estimation, pas un avis médical ; passe en Manuel à tout moment pour fixer ton propre objectif."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se calcula cada día. Una estimación, no un consejo médico; cambia a Manual cuando quieras para fijar tu propia meta."
-          }
-        }
-      }
-    },
     "Camera scanning not available" : {
       "localizations" : {
         "de" : {
@@ -5913,6 +5857,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hidratos de carbono"
+          }
+        }
+      }
+    },
+    "Cards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cartes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarjetas"
           }
         }
       }
@@ -6729,6 +6701,34 @@
         }
       }
     },
+    "Data & Health" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten & Health"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten & Health"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données et Santé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos y Salud"
+          }
+        }
+      }
+    },
     "Day" : {
       "localizations" : {
         "de" : {
@@ -7205,6 +7205,34 @@
         }
       }
     },
+    "Drink presets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getränkevorlagen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getränkevorlagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boissons enregistrées"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bebidas guardadas"
+          }
+        }
+      }
+    },
     "Drinking pace notes" : {
       "localizations" : {
         "de" : {
@@ -7457,6 +7485,34 @@
         }
       }
     },
+    "Edit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar"
+          }
+        }
+      }
+    },
     "Edit Quick log" : {
       "localizations" : {
         "de" : {
@@ -7481,6 +7537,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar Acceso rápido"
+          }
+        }
+      }
+    },
+    "Edit cards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten bearbeiten"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karten bearbeiten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier les cartes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar tarjetas"
           }
         }
       }
@@ -7793,6 +7877,34 @@
         }
       }
     },
+    "Estimate, change it any time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Schätzung, jederzeit änderbar."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Schätzung, jederzeit änderbar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une estimation, modifiable à tout moment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una estimación, cámbiala cuando quieras."
+          }
+        }
+      }
+    },
     "Estimated" : {
       "localizations" : {
         "de" : {
@@ -7817,6 +7929,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estimado"
+          }
+        }
+      }
+    },
+    "Estimates, not medical advice." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzungen, keine medizinische Beratung."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzungen, keine medizinische Beratung."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des estimations, pas un avis médical."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimaciones, no consejo médico."
           }
         }
       }
@@ -7873,6 +8013,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cada día que alcanzas tu meta es un día de meta. Los cinturones van del blanco al negro y después vienen diez grados Dan. Los grados ganados nunca se pierden. Después del 10.º Dan puedes empezar de nuevo con un sello de prestigio."
+          }
+        }
+      }
+    },
+    "Export a backup (e.g. to Files or iCloud Drive) to move to a new phone or restore after reinstalling. Importing adds what's missing and never deletes anything. Automatic backups are written when you open the app, once a week, and the newest %lld are kept." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportier ein Backup (z. B. in Dateien oder iCloud Drive), um auf ein neues Telefon umzuziehen oder nach einer Neuinstallation alles zurückzuholen. Beim Importieren kommt dazu, was fehlt, gelöscht wird nie etwas. Automatische Backups entstehen einmal pro Woche, wenn du die App öffnest; die neuesten %lld bleiben."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportier ein Backup (z. B. in Dateien oder iCloud Drive), um auf ein neues Telefon umzuziehen oder nach einer Neuinstallation alles zurückzuholen. Beim Importieren kommt dazu, was fehlt, gelöscht wird nie etwas. Automatische Backups entstehen einmal pro Woche, wenn du die App öffnest; die neuesten %lld bleiben."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporte une sauvegarde (p. ex. dans Fichiers ou iCloud Drive) pour passer à un nouveau téléphone ou tout récupérer après une réinstallation. L'import ajoute ce qui manque et ne supprime jamais rien. Les sauvegardes automatiques se font une fois par semaine à l'ouverture de l'app ; les %lld plus récentes sont gardées."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporta una copia (p. ej. a Archivos o iCloud Drive) para pasar a un teléfono nuevo o recuperarlo todo tras reinstalar. Al importar se añade lo que falta y nunca se borra nada. Las copias automáticas se hacen una vez por semana al abrir la app; se guardan las %lld más recientes."
           }
         }
       }
@@ -8801,6 +8969,62 @@
         }
       }
     },
+    "Hidden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeblendet"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeblendet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquée"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oculta"
+          }
+        }
+      }
+    },
+    "Hides this card" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blendet diese Karte aus"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blendet diese Karte aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masque cette carte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oculta esta tarjeta"
+          }
+        }
+      }
+    },
     "Highest goal" : {
       "localizations" : {
         "de" : {
@@ -9049,6 +9273,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cómo se calcula mi meta?"
+          }
+        }
+      }
+    },
+    "How today's goal is calculated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So wird das heutige Ziel berechnet"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So wird das heutige Ziel berechnet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment l'objectif du jour est calculé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se calcula el objetivo de hoy"
           }
         }
       }
@@ -9469,6 +9721,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lago"
+          }
+        }
+      }
+    },
+    "Last 30 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 30 Tage"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 30 Tage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 derniers jours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 30 días"
+          }
+        }
+      }
+    },
+    "Last 7 days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 7 Tage"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte 7 Tage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 derniers jours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Últimos 7 días"
           }
         }
       }
@@ -10453,6 +10761,34 @@
         }
       }
     },
+    "Month only" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur im Monat"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur im Monat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mois seulement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en Mes"
+          }
+        }
+      }
+    },
     "Moon tide" : {
       "localizations" : {
         "de" : {
@@ -10477,6 +10813,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marea viva"
+          }
+        }
+      }
+    },
+    "More information" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Informationen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Informationen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus d'informations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más información"
           }
         }
       }
@@ -11601,6 +11965,62 @@
         }
       }
     },
+    "Off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí"
+          }
+        }
+      }
+    },
     "One standard drink is 10 g of pure alcohol (the WHO's measure). A 330 ml beer with 5 % is about 1.3, a 150 ml glass of wine with 12 % about 1.4, a 40 ml shot with 40 % about 1.3. Apple Health uses the same unit." : {
       "localizations" : {
         "de" : {
@@ -12049,6 +12469,62 @@
         }
       }
     },
+    "Per 100 g powder." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 100 g Pulver."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 100 g Pulver."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour 100 g de poudre."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por 100 g de polvo."
+          }
+        }
+      }
+    },
+    "Per 100 ml." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 100 ml."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 100 ml."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour 100 ml."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por 100 ml."
+          }
+        }
+      }
+    },
     "Per day with caffeine" : {
       "localizations" : {
         "de" : {
@@ -12189,30 +12665,30 @@
         }
       }
     },
-    "Point the camera at a drink's barcode. Product data comes from Open Food Facts. Drinks you saved before also work offline." : {
+    "Point the camera at a barcode." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Richte die Kamera auf den Barcode eines Getränks. Die Produktdaten kommen von Open Food Facts. Getränke, die du schon gespeichert hast, gehen auch offline."
+            "value" : "Halte die Kamera auf einen Strichcode."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Richte die Kamera auf den Barcode eines Getränks. Die Produktdaten kommen von Open Food Facts. Getränke, die du schon gespeichert hast, gehen auch offline."
+            "value" : "Halte die Kamera auf einen Strichcode."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vise le code-barres d'une boisson. Les données viennent d'Open Food Facts. Les boissons déjà enregistrées marchent aussi hors ligne."
+            "value" : "Vise un code-barres avec l'appareil photo."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apunta la cámara al código de barras de una bebida. Los datos vienen de Open Food Facts. Las bebidas que ya guardaste funcionan también sin conexión."
+            "value" : "Apunta la cámara a un código de barras."
           }
         }
       }
@@ -12437,6 +12913,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mes anterior"
+          }
+        }
+      }
+    },
+    "Product data comes from Open Food Facts. Drinks you saved before also work offline." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Produktdaten kommen von Open Food Facts. Getränke, die du schon gespeichert hast, gehen auch offline."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Produktdaten kommen von Open Food Facts. Getränke, die du schon gespeichert hast, gehen auch offline."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les données produit viennent d'Open Food Facts. Les boissons déjà enregistrées marchent aussi hors ligne."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos del producto vienen de Open Food Facts. Las bebidas que ya guardaste también funcionan sin conexión."
           }
         }
       }
@@ -13477,6 +13981,62 @@
         }
       }
     },
+    "Shown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeblendet"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeblendet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affichée"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visible"
+          }
+        }
+      }
+    },
+    "Shows this card" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blendet diese Karte ein"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blendet diese Karte ein"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche cette carte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra esta tarjeta"
+          }
+        }
+      }
+    },
     "Shows today's drinks" : {
       "localizations" : {
         "de" : {
@@ -14344,6 +14904,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca Deshacer en el mensaje que aparece, o desliza la bebida a la izquierda en «Bebidas de hoy» para borrarla. Apple Salud también se actualiza."
+          }
+        }
+      }
+    },
+    "Tap a card to show or hide it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipp auf eine Karte, um sie ein- oder auszublenden."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipp auf eine Karte, um sie ein- oder auszublenden."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche une carte pour l'afficher ou la masquer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una tarjeta para mostrarla u ocultarla."
           }
         }
       }
@@ -17522,30 +18110,30 @@
         }
       }
     },
-    "Your drinks live only on this phone. Export a backup (e.g. to Files or iCloud Drive) to move to a new phone or restore after reinstalling. Importing adds what's missing and never deletes anything. Automatic backups are written when you open the app, once a week, and the newest %lld are kept." : {
+    "Your drinks live only on this phone." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Getränke gibt es nur auf diesem Telefon. Exportier ein Backup (z. B. in Dateien oder iCloud Drive), um auf ein neues Telefon umzuziehen oder nach einer Neuinstallation alles zurückzuholen. Beim Importieren kommt dazu, was fehlt, gelöscht wird nie etwas. Automatische Backups entstehen einmal pro Woche, wenn du die App öffnest; die neuesten %lld bleiben."
+            "value" : "Deine Getränke gibt es nur auf diesem Telefon."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Getränke gibt es nur auf diesem Telefon. Exportier ein Backup (z. B. in Dateien oder iCloud Drive), um auf ein neues Telefon umzuziehen oder nach einer Neuinstallation alles zurückzuholen. Beim Importieren kommt dazu, was fehlt, gelöscht wird nie etwas. Automatische Backups entstehen einmal pro Woche, wenn du die App öffnest; die neuesten %lld bleiben."
+            "value" : "Deine Getränke gibt es nur auf diesem Telefon."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tes boissons ne vivent que sur ce téléphone. Exporte une sauvegarde (p. ex. dans Fichiers ou iCloud Drive) pour passer à un nouveau téléphone ou tout récupérer après une réinstallation. L'import ajoute ce qui manque et ne supprime jamais rien. Les sauvegardes automatiques se font une fois par semaine à l'ouverture de l'app ; les %lld plus récentes sont gardées."
+            "value" : "Tes boissons ne vivent que sur ce téléphone."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus bebidas solo viven en este teléfono. Exporta una copia (p. ej. a Archivos o iCloud Drive) para pasar a un teléfono nuevo o recuperarlo todo tras reinstalar. Al importar se añade lo que falta y nunca se borra nada. Las copias automáticas se hacen una vez por semana al abrir la app; se guardan las %lld más recientes."
+            "value" : "Tus bebidas solo viven en este teléfono."
           }
         }
       }

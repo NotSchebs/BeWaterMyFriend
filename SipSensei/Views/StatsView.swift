@@ -19,6 +19,11 @@ struct StatsView: View {
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
     @State private var period = Period.week
+    /// Which cards show, stored as text (`StatsLayout`). Empty = the simple default.
+    @AppStorage(SettingsKey.statsCards) private var cardsStored = ""
+    /// The layout being edited; nil outside edit mode. Saved on Done.
+    @State private var editLayout: StatsLayout?
+    private var layout: StatsLayout { StatsLayout(stored: cardsStored) }
     @AppStorage(SettingsKey.dojoBestGoalDays) private var bestGoalDays = 0
     @AppStorage(SettingsKey.prestigeBaseGoalDays) private var prestigeBase = 0
 
@@ -50,7 +55,8 @@ struct StatsView: View {
                                                 today: today, boundary: boundary)
             let weekdays = StatsCalculator.weekdays(report.points, calendar: boundary.calendar)
             let spot = StatsCompanion.spot(pin: pin, report: report, weekdays: weekdays, entries: entries,
-                                           calendar: boundary.calendar, today: today, taps: taps)
+                                           calendar: boundary.calendar, today: today, taps: taps,
+                                           visible: layout.dropCharts)
             List {
                 Section {
                     Picker("Period", selection: $period) {
@@ -73,67 +79,38 @@ struct StatsView: View {
                                info: Text(period == .week ? "Trend compares the average with the week before. Days without entries are left out, not counted as zero." : "Trend compares the average with the 30 days before. Days without entries are left out, not counted as zero."))
                 }
 
-                Section {
-                    dailyChart(report, spot: spot, calendar: boundary.calendar)
-                } header: {
-                    InfoHeader("Daily amount", info: Text("The red mark is that day's own goal."))
-                }
-
-                if period == .month {
+                if let editLayout {
                     Section {
-                        weeklyChart(StatsCalculator.weeks(entries: entries, weeks: 8, goals: goals, today: today, boundary: boundary))
+                        ForEach(editLayout.order) { card in
+                            editRow(card, in: editLayout)
+                        }
                     } header: {
-                        InfoHeader("Weekly average", info: Text("The red band shows how far your goal moved that week, from lowest to highest."))
+                        Text("Cards")
+                    } footer: {
+                        Text("Tap a card to show or hide it.")
                     }
-                }
-
-                if weekdays.count > 1 {
-                    Section {
-                        weekdayChart(weekdays, spot: spot, calendar: boundary.calendar)
-                    } header: {
-                        InfoHeader("By weekday", info: Text(period == .week ? "The red mark is that day's own goal."
-                                                            : "The red band shows your lowest to highest goal on that weekday."))
+                } else {
+                    ForEach(layout.visible) { card in
+                        cardSection(card, report: report, weekdays: weekdays, spot: spot, goals: goals,
+                                    today: today, boundary: boundary)
                     }
-                }
-
-                if !report.tintTotals.isEmpty {
-                    Section("What you drank") {
-                        drinkTypeChart(report.tintTotals)
-                    }
-                }
-
-                Section("Caffeine") {
-                    perDayChart(report.points.map { ($0.day, $0.caffeineMg) }, kind: .caffeine, spot: spot,
-                                calendar: boundary.calendar, color: DrinkTint.coffee.color, unit: "mg",
-                                trend: report.caffeineTrend)
-                    trendCaption(report.caffeineTrend)
-                    LabeledContent("In total", value: Format.mg(report.totalCaffeineMg))
-                    LabeledContent("Per day with caffeine",
-                                   value: Format.mg(average(report.points.map(\.caffeineMg))))
                 }
 
                 Section {
-                    perDayChart(report.points.map { ($0.day, $0.standardDrinks) }, kind: .alcohol, spot: spot,
-                                calendar: boundary.calendar, color: DrinkTint.beer.color, unit: String(localized: "std. drinks"),
-                                trend: report.alcoholTrend)
-                    trendCaption(report.alcoholTrend)
-                    LabeledContent("Standard drinks in total", value: Format.standardDrinks(report.totalStandardDrinks))
-                    LabeledContent("Days with alcohol",
-                                   value: "\(report.points.filter { $0.standardDrinks > 0 }.count) of \(period.days)")
-                } header: {
-                    Text("Alcohol")
-                } footer: {
-                    Text("1 standard drink = 10 g of pure alcohol.")
-                }
-
-                if let best = report.bestDay, let ml = best.ml {
-                    Section {
-                        LabeledContent("Best day", value: "\(best.day.formatted(.dateTime.weekday(.abbreviated).day().month())) · \(Format.volume(ml))")
+                    Button(editLayout == nil ? "Edit cards" : "Done", systemImage: editLayout == nil ? "slider.horizontal.3" : "checkmark") {
+                        toggleEditing()
                     }
+                    .accessibilityIdentifier("statsEditCards")
                 }
             }
             .dojoBackground()
             .navigationTitle("Stats")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(editLayout == nil ? "Edit" : "Done") { toggleEditing() }
+                        .fontWeight(editLayout == nil ? .regular : .semibold)
+                }
+            }
             .onChange(of: period) {
                 pin = nil
                 donutTint = nil
@@ -145,6 +122,118 @@ struct StatsView: View {
                 }
             }
         }
+    }
+
+    // MARK: Cards
+
+    private func toggleEditing() {
+        withAnimation {
+            if let editLayout {
+                cardsStored = editLayout.stored
+                self.editLayout = nil
+                pin = nil
+                donutTint = nil
+            } else {
+                editLayout = layout
+            }
+        }
+    }
+
+    /// One card below the summary row. Cards without data draw nothing.
+    @ViewBuilder
+    private func cardSection(_ card: StatsCard, report: StatsReport, weekdays: [WeekdayPoint],
+                             spot: StatsCompanion.Spot?, goals: DayGoals, today: Date,
+                             boundary: DayBoundary) -> some View {
+        switch card {
+        case .daily:
+                    Section {
+                        dailyChart(report, spot: spot, calendar: boundary.calendar)
+                    } header: {
+                        InfoHeader("Daily amount", info: Text("The red mark is that day's own goal."))
+                    }
+        case .weekly:
+            if period == .month {
+                    Section {
+                        weeklyChart(StatsCalculator.weeks(entries: entries, weeks: 8, goals: goals, today: today, boundary: boundary))
+                    } header: {
+                        InfoHeader("Weekly average", info: Text("The red band shows how far your goal moved that week, from lowest to highest."))
+                    }
+            }
+        case .weekday:
+                    if weekdays.count > 1 {
+                        Section {
+                            weekdayChart(weekdays, spot: spot, calendar: boundary.calendar)
+                        } header: {
+                            InfoHeader("By weekday", info: Text(period == .week ? "The red mark is that day's own goal."
+                                                                : "The red band shows your lowest to highest goal on that weekday."))
+                        }
+                    }
+        case .drinkTypes:
+                    if !report.tintTotals.isEmpty {
+                        Section("What you drank") {
+                            drinkTypeChart(report.tintTotals)
+                        }
+                    }
+        case .caffeine:
+                    Section("Caffeine") {
+                        perDayChart(report.points.map { ($0.day, $0.caffeineMg) }, kind: .caffeine, spot: spot,
+                                    calendar: boundary.calendar, color: DrinkTint.coffee.color, unit: "mg",
+                                    trend: report.caffeineTrend)
+                        trendCaption(report.caffeineTrend)
+                        LabeledContent("In total", value: Format.mg(report.totalCaffeineMg))
+                        LabeledContent("Per day with caffeine",
+                                       value: Format.mg(average(report.points.map(\.caffeineMg))))
+                    }
+        case .alcohol:
+                    Section {
+                        perDayChart(report.points.map { ($0.day, $0.standardDrinks) }, kind: .alcohol, spot: spot,
+                                    calendar: boundary.calendar, color: DrinkTint.beer.color, unit: String(localized: "std. drinks"),
+                                    trend: report.alcoholTrend)
+                        trendCaption(report.alcoholTrend)
+                        LabeledContent("Standard drinks in total", value: Format.standardDrinks(report.totalStandardDrinks))
+                        LabeledContent("Days with alcohol",
+                                       value: "\(report.points.filter { $0.standardDrinks > 0 }.count) of \(period.days)")
+                    } header: {
+                        Text("Alcohol")
+                    } footer: {
+                        Text("1 standard drink = 10 g of pure alcohol.")
+                    }
+        case .bestDay:
+                    if let best = report.bestDay, let ml = best.ml {
+                        Section {
+                            LabeledContent("Best day", value: "\(best.day.formatted(.dateTime.weekday(.abbreviated).day().month())) · \(Format.volume(ml))")
+                        }
+                    }
+        }
+    }
+
+    /// Edit mode: every card as one row with a show/hide button; hidden ones dimmed.
+    private func editRow(_ card: StatsCard, in layout: StatsLayout) -> some View {
+        let shown = layout.isVisible(card)
+        return Button {
+            withAnimation { editLayout?.toggle(card) }
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(card.title)
+                        .foregroundStyle(.primary)
+                    if card == .weekly {
+                        Text("Month only")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                Image(systemName: shown ? "eye" : "eye.slash")
+                    .foregroundStyle(shown ? Color.accentColor : .secondary)
+            }
+            .opacity(shown ? 1 : 0.45)
+            .contentShape(.rect)
+        }
+        .tint(.primary)
+        .accessibilityLabel(card.title)
+        .accessibilityValue(shown ? Text("Shown") : Text("Hidden"))
+        .accessibilityHint(shown ? Text("Hides this card") : Text("Shows this card"))
     }
 
     // MARK: Charts
@@ -432,6 +521,20 @@ private extension View {
                 }
             }
             .chartYAxisLabel(unit.symbol)
+        }
+    }
+}
+
+extension StatsCard {
+    var title: LocalizedStringKey {
+        switch self {
+        case .daily: "Daily amount"
+        case .weekly: "Weekly average"
+        case .weekday: "By weekday"
+        case .drinkTypes: "What you drank"
+        case .caffeine: "Caffeine"
+        case .alcohol: "Alcohol"
+        case .bestDay: "Best day"
         }
     }
 }

@@ -52,6 +52,8 @@ enum SettingsKey {
     static let selectedPalette = "selectedPalette"
     /// Encoded [DrinkPalette], as text so backups can carry it.
     static let customPalettes = "customPalettes"
+    /// Stats cards: order and hidden ones (`StatsLayout`).
+    static let statsCards = "statsCards"
 }
 
 /// Light, dark, or follow the system setting.

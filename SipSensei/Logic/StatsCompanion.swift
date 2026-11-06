@@ -5,7 +5,7 @@ import Foundation
 /// StatsView only draws what this decides. There's only ever one drop: on the
 /// bar the user tapped, or else on the spot the insight sentence is about.
 enum StatsCompanion {
-    enum Chart: Equatable { case daily, weekday, caffeine, alcohol }
+    enum Chart: Hashable, CaseIterable { case daily, weekday, caffeine, alcohol }
 
     /// A bar the drop stands on: a day (daily, caffeine, alcohol) or a weekday.
     struct Pin: Equatable {
@@ -26,9 +26,13 @@ enum StatsCompanion {
 
     /// The tapped bar (`pin`), or the insight's spot when nothing is tapped.
     /// nil when there's nothing to stand on (too little data, a bar without data).
+    /// `visible`: the charts on screen. The drop never stands on a hidden one:
+    /// if the insight is about one, it stands on the latest day with drinks instead.
     static func spot(pin: Pin?, report: StatsReport, weekdays: [WeekdayPoint], entries: [DrinkEntry],
-                     calendar: Calendar, today: Date, taps: Int) -> Spot? {
+                     calendar: Calendar, today: Date, taps: Int,
+                     visible: Set<Chart> = Set(Chart.allCases)) -> Spot? {
         if let pin {
+            guard visible.contains(pin.chart) else { return nil }
             return spot(for: pin, text: nil, report: report, weekdays: weekdays, calendar: calendar, seed: taps)
         }
         guard let insight = StatsInsight.make(report: report, entries: entries, calendar: calendar,
@@ -38,7 +42,12 @@ enum StatsCompanion {
         case .weekday(let weekday): Pin(chart: .weekday, weekday: weekday)
         case .caffeine(let day): Pin(chart: .caffeine, day: day)
         }
-        return spot(for: target, text: insight.text, report: report, weekdays: weekdays, calendar: calendar, seed: taps)
+        if visible.contains(target.chart) {
+            return spot(for: target, text: insight.text, report: report, weekdays: weekdays, calendar: calendar, seed: taps)
+        }
+        guard visible.contains(.daily), let latest = report.points.last(where: { $0.ml != nil }) else { return nil }
+        return spot(for: Pin(chart: .daily, day: latest.day), text: nil, report: report, weekdays: weekdays,
+                    calendar: calendar, seed: taps)
     }
 
     private static func spot(for pin: Pin, text: String?, report: StatsReport, weekdays: [WeekdayPoint],

@@ -45,6 +45,21 @@ final class StatsCompanionTests: XCTestCase {
                                          weekdays: weekdays, entries: entries, calendar: zurich, today: today, taps: 0))
     }
 
+    func testDropNeverStandsOnAHiddenCard() throws {
+        // Same data as the insight test: the insight is about the weekday chart.
+        var entries = (20...23).map { water(2000, on: $0) }
+        entries += [water(1200, on: 24), water(800, on: 25)]
+        let (report, weekdays) = setup(entries)
+        // Weekday hidden → the drop moves to the latest day with drinks on the daily chart.
+        let spot = try XCTUnwrap(StatsCompanion.spot(pin: nil, report: report, weekdays: weekdays, entries: entries,
+                                                     calendar: zurich, today: today, taps: 0, visible: [.daily]))
+        XCTAssertEqual(spot.chart, .daily)
+        XCTAssertEqual(spot.day, date(2026, 10, 25))
+        // Nothing it may stand on → no drop.
+        XCTAssertNil(StatsCompanion.spot(pin: nil, report: report, weekdays: weekdays, entries: entries,
+                                         calendar: zurich, today: today, taps: 0, visible: [.alcohol]))
+    }
+
     func testNoDropWithTooLittleData() {
         let entries = [water(2000, on: 26)]
         let (report, weekdays) = setup(entries)
