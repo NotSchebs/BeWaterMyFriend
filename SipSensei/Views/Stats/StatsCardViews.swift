@@ -500,6 +500,7 @@ private struct TemperatureCard: View {
         .frame(height: 160)
         .padding(.vertical, 6)
         .accessibilityLabel("Amount per day against the day's highest temperature")
+        WeatherCredit()
     }
 }
 

@@ -4185,6 +4185,34 @@
         }
       }
     },
+    "A short tutorial for new installs, with a suggested goal." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine kurze Einführung für neue Installationen, mit vorgeschlagenem Ziel."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine kurze Einführung für neue Installationen, mit vorgeschlagenem Ziel."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un court tutoriel pour les nouvelles installations, avec un objectif suggéré."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tutorial breve para instalaciones nuevas, con una meta sugerida."
+          }
+        }
+      }
+    },
     "A usual %@: %@." : {
       "localizations" : {
         "de" : {
@@ -4829,6 +4857,34 @@
         }
       }
     },
+    "Adults take in about %lld ml of water per kg of body weight a day, from food and drinks together. About a fifth comes from food, so the app takes that part off." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erwachsene nehmen pro Tag etwa %lld ml Wasser pro kg Körpergewicht auf, aus Essen und Getränken zusammen. Etwa ein Fünftel kommt aus dem Essen, deshalb zieht die App diesen Teil ab."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erwachsene nehmen pro Tag etwa %lld ml Wasser pro kg Körpergewicht auf, aus Essen und Getränken zusammen. Etwa ein Fünftel kommt aus dem Essen, deshalb zieht die App diesen Teil ab."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les adultes absorbent environ %lld ml d'eau par kg de poids corporel et par jour, aliments et boissons confondus. Environ un cinquième vient des aliments, l'app retire donc cette part."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los adultos toman unos %lld ml de agua por kg de peso corporal al día, entre comida y bebida. Una quinta parte viene de la comida, así que la app la descuenta."
+          }
+        }
+      }
+    },
     "After 4 pm is coffee time, it seems. A ninja also needs sleep." : {
       "localizations" : {
         "de" : {
@@ -5305,6 +5361,34 @@
         }
       }
     },
+    "Apple Health, the weather and barcode scans are off until you turn them on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health, das Wetter und das Scannen von Strichcodes sind aus, bis du sie einschaltest."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health, das Wetter und das Scannen von Strichcodes sind aus, bis du sie einschaltest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Santé, la météo et le scan de codes-barres restent désactivés tant que tu ne les actives pas."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Salud, el tiempo y el escaneo de códigos de barras están desactivados hasta que los actives."
+          }
+        }
+      }
+    },
     "Around this time you usually have %@ (%@). Tap me to log it." : {
       "localizations" : {
         "de" : {
@@ -5413,6 +5497,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copia automática"
+          }
+        }
+      }
+    },
+    "Automatic backups to a folder you choose." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatische Backups in einen Ordner deiner Wahl."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatische Backups in einen Ordner deiner Wahl."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegardes automatiques dans un dossier de ton choix."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copias de seguridad automáticas en la carpeta que elijas."
           }
         }
       }
@@ -5815,6 +5927,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Número del código"
+          }
+        }
+      }
+    },
+    "Barcode scans use Open Food Facts, a free database made by volunteers." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strichcode-Scans nutzen Open Food Facts, eine freie Datenbank von Freiwilligen."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strichcode-Scans nutzen Open Food Facts, eine freie Datenbank von Freiwilligen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les scans de codes-barres utilisent Open Food Facts, une base de données libre créée par des bénévoles."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los escaneos usan Open Food Facts, una base de datos libre hecha por voluntarios."
           }
         }
       }
@@ -7555,6 +7695,34 @@
         }
       }
     },
+    "Credits" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danksagungen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danksagungen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crédits"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créditos"
+          }
+        }
+      }
+    },
     "Current" : {
       "localizations" : {
         "de" : {
@@ -9123,6 +9291,34 @@
         }
       }
     },
+    "English translation by Stephen Mitchell (1988)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Englische Übersetzung von Stephen Mitchell (1988)."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Englische Übersetzung von Stephen Mitchell (1988)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduction anglaise de Stephen Mitchell (1988)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traducción inglesa de Stephen Mitchell (1988)."
+          }
+        }
+      }
+    },
     "Enter it manually" : {
       "localizations" : {
         "de" : {
@@ -10075,6 +10271,34 @@
         }
       }
     },
+    "German translation by Richard Wilhelm (1911)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutsche Übersetzung von Richard Wilhelm (1911)."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutsche Übersetzung von Richard Wilhelm (1911)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduction allemande de Richard Wilhelm (1911)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traducción alemana de Richard Wilhelm (1911)."
+          }
+        }
+      }
+    },
     "Glacier" : {
       "localizations" : {
         "de" : {
@@ -10887,6 +11111,34 @@
         }
       }
     },
+    "How your goal works" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So funktioniert dein Ziel"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So funktioniert dein Ziel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment fonctionne ton objectif"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo funciona tu meta"
+          }
+        }
+      }
+    },
     "I tapped a drink by accident." : {
       "localizations" : {
         "de" : {
@@ -10911,6 +11163,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toqué una bebida sin querer."
+          }
+        }
+      }
+    },
+    "I'm a martial artist. Training taught me how much water matters, and how easy it is to forget to drink when you're busy." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin Kampfkünstler. Das Training hat mir gezeigt, wie wichtig Wasser ist und wie leicht man das Trinken vergisst, wenn viel los ist."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin Kampfkünstler. Das Training hat mir gezeigt, wie wichtig Wasser ist und wie leicht man das Trinken vergisst, wenn viel los ist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je pratique les arts martiaux. L'entraînement m'a appris combien l'eau compte, et combien il est facile d'oublier de boire quand on est occupé."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Practico artes marciales. El entrenamiento me enseñó lo importante que es el agua y lo fácil que es olvidarse de beber cuando estás ocupado."
           }
         }
       }
@@ -11079,6 +11359,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguidos ahora"
+          }
+        }
+      }
+    },
+    "In martial arts they say the black belt is only the beginning. It's the same here: after the black belt come the Dan ranks, and every day you drink enough is a day of training." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Kampfkunst sagt man: Der schwarze Gurt ist erst der Anfang. Hier ist es gleich: Nach dem schwarzen Gurt kommen die Dan-Grade, und jeder Tag, an dem du genug trinkst, ist ein Trainingstag."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Kampfkunst sagt man: Der schwarze Gurt ist erst der Anfang. Hier ist es gleich: Nach dem schwarzen Gurt kommen die Dan-Grade, und jeder Tag, an dem du genug trinkst, ist ein Trainingstag."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans les arts martiaux, on dit que la ceinture noire n'est que le début. C'est pareil ici : après la ceinture noire viennent les grades Dan, et chaque jour où tu bois assez est un jour d'entraînement."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En las artes marciales se dice que el cinturón negro es solo el comienzo. Aquí igual: después del cinturón negro llegan los grados Dan, y cada día que bebes lo suficiente es un día de entrenamiento."
           }
         }
       }
@@ -11331,6 +11639,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lago"
+          }
+        }
+      }
+    },
+    "Lao Tzu, Tao Te Ching, chapter 8" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laotse, Tao te king, Kapitel 8"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laotse, Tao te king, Kapitel 8"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lao-tseu, Tao Te King, chapitre 8"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lao Tse, Tao Te Ching, capítulo 8"
           }
         }
       }
@@ -13519,6 +13855,34 @@
         }
       }
     },
+    "No tracking, no ads, no analytics." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Tracking, keine Werbung, keine Analyse."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Tracking, keine Werbung, keine Analyse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de pistage, pas de pub, pas d'analyse."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin rastreo, sin anuncios, sin analítica."
+          }
+        }
+      }
+    },
     "Not enough data yet" : {
       "localizations" : {
         "de" : {
@@ -13795,6 +14159,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Novato"
+          }
+        }
+      }
+    },
+    "Now in German, Swiss German, French and Spanish." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt auf Deutsch, Schweizerdeutsch, Französisch und Spanisch."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt auf Deutsch, Schweizerdeutsch, Französisch und Spanisch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désormais en allemand, allemand suisse, français et espagnol."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora en alemán, alemán suizo, francés y español."
           }
         }
       }
@@ -15115,6 +15507,34 @@
         }
       }
     },
+    "Privacy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutz"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidentialité"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidad"
+          }
+        }
+      }
+    },
     "Product data comes from Open Food Facts. Drinks you saved before also work offline." : {
       "localizations" : {
         "de" : {
@@ -15139,6 +15559,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los datos del producto vienen de Open Food Facts. Las bebidas que ya guardaste también funcionan sin conexión."
+          }
+        }
+      }
+    },
+    "Product data © Open Food Facts contributors, available under the ODbL; individual contents under the DbCL." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produktdaten © Mitwirkende von Open Food Facts, verfügbar unter der ODbL; einzelne Inhalte unter der DbCL."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produktdaten © Mitwirkende von Open Food Facts, verfügbar unter der ODbL; einzelne Inhalte unter der DbCL."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données produits © contributeurs d'Open Food Facts, disponibles sous ODbL ; contenus individuels sous DbCL."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos de productos © colaboradores de Open Food Facts, disponibles bajo la ODbL; contenidos individuales bajo la DbCL."
+          }
+        }
+      }
+    },
+    "Product data: Open Food Facts (ODbL)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produktdaten: Open Food Facts (ODbL)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produktdaten: Open Food Facts (ODbL)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données produit : Open Food Facts (ODbL)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos del producto: Open Food Facts (ODbL)"
           }
         }
       }
@@ -16235,6 +16711,34 @@
         }
       }
     },
+    "Send feedback" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback senden"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback senden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer un avis"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar comentarios"
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "de" : {
@@ -16259,6 +16763,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajustes"
+          }
+        }
+      }
+    },
+    "Settings: delete all data, export as CSV, start of week, haptics." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen: alle Daten löschen, als CSV exportieren, Wochenbeginn, Haptik."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen: alle Daten löschen, als CSV exportieren, Wochenbeginn, Haptik."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages : tout effacer, export CSV, début de semaine, retour haptique."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes: borrar todos los datos, exportar como CSV, inicio de semana, vibración."
           }
         }
       }
@@ -16462,30 +16994,30 @@
         }
       }
     },
-    "SipSensei tracks water, caffeine, alcohol and nutrients. All values are estimates, not medical advice." : {
+    "SipSensei is the sensei I wanted: a small drop that reminds you, cheers you on and earns belts with you, one goal day at a time." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SipSensei erfasst Wasser, Koffein, Alkohol und Nährstoffe. Alle Werte sind Schätzungen, kein medizinischer Rat."
+            "value" : "SipSensei ist der Sensei, den ich mir gewünscht habe: ein kleiner Tropfen, der dich erinnert, anfeuert und mit dir Gurte verdient, ein Zieltag nach dem anderen."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SipSensei erfasst Wasser, Koffein, Alkohol und Nährstoffe. Alle Werte sind Schätzungen, kein medizinischer Rat."
+            "value" : "SipSensei ist der Sensei, den ich mir gewünscht habe: ein kleiner Tropfen, der dich erinnert, anfeuert und mit dir Gurte verdient, ein Zieltag nach dem anderen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SipSensei suit l'eau, la caféine, l'alcool et les nutriments. Toutes les valeurs sont des estimations, pas un avis médical."
+            "value" : "SipSensei est le sensei que je voulais : une petite goutte qui te rappelle de boire, t'encourage et gagne des ceintures avec toi, un jour d'objectif après l'autre."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SipSensei registra agua, cafeína, alcohol y nutrientes. Todos los valores son estimaciones, no un consejo médico."
+            "value" : "SipSensei es el sensei que quería: una gotita que te recuerda, te anima y gana cinturones contigo, un día de meta tras otro."
           }
         }
       }
@@ -17106,6 +17638,34 @@
         }
       }
     },
+    "Stats: 26 cards to choose from. Long-press to arrange them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistik: 26 Karten zur Auswahl. Lange drücken zum Anordnen."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistik: 26 Karten zur Auswahl. Lange drücken zum Anordnen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistiques : 26 cartes au choix. Appui long pour les organiser."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estadísticas: 26 tarjetas para elegir. Mantén pulsado para ordenarlas."
+          }
+        }
+      }
+    },
     "Stay sharp: have something to drink." : {
       "localizations" : {
         "de" : {
@@ -17554,6 +18114,34 @@
         }
       }
     },
+    "The app uses only today's highest temperature from the forecast." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App nutzt nur die heutige Höchsttemperatur aus der Vorhersage."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App nutzt nur die heutige Höchsttemperatur aus der Vorhersage."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'app n'utilise que la température maximale du jour issue des prévisions."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app solo usa la temperatura máxima de hoy del pronóstico."
+          }
+        }
+      }
+    },
     "The average time over the days you logged. After midnight counts for the day before if your day ends later." : {
       "localizations" : {
         "de" : {
@@ -17578,6 +18166,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La hora media en los días con registros. Después de medianoche cuenta para el día anterior si tu día termina más tarde."
+          }
+        }
+      }
+    },
+    "The extras stop at %@ and the goal at %@. On long or hot days, drink to thirst and add a little salt." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zuschläge enden bei %1$@ und das Ziel bei %2$@. An langen oder heißen Tagen: nach Durst trinken und etwas Salz dazu."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zuschläge enden bei %1$@ und das Ziel bei %2$@. An langen oder heissen Tagen: nach Durst trinken und etwas Salz dazu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les suppléments s'arrêtent à %1$@ et l'objectif à %2$@. Les jours longs ou chauds, bois selon ta soif et ajoute un peu de sel."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los extras paran en %1$@ y la meta en %2$@. En días largos o calurosos, bebe según la sed y añade un poco de sal."
           }
         }
       }
@@ -17802,6 +18418,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La marca roja es la meta de ese día."
+          }
+        }
+      }
+    },
+    "The story" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Geschichte"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Geschichte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'histoire"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La historia"
           }
         }
       }
@@ -18306,6 +18950,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hora del día"
+          }
+        }
+      }
+    },
+    "To look things up, only a barcode (for scanning) and a location rounded to about 1 km (for the weather) leave your iPhone. Backups go only where you save them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Nachschlagen verlassen nur ein Strichcode (beim Scannen) und ein auf etwa 1 km gerundeter Standort (fürs Wetter) dein iPhone. Backups landen nur dort, wo du sie speicherst."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Nachschlagen verlassen nur ein Strichcode (beim Scannen) und ein auf etwa 1 km gerundeter Standort (fürs Wetter) dein iPhone. Backups landen nur dort, wo du sie speicherst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour les recherches, seuls un code-barres (pour le scan) et une position arrondie à environ 1 km (pour la météo) quittent ton iPhone. Les sauvegardes vont seulement là où tu les enregistres."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para consultar datos, solo salen de tu iPhone un código de barras (al escanear) y una ubicación redondeada a 1 km (para el tiempo). Las copias van solo donde las guardes."
           }
         }
       }
@@ -19178,6 +19850,34 @@
         }
       }
     },
+    "Version %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión %@"
+          }
+        }
+      }
+    },
     "Vitamin A" : {
       "localizations" : {
         "de" : {
@@ -19738,6 +20438,34 @@
         }
       }
     },
+    "Weather data by Open-Meteo.com" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wetterdaten von Open-Meteo.com"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wetterdaten von Open-Meteo.com"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données météo par Open-Meteo.com"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos meteorológicos de Open-Meteo.com"
+          }
+        }
+      }
+    },
     "Week" : {
       "localizations" : {
         "de" : {
@@ -20214,6 +20942,34 @@
         }
       }
     },
+    "What's new" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveautés"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novedades"
+          }
+        }
+      }
+    },
     "What's written to Apple Health?" : {
       "localizations" : {
         "de" : {
@@ -20382,6 +21138,34 @@
         }
       }
     },
+    "Widgets on the Home Screen and Lock Screen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets auf dem Home- und Sperrbildschirm."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets auf dem Home- und Sperrbildschirm."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets sur l'écran d'accueil et l'écran verrouillé."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets en la pantalla de inicio y la de bloqueo."
+          }
+        }
+      }
+    },
     "Wine" : {
       "localizations" : {
         "de" : {
@@ -20490,6 +21274,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamientos"
+          }
+        }
+      }
+    },
+    "Workouts add %@ for the first hour and less for each hour after. Hot days add %@ to %@, cold days %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainings geben %1$@ für die erste Stunde dazu, danach weniger pro Stunde. Heiße Tage geben %2$@ bis %3$@ dazu, kalte Tage %4$@."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainings geben %1$@ für die erste Stunde dazu, danach weniger pro Stunde. Heisse Tage geben %2$@ bis %3$@ dazu, kalte Tage %4$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les entraînements ajoutent %1$@ pour la première heure, puis moins par heure. Les jours chauds ajoutent %2$@ à %3$@, les jours froids %4$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los entrenamientos suman %1$@ la primera hora y menos cada hora después. Los días calurosos suman de %2$@ a %3$@, los fríos %4$@."
           }
         }
       }
@@ -21204,6 +22016,34 @@
         }
       }
     },
+    "Your drinks stay on your iPhone. There's no account and no server." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Getränke bleiben auf deinem iPhone. Kein Konto, kein Server."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Getränke bleiben auf deinem iPhone. Kein Konto, kein Server."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes boissons restent sur ton iPhone. Pas de compte, pas de serveur."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus bebidas se quedan en tu iPhone. Sin cuenta ni servidor."
+          }
+        }
+      }
+    },
     "Your goal" : {
       "localizations" : {
         "de" : {
@@ -21256,6 +22096,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu gota ninja tiene sed."
+          }
+        }
+      }
+    },
+    "Your own numbers: Settings › Goal › How today's goal is calculated. A manual goal skips all of this." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine eigenen Zahlen: Einstellungen › Ziel › So wird das heutige Ziel berechnet. Ein manuelles Ziel lässt all das weg."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine eigenen Zahlen: Einstellungen › Ziel › So wird das heutige Ziel berechnet. Ein manuelles Ziel lässt all das weg."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes propres chiffres : Réglages › Objectif › Comment l'objectif du jour est calculé. Un objectif manuel ignore tout cela."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus propios números: Ajustes › Meta › Cómo se calcula el objetivo de hoy. Una meta manual omite todo esto."
           }
         }
       }

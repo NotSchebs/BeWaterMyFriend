@@ -1,0 +1,170 @@
+import SwiftUI
+
+/// Settings › About (6 Nov 2026): story, how the goal works, privacy, credits,
+/// contact, version and what's new. Each topic is a short sub-screen.
+enum AboutInfo {
+    /// Placeholder until there's a real address.
+    static let contactEmail = "feedback@example.com"
+
+    static var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "–"
+        let build = info?["CFBundleVersion"] as? String ?? "–"
+        return "\(short) (\(build))"
+    }
+
+    // Attribution links. Open-Meteo (CC BY 4.0) asks for "Weather data by Open-Meteo.com"
+    // next to every place its data is shown; Open Food Facts (ODbL) asks for the licence
+    // and a link to openfoodfacts.org or the product page. Checked 6 Nov 2026 on
+    // open-meteo.com/en/licence and world.openfoodfacts.org/terms-of-use.
+    static let openMeteo = URL(string: "https://open-meteo.com/")!
+    static let ccBy4 = URL(string: "https://creativecommons.org/licenses/by/4.0/")!
+    static let openFoodFacts = URL(string: "https://openfoodfacts.org")!
+    static let odbl = URL(string: "https://opendatacommons.org/licenses/odbl/1-0/")!
+    static let dbcl = URL(string: "https://opendatacommons.org/licenses/dbcl/1-0/")!
+
+    static func productPage(barcode: String) -> URL? {
+        URL(string: "https://world.openfoodfacts.org/product/\(barcode)")
+    }
+}
+
+/// "Weather data by Open-Meteo.com", required next to any weather value.
+struct WeatherCredit: View {
+    var body: some View {
+        Link("Weather data by Open-Meteo.com", destination: AboutInfo.openMeteo)
+            .font(.caption)
+    }
+}
+
+/// Open Food Facts credit for one scanned product: licence and product page.
+struct ProductDataCredit: View {
+    var barcode: String
+
+    var body: some View {
+        if let url = AboutInfo.productPage(barcode: barcode) {
+            Link(destination: url) {
+                Text("Product data: Open Food Facts (ODbL)") + Text(verbatim: " ↗")
+            }
+            .font(.caption)
+        }
+    }
+}
+
+// MARK: Story
+
+struct AboutStoryView: View {
+    var body: some View {
+        SettingsPage("The story") {
+            Section {
+                Text("I'm a martial artist. Training taught me how much water matters, and how easy it is to forget to drink when you're busy.")
+                Text("SipSensei is the sensei I wanted: a small drop that reminds you, cheers you on and earns belts with you, one goal day at a time.")
+                Text("In martial arts they say the black belt is only the beginning. It's the same here: after the black belt come the Dan ranks, and every day you drink enough is a day of training.")
+            }
+        }
+    }
+}
+
+// MARK: How the goal works
+
+struct AboutGoalView: View {
+    private let rules = GoalRules()
+
+    var body: some View {
+        SettingsPage("How your goal works") {
+            Section {
+                Text("Adults take in about \(Int(rules.mlPerKg)) ml of water per kg of body weight a day, from food and drinks together. About a fifth comes from food, so the app takes that part off.")
+                Text("Workouts add \(Format.volume(rules.workoutMLPerHour)) for the first hour and less for each hour after. Hot days add \(Format.volume(rules.heatExtraML)) to \(Format.volume(rules.heatMaxExtraML)), cold days \(Format.volume(rules.coldExtraML)).")
+                Text("The extras stop at \(Format.volume(rules.extrasCapML)) and the goal at \(Format.volume(GoalCalculator.maximumSuggestedML)). On long or hot days, drink to thirst and add a little salt.")
+            } footer: {
+                Text("Your own numbers: Settings › Goal › How today's goal is calculated. A manual goal skips all of this.")
+            }
+            Section("Sources") {
+                source("EFSA Panel on Dietetic Products, Nutrition and Allergies (2010). Scientific Opinion on Dietary Reference Values for water. EFSA Journal 8(3):1459.")
+                source("Mallett LJ et al. (2021). Total water intake by kilogram of body weight. Nutrition & Dietetics 78(5):496–505.")
+                source("Casa DJ et al. National Athletic Trainers' Association position statement: fluid replacement for the physically active.")
+                source("Orysiak J et al. (2025). Hydration of Workers in Thermal Environments—Practical Recommendation. Nutrients 18(1):64.")
+            }
+            Section {
+                Label("Estimates, not medical advice.", systemImage: "info.circle")
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Citations stay as published, in every language.
+    private func source(_ text: String) -> some View {
+        Text(verbatim: text).font(.footnote)
+    }
+}
+
+// MARK: Privacy
+
+struct AboutPrivacyView: View {
+    var body: some View {
+        SettingsPage("Privacy") {
+            Section {
+                Label("Your drinks stay on your iPhone. There's no account and no server.", systemImage: "iphone")
+                Label("No tracking, no ads, no analytics.", systemImage: "eye.slash")
+                Label("Apple Health, the weather and barcode scans are off until you turn them on.", systemImage: "switch.2")
+            } footer: {
+                Text("To look things up, only a barcode (for scanning) and a location rounded to about 1 km (for the weather) leave your iPhone. Backups go only where you save them.")
+            }
+        }
+    }
+}
+
+// MARK: Credits
+
+struct AboutCreditsView: View {
+    var body: some View {
+        SettingsPage("Credits") {
+            Section {
+                Text("Barcode scans use Open Food Facts, a free database made by volunteers.")
+                Link(destination: AboutInfo.openFoodFacts) { Text(verbatim: "openfoodfacts.org") }
+                Link(destination: AboutInfo.odbl) { Text(verbatim: "Open Database License (ODbL)") }
+                Link(destination: AboutInfo.dbcl) { Text(verbatim: "Database Contents License (DbCL)") }
+            } header: {
+                Text(verbatim: "Open Food Facts")
+            } footer: {
+                Text("Product data © Open Food Facts contributors, available under the ODbL; individual contents under the DbCL.")
+            }
+            Section {
+                WeatherCredit().font(.body)
+                Link(destination: AboutInfo.ccBy4) { Text(verbatim: "Creative Commons Attribution 4.0 (CC BY 4.0)") }
+            } header: {
+                Text(verbatim: "Open-Meteo")
+            } footer: {
+                Text("The app uses only today's highest temperature from the forecast.")
+            }
+            Section("Lao Tzu, Tao Te Ching, chapter 8") {
+                Text("English translation by Stephen Mitchell (1988).")
+                Text("German translation by Richard Wilhelm (1911).")
+            }
+        }
+    }
+}
+
+// MARK: What's new
+
+struct AboutWhatsNewView: View {
+    private let items: [LocalizedStringKey] = [
+        "Stats: 26 cards to choose from. Long-press to arrange them.",
+        "A short tutorial for new installs, with a suggested goal.",
+        "Settings: delete all data, export as CSV, start of week, haptics.",
+        "Automatic backups to a folder you choose.",
+        "Widgets on the Home Screen and Lock Screen.",
+        "Now in German, Swiss German, French and Spanish.",
+    ]
+
+    var body: some View {
+        SettingsPage("What's new") {
+            Section {
+                ForEach(items.indices, id: \.self) { index in
+                    Label(items[index], systemImage: "sparkle")
+                }
+            } header: {
+                Text("Version \(AboutInfo.version)")
+            }
+        }
+    }
+}

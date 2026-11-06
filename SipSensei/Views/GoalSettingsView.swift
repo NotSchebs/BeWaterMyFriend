@@ -90,6 +90,7 @@ struct GoalBreakdownRows: View {
             } else {
                 row("Weather (max \(unit.format(temp)))", "+ \(Format.volume(0))")
             }
+            WeatherCredit()
         }
         if b.overlapML > 0 {
             row("Heat and workout overlap", "− \(Format.volume(b.overlapML))")

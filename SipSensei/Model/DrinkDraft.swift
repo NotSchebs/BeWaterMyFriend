@@ -18,6 +18,8 @@ struct DrinkDraft {
     var barcode: String?
     /// For scans: what the database said, shown as a hint while reviewing.
     var scanNote: String?
+    /// True when the values came from Open Food Facts (the editor credits it with a link).
+    var fromOpenFoodFacts = false
     /// An unknown drink: `category` is only a placeholder until the user picks a
     /// type, so nothing silently counts as water.
     var needsType = false
@@ -49,6 +51,7 @@ struct DrinkDraft {
         nutrientsPer100ml = product.nutrientsPer100ml
         source = .scan
         barcode = product.barcode
+        fromOpenFoodFacts = true
         needsType = product.category == .other  // the database didn't say what it is
         var notes = [product.hasNutrients
             ? String(localized: "From Open Food Facts. Check the values, especially caffeine, before saving.")

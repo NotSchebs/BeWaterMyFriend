@@ -299,12 +299,42 @@ struct AboutSettingsPage: View {
     var body: some View {
         SettingsPage("About") {
             Section {
-                NavigationLink("FAQ") { FAQView() }
+                VStack(spacing: 6) {
+                    NinjaDrop(progress: 0.7, belt: .white, mood: .calm, animated: false)
+                        .frame(width: 56, height: 72)
+                        .accessibilityHidden(true)
+                    Text("SipSensei").font(.headline)
+                    Text("Version \(AboutInfo.version)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Label("Estimates, not medical advice.", systemImage: "info.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 4)
+                }
+                .frame(maxWidth: .infinity)
+            }
+
+            Section {
+                NavigationLink { AboutStoryView() } label: { Label("The story", systemImage: "figure.martial.arts") }
+                NavigationLink { AboutGoalView() } label: { Label("How your goal works", systemImage: "target") }
+                NavigationLink { AboutPrivacyView() } label: { Label("Privacy", systemImage: "hand.raised") }
+                NavigationLink { AboutCreditsView() } label: { Label("Credits", systemImage: "heart.text.square") }
+                    .accessibilityIdentifier("aboutCredits")
+                NavigationLink { AboutWhatsNewView() } label: { Label("What's new", systemImage: "sparkles.rectangle.stack") }
+            }
+
+            Section {
+                NavigationLink { FAQView() } label: { Label("FAQ", systemImage: "questionmark.circle") }
                 Button("Show tutorial again", systemImage: "sparkles") { tutorialSeen = false }
                     .accessibilityIdentifier("showTutorial")
-            } footer: {
-                Text("SipSensei tracks water, caffeine, alcohol and nutrients. All values are estimates, not medical advice.")
+                if let mail = URL(string: "mailto:\(AboutInfo.contactEmail)") {
+                    Link(destination: mail) { Label("Send feedback", systemImage: "envelope") }
+                }
             }
+
+            // Room for later (with Premium): "Rate SipSensei" and the tip jar go here.
+            // Hidden while there's nothing to show.
         }
     }
 }

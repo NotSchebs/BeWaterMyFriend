@@ -97,6 +97,7 @@ struct DrinkEditorView: View {
                         Label(note, systemImage: "barcode.viewfinder")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
+                        if let code = draft.barcode, draft.fromOpenFoodFacts { ProductDataCredit(barcode: code) }
                     }
                 }
 

@@ -90,6 +90,7 @@ final class ScanTests: XCTestCase {
         let product = try XCTUnwrap(parse(OFFFixtures.redBull, "9002490100070"))
         let draft = DrinkDraft(scanned: product)
         XCTAssertNotNil(draft.scanNote)
+        XCTAssertTrue(draft.fromOpenFoodFacts, "the editor credits Open Food Facts with a product link")
         let entry = draft.makeEntry()
         XCTAssertEqual(entry.source, .scan)
         XCTAssertEqual(entry.barcode, "9002490100070")
@@ -134,6 +135,7 @@ final class ScanTests: XCTestCase {
     func testManualEntryForAnUnknownBarcode() {
         var draft = DrinkDraft(unknownBarcode: "7610000000017")
         XCTAssertEqual(draft.barcode, "7610000000017")
+        XCTAssertFalse(draft.fromOpenFoodFacts, "no product page to link to")
         draft.name = "New Drink"
         XCTAssertFalse(draft.isValid, "a name alone isn't enough: nothing defaults to water")
         XCTAssertTrue(DrinkDraft(unknownBarcode: "7610000000017", offline: true).scanNote?.contains("online") == true)
