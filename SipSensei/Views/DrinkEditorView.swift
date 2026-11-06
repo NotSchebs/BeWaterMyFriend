@@ -246,13 +246,14 @@ struct DrinkEditorView: View {
 
     @ViewBuilder
     private var nutrientSections: some View {
-        ForEach(Nutrient.Group.allCases, id: \.self) { group in
+        // Caffeine is already up top for coffee, tea and the like; a group left
+        // empty by that (the caffeine group) isn't shown.
+        let shown = Nutrient.allCases.filter { !($0 == .caffeine && draft.category.usuallyHasCaffeine) }
+        let groups = Nutrient.Group.allCases.filter { group in shown.contains { $0.group == group } }
+        ForEach(groups, id: \.self) { group in
             Section {
                 DisclosureGroup(group.title) {
-                    // Caffeine is already up top for coffee, tea and the like.
-                    ForEach(Nutrient.allCases.filter {
-                        $0.group == group && !($0 == .caffeine && draft.category.usuallyHasCaffeine)
-                    }) { nutrient in
+                    ForEach(shown.filter { $0.group == group }) { nutrient in
                         NutrientField(nutrient: nutrient,
                                       value: $draft.nutrientsPer100ml[nutrient],
                                       base: draft.nutrientBase,
@@ -260,7 +261,7 @@ struct DrinkEditorView: View {
                     }
                 }
             } footer: {
-                if group == Nutrient.Group.allCases.last {
+                if group == groups.last {
                     HStack(spacing: 6) {
                         Text(draft.category.isPowderMix ? "Per 100 g powder." : "Per 100 ml.")
                         InfoButton(Text(draft.category.isPowderMix

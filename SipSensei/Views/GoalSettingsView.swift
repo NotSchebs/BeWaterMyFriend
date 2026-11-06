@@ -19,7 +19,7 @@ struct GoalSection: View {
 
             if goalMode == "manual" {
                 Stepper(value: volumeBinding($goalML, mlStep: 250), in: volumeStepperRange(500...GoalCalculator.maximumManualML), step: UnitStore.shared.unit.step(forML: 250)) {
-                    LabeledContent("Daily water goal", value: Format.volume(goalML))
+                    StackedValue("Daily water goal", value: Format.volume(goalML))
                 }
             } else {
                 LabeledContent("Today's goal") {
@@ -135,11 +135,11 @@ struct GoalRulesView: View {
                 Toggle("Weight from Apple Health", isOn: $weightFromHealth)
                 if !weightFromHealth {
                     Stepper(value: $manualWeight, in: 30...200, step: 1) {
-                        LabeledContent("My weight", value: Format.amount(manualWeight, unit: "kg"))
+                        StackedValue("My weight", value: Format.amount(manualWeight, unit: "kg"))
                     }
                 }
                 Stepper(value: $mlPerKg, in: 25...50, step: 1) {
-                    LabeledContent("Water per kg", value: "\(Int(mlPerKg)) ml")
+                    StackedValue("Water per kg", value: "\(Int(mlPerKg)) ml")
                 }
             } header: {
                 InfoHeader("Body weight", info: weightFromHealth
@@ -151,7 +151,7 @@ struct GoalRulesView: View {
                 Toggle("Add workouts from Apple Health", isOn: $useWorkouts)
                 if useWorkouts {
                     Stepper(value: volumeBinding($workoutMlPerHour, mlStep: 250), in: volumeStepperRange(250...1000), step: UnitStore.shared.unit.step(forML: 250)) {
-                        LabeledContent("Extra for the 1st hour", value: Format.volume(workoutMlPerHour))
+                        StackedValue("Extra for the 1st hour", value: Format.volume(workoutMlPerHour))
                     }
                 }
             } header: {
@@ -171,19 +171,19 @@ struct GoalRulesView: View {
                     }
                     .pickerStyle(.segmented)
                     Stepper(value: temperature($heatThreshold), in: unit.fromCelsius(20)...unit.fromCelsius(40), step: 1) {
-                        LabeledContent("Hot from", value: unit.format(heatThreshold))
+                        StackedValue("Hot from", value: unit.format(heatThreshold))
                     }
                     Stepper(value: volumeBinding($heatExtra, mlStep: 50), in: volumeStepperRange(0...1500), step: UnitStore.shared.unit.step(forML: 50)) {
-                        LabeledContent("Extra from \(unit.format(heatThreshold))", value: Format.volume(heatExtra))
+                        StackedValue("Extra from \(unit.format(heatThreshold))", value: Format.volume(heatExtra))
                     }
                     Stepper(value: volumeBinding($heatMaxExtra, mlStep: 50), in: volumeStepperRange(0...2000), step: UnitStore.shared.unit.step(forML: 50)) {
-                        LabeledContent("Extra at \(unit.format(GoalRules().heatMaxC))+", value: Format.volume(heatMaxExtra))
+                        StackedValue("Extra at \(unit.format(GoalRules().heatMaxC))+", value: Format.volume(heatMaxExtra))
                     }
                     Stepper(value: temperature($coldThreshold), in: unit.fromCelsius(-15)...unit.fromCelsius(10), step: 1) {
-                        LabeledContent("Cold up to", value: unit.format(coldThreshold))
+                        StackedValue("Cold up to", value: unit.format(coldThreshold))
                     }
                     Stepper(value: volumeBinding($coldExtra, mlStep: 250), in: volumeStepperRange(0...1000), step: UnitStore.shared.unit.step(forML: 250)) {
-                        LabeledContent("Extra on cold days", value: Format.volume(coldExtra))
+                        StackedValue("Extra on cold days", value: Format.volume(coldExtra))
                     }
                 }
             } header: {

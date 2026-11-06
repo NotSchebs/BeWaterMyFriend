@@ -6,7 +6,7 @@ struct InfoButton: View {
     let text: Text
     var accessibilityLabel: LocalizedStringKey = "More information"
     @State private var isShown = false
-    @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 300
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(_ text: Text, accessibilityLabel: LocalizedStringKey = "More information") {
         self.text = text
@@ -22,13 +22,26 @@ struct InfoButton: View {
         .buttonStyle(.borderless)
         .accessibilityLabel(accessibilityLabel)
         .popover(isPresented: $isShown) {
-            text
-                .font(.footnote)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(width: width, alignment: .leading)
-                .padding()
-                .presentationCompactAdaptation(.popover)
+            if typeSize.isAccessibilitySize {
+                // Very large text doesn't fit a popover: a scrollable sheet instead.
+                ScrollView {
+                    text
+                        .font(.footnote)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
+                }
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .presentationCompactAdaptation(.sheet)
+            } else {
+                text
+                    .font(.footnote)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: 300, alignment: .leading)
+                    .padding()
+                    .presentationCompactAdaptation(.popover)
+            }
         }
     }
 }
@@ -52,6 +65,31 @@ struct InfoHeader: View {
         HStack(spacing: 6) {
             title
             InfoButton(info)
+        }
+    }
+}
+
+/// Title and value side by side; stacked at accessibility text sizes, so
+/// neither breaks in the middle of a word or number.
+struct StackedValue: View {
+    let title: LocalizedStringKey
+    let value: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(_ title: LocalizedStringKey, value: String) {
+        self.title = title
+        self.value = value
+    }
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(value).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            LabeledContent(title, value: value)
         }
     }
 }

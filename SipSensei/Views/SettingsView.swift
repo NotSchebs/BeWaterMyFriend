@@ -164,7 +164,9 @@ struct SettingsRow: View {
     let symbol: String
     let color: Color
     var value: String?
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 29
+    @ScaledMetric(relativeTo: .body) private var scaledSize: CGFloat = 29
+    /// Grows with the text, but not so much that it squeezes the title.
+    private var size: CGFloat { min(scaledSize, 38) }
 
     init(_ title: LocalizedStringKey, symbol: String, color: Color, value: String? = nil) {
         self.title = title
@@ -182,7 +184,7 @@ struct SettingsRow: View {
                 .background(color.gradient, in: .rect(cornerRadius: size * 0.24))
                 .accessibilityHidden(true)
             if let value {
-                LabeledContent(title, value: value)
+                StackedValue(title, value: value)
             } else {
                 Text(title)
             }

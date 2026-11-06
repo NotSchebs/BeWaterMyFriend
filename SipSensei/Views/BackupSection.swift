@@ -106,15 +106,22 @@ struct AutoBackupRows: View {
     @AppStorage(SettingsKey.autoBackupError) private var errorText = ""
     var chooseFolder: () -> Void
     @State private var kind: AutoBackup.FolderKind?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         // The (i) sits next to the switch, not inside its label: a button in a
         // Toggle's label can swallow the taps meant for the switch.
-        HStack(spacing: 6) {
-            Text("Automatic backup")
-            InfoButton(Text("Choose a folder in iCloud Drive or another cloud service in Files. A folder \"On My iPhone\" is lost together with the phone, and the app's own folder is deleted when you delete the app."),
-                       accessibilityLabel: "About automatic backups")
-            Spacer()
+        // At accessibility text sizes the switch gets its own line, so the
+        // label doesn't break in the middle of a word.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 6))
+        layout {
+            HStack(spacing: 6) {
+                Text("Automatic backup")
+                InfoButton(Text("Choose a folder in iCloud Drive or another cloud service in Files. A folder \"On My iPhone\" is lost together with the phone, and the app's own folder is deleted when you delete the app."),
+                           accessibilityLabel: "About automatic backups")
+            }
+            if !typeSize.isAccessibilitySize { Spacer() }
             Toggle("Automatic backup", isOn: $enabled)
                 .labelsHidden()
                 .accessibilityIdentifier("autoBackupToggle")
