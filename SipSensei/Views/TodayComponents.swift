@@ -431,9 +431,11 @@ struct StarBadge: View {
 
 /// The edit mode's jiggle. Each tile starts it again whenever it may run: a dropped
 /// tile's landing spring replaced the endless animation, so it stayed still until Done.
-private struct TileWiggle: ViewModifier {
+struct TileWiggle: ViewModifier {
     var isActive: Bool
     var clockwise: Bool
+    /// Smaller for big things like Stats cards.
+    var degrees = 1.3
     @State private var angle = 0.0
 
     func body(content: Content) -> some View {
@@ -441,7 +443,7 @@ private struct TileWiggle: ViewModifier {
             .rotationEffect(.degrees(angle))
             .onChange(of: isActive, initial: true) { _, active in
                 if active {
-                    withAnimation(.easeInOut(duration: 0.14).repeatForever()) { angle = clockwise ? 1.3 : -1.3 }
+                    withAnimation(.easeInOut(duration: 0.14).repeatForever()) { angle = clockwise ? degrees : -degrees }
                 } else {
                     withAnimation(.spring(duration: 0.18)) { angle = 0 }
                 }

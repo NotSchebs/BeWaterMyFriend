@@ -54,6 +54,28 @@ enum SettingsKey {
     static let customPalettes = "customPalettes"
     /// Stats cards: order and hidden ones (`StatsLayout`).
     static let statsCards = "statsCards"
+    /// The custom Stats card's value (`StatsExtras.CustomMetric`).
+    static let statsCustomMetric = "statsCustomMetric"
+    /// The intro screens were shown (or skipped). Settings › About shows them again.
+    static let tutorialSeen = "tutorialSeen"
+    /// `FirstLaunch` has looked at this install.
+    static let firstLaunchChecked = "firstLaunchChecked"
+}
+
+/// Runs once per install, before anything else reads the settings: tells a
+/// fresh install from one that existed before 6 Nov 2026, so older installs
+/// keep Classic and skip the intro, while new ones start on Clear Sight.
+enum FirstLaunch {
+    static func prepare(defaults: UserDefaults) {
+        guard !defaults.bool(forKey: SettingsKey.firstLaunchChecked) else { return }
+        defaults.set(true, forKey: SettingsKey.firstLaunchChecked)
+        // Presets are seeded on the very first launch, so this marks an older install.
+        guard defaults.bool(forKey: SettingsKey.didSeedPresets) else { return }
+        defaults.set(true, forKey: SettingsKey.tutorialSeen)
+        if defaults.string(forKey: SettingsKey.selectedPalette) == nil {
+            defaults.set(DrinkPalette.dojo.id, forKey: SettingsKey.selectedPalette)
+        }
+    }
 }
 
 /// Light, dark, or follow the system setting.

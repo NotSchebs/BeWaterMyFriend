@@ -4,8 +4,24 @@ import Foundation
 /// Raw values are stored: never rename them.
 enum StatsCard: String, CaseIterable, Identifiable {
     case daily, weekly, weekday, drinkTypes, caffeine, alcohol, bestDay
+    // Free, 6 Nov 2026.
+    case streak, timeOfDay, firstLast, waterShare, calendar, pace, weekend, drinkCount, lastCaffeine, belt
+    // Premium later (6 Nov 2026): all usable for now, marked with a lock (`isPremium`)
+    // so testers see which ones will need Premium.
+    case year, workouts, temperature, caffeineLeft, alcoholFree, nutrients, goalChanges, compare, custom
 
     var id: String { rawValue }
+
+    /// Will need Premium once it exists. Nothing is locked yet.
+    var isPremium: Bool {
+        switch self {
+        case .year, .workouts, .temperature, .caffeineLeft, .alcoholFree, .nutrients, .goalChanges, .compare, .custom: true
+        default: false
+        }
+    }
+
+    /// Only drawn in Month view (a week is too short).
+    var isMonthOnly: Bool { self == .weekly }
 
     /// The drop's chart for this card, if it can stand on it.
     var dropChart: StatsCompanion.Chart? {
@@ -27,7 +43,7 @@ struct StatsLayout: Equatable {
     private(set) var hidden: Set<StatsCard>
 
     /// Simple start: only Daily amount, By weekday and What you drank.
-    static let defaultHidden: Set<StatsCard> = [.weekly, .caffeine, .alcohol, .bestDay]
+    static let defaultHidden = Set(StatsCard.allCases).subtracting([.daily, .weekday, .drinkTypes])
 
     /// Reads the stored text. Empty → the default. Unknown keys (from another
     /// version) are dropped; cards missing from the text are added hidden.
@@ -63,8 +79,31 @@ struct StatsLayout: Equatable {
     func isVisible(_ card: StatsCard) -> Bool { !hidden.contains(card) }
 
     mutating func toggle(_ card: StatsCard) {
-        if hidden.contains(card) { hidden.remove(card) } else { hidden.insert(card) }
+        if hidden.contains(card) { show(card) } else { hide(card) }
     }
+
+    mutating func hide(_ card: StatsCard) { hidden.insert(card) }
+
+    /// Shows a hidden card at the end of the shown ones.
+    mutating func show(_ card: StatsCard) {
+        guard hidden.contains(card) else { return }
+        hidden.remove(card)
+        order.removeAll { $0 == card }
+        order.insert(card, at: order.lastIndex { !hidden.contains($0) }.map { $0 + 1 } ?? 0)
+    }
+
+    /// Reorders the shown cards (offsets as in `visible`); hidden ones keep their place after them.
+    mutating func move(fromOffsets source: IndexSet, toOffset destination: Int) {
+        var shown = visible
+        let moving = source.sorted().map { shown[$0] }
+        for index in source.sorted(by: >) { shown.remove(at: index) }
+        let target = destination - source.filter { $0 < destination }.count
+        shown.insert(contentsOf: moving, at: min(max(target, 0), shown.count))
+        order = shown + order.filter { hidden.contains($0) }
+    }
+
+    /// For the Add tray: the hidden cards, in their stored order.
+    var addable: [StatsCard] { order.filter { hidden.contains($0) } }
 
     /// Charts the drop may stand on: only visible ones.
     var dropCharts: Set<StatsCompanion.Chart> { Set(visible.compactMap(\.dropChart)) }

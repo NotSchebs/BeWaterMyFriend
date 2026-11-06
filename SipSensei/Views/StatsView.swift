@@ -39,6 +39,7 @@ struct StatsView: View {
 
     /// Room above a chart for the drop's speech bubble; grows with the text size.
     @ScaledMetric(relativeTo: .footnote) private var bubbleSpace: CGFloat = 64
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     enum Period: String, CaseIterable, Identifiable {
         case week = "Week", month = "Month"
@@ -46,17 +47,21 @@ struct StatsView: View {
         var days: Int { self == .week ? 7 : 30 }
     }
 
+    @AppStorage(SettingsKey.dojoArchive) private var archiveData = Data()
+    /// A card being shared as an image.
+    @State private var sharing: SharedCard?
+    @Environment(\.displayScale) private var displayScale
+
     var body: some View {
         NavigationStack {
             let boundary = DayBoundary(dayEndMinutes: dayEndMinutes)
             let today = boundary.logicalDay(for: .now)
             let goals = DayGoals.make(rows: dayGoals, todayGoal: goalML, today: today, calendar: boundary.calendar)
-            let report = StatsCalculator.report(entries: entries, days: period.days, goals: goals,
-                                                today: today, boundary: boundary)
-            let weekdays = StatsCalculator.weekdays(report.points, calendar: boundary.calendar)
-            let spot = StatsCompanion.spot(pin: pin, report: report, weekdays: weekdays, entries: entries,
-                                           calendar: boundary.calendar, today: today, taps: taps,
-                                           visible: layout.dropCharts)
+            let data = cardData(boundary: boundary, today: today, goals: goals)
+            let spot = editLayout == nil
+                ? StatsCompanion.spot(pin: pin, report: data.report, weekdays: data.weekdays, entries: entries,
+                                      calendar: boundary.calendar, today: today, taps: taps, visible: layout.dropCharts)
+                : nil
             List {
                 Section {
                     Picker("Period", selection: $period) {
@@ -69,9 +74,10 @@ struct StatsView: View {
 
                 Section {
                     StatTileRow {
-                        StatTile(title: "Avg / day", value: report.averageML.map { Format.volume($0) } ?? "–", symbol: "drop.fill")
-                        StatTile(title: "Goal days", value: "\(report.goalDays)/\(period.days)", symbol: "checkmark.seal.fill")
-                        StatTile(title: "Trend", value: trendText(report.averageChangePercent), symbol: trendSymbol(report.averageChangePercent))
+                        StatTile(title: "Avg / day", value: data.report.averageML.map { Format.volume($0) } ?? "–", symbol: "drop.fill")
+                        StatTile(title: "Goal days", value: "\(data.report.goalDays)/\(period.days)", symbol: "checkmark.seal.fill")
+                        StatTile(title: "Trend", value: trendText(data.report.averageChangePercent),
+                                 symbol: trendSymbol(data.report.averageChangePercent))
                     }
                     .padding(.vertical, 4)
                 } header: {
@@ -81,28 +87,50 @@ struct StatsView: View {
 
                 if let editLayout {
                     Section {
-                        ForEach(editLayout.order) { card in
-                            editRow(card, in: editLayout)
+                        ForEach(Array(editLayout.visible.enumerated()), id: \.element) { index, card in
+                            editCard(card, index: index, data: data, spot: spot)
+                        }
+                        .onMove { from, to in self.editLayout?.move(fromOffsets: from, toOffset: to) }
+                    } header: {
+                        Text("Drag to reorder, − to hide")
+                    }
+                    Section {
+                        AddCardsTray(cards: editLayout.addable) { card in
+                            withAnimation { self.editLayout?.show(card) }
                         }
                     } header: {
-                        Text("Cards")
+                        Text("Add cards")
                     } footer: {
-                        Text("Tap a card to show or hide it.")
+                        Text("🔒 = Premium later. Free for now while the app is being tested.")
                     }
                 } else {
                     ForEach(layout.visible) { card in
-                        cardSection(card, report: report, weekdays: weekdays, spot: spot, goals: goals,
-                                    today: today, boundary: boundary)
+                        if data.hasContent(card) {
+                            Section {
+                                cardContent(card, data: data, spot: spot)
+                                    .contextMenu {
+                                        Button("Edit cards", systemImage: "slider.horizontal.3") { toggleEditing() }
+                                        Button { share(card, data: data) } label: {
+                                            Label("Share as image", systemImage: "square.and.arrow.up")
+                                            Text("Premium later")
+                                        }
+                                    }
+                            } header: {
+                                cardTitle(card)
+                            }
+                        }
                     }
                 }
 
                 Section {
-                    Button(editLayout == nil ? "Edit cards" : "Done", systemImage: editLayout == nil ? "slider.horizontal.3" : "checkmark") {
+                    Button(editLayout == nil ? "Customise" : "Done", systemImage: editLayout == nil ? "slider.horizontal.3" : "checkmark") {
                         toggleEditing()
                     }
+                    .fontWeight(editLayout == nil ? .regular : .semibold)
                     .accessibilityIdentifier("statsEditCards")
                 }
             }
+            .environment(\.editMode, .constant(editLayout == nil ? .inactive : .active))
             .dojoBackground()
             .navigationTitle("Stats")
             .toolbar {
@@ -116,15 +144,45 @@ struct StatsView: View {
                 donutTint = nil
             }
             .overlay {
-                if entries.isEmpty {
+                if entries.isEmpty && editLayout == nil {
                     ContentUnavailableView("No stats yet", systemImage: "chart.bar",
                                            description: Text("Log drinks for a few days to see your trends."))
                 }
+            }
+            .sheet(item: $sharing) { shared in
+                SharedCardSheet(shared: shared)
             }
         }
     }
 
     // MARK: Cards
+
+    private func cardData(boundary: DayBoundary, today: Date, goals: DayGoals) -> StatsCardData {
+        let calendar = boundary.calendar
+        let report = StatsCalculator.report(entries: entries, days: period.days, goals: goals, today: today, boundary: boundary)
+        let previousEnd = calendar.date(byAdding: .day, value: -period.days, to: today) ?? today
+        let previous = StatsCalculator.report(entries: entries, days: period.days, goals: goals, today: previousEnd, boundary: boundary)
+        let start = boundary.interval(forLogicalDay: report.points.first?.day ?? today).start
+        let inPeriod = entries.filter { $0.timestamp >= start }
+        let allSummaries = Summaries.daily(entries: entries, boundary: boundary)
+        let archive = (try? JSONDecoder().decode(DojoArchive.self, from: archiveData)) ?? DojoArchive()
+        let dojo = DojoProgress.stats(recentDays: allSummaries, archive: archive, goals: goals, today: today, calendar: calendar)
+        let factors = Dictionary(dayGoals.map {
+            ($0.dayKey, StatsExtras.DayFactors(goalML: $0.goalML, workoutMinutes: $0.workoutMinutes, workoutML: $0.workoutML,
+                                              maxTempC: $0.maxTempC, heatML: $0.heatML, coldML: $0.coldML))
+        }, uniquingKeysWith: { a, _ in a })
+        return StatsCardData(
+            report: report, previous: previous,
+            weekdays: StatsCalculator.weekdays(report.points, calendar: calendar),
+            entries: inPeriod, allEntries: entries,
+            summaries: allSummaries.filter { $0.day >= (report.points.first?.day ?? today) },
+            previousSummaries: allSummaries.filter {
+                $0.day >= (previous.points.first?.day ?? today) && $0.day < (report.points.first?.day ?? today)
+            },
+            factors: factors, dojo: dojo,
+            rankGoalDays: DojoProgress.rankGoalDays(bestTotal: bestGoalDays, currentTotal: dojo.goalDays, prestigeBase: prestigeBase),
+            goals: goals, boundary: boundary, today: today, days: period.days)
+    }
 
     private func toggleEditing() {
         withAnimation {
@@ -139,101 +197,109 @@ struct StatsView: View {
         }
     }
 
-    /// One card below the summary row. Cards without data draw nothing.
     @ViewBuilder
-    private func cardSection(_ card: StatsCard, report: StatsReport, weekdays: [WeekdayPoint],
-                             spot: StatsCompanion.Spot?, goals: DayGoals, today: Date,
-                             boundary: DayBoundary) -> some View {
+    private func cardTitle(_ card: StatsCard) -> some View {
         switch card {
-        case .daily:
-                    Section {
-                        dailyChart(report, spot: spot, calendar: boundary.calendar)
-                    } header: {
-                        InfoHeader("Daily amount", info: Text("The red mark is that day's own goal."))
-                    }
-        case .weekly:
-            if period == .month {
-                    Section {
-                        weeklyChart(StatsCalculator.weeks(entries: entries, weeks: 8, goals: goals, today: today, boundary: boundary))
-                    } header: {
-                        InfoHeader("Weekly average", info: Text("The red band shows how far your goal moved that week, from lowest to highest."))
-                    }
-            }
-        case .weekday:
-                    if weekdays.count > 1 {
-                        Section {
-                            weekdayChart(weekdays, spot: spot, calendar: boundary.calendar)
-                        } header: {
-                            InfoHeader("By weekday", info: Text(period == .week ? "The red mark is that day's own goal."
-                                                                : "The red band shows your lowest to highest goal on that weekday."))
-                        }
-                    }
-        case .drinkTypes:
-                    if !report.tintTotals.isEmpty {
-                        Section("What you drank") {
-                            drinkTypeChart(report.tintTotals)
-                        }
-                    }
-        case .caffeine:
-                    Section("Caffeine") {
-                        perDayChart(report.points.map { ($0.day, $0.caffeineMg) }, kind: .caffeine, spot: spot,
-                                    calendar: boundary.calendar, color: DrinkTint.coffee.color, unit: "mg",
-                                    trend: report.caffeineTrend)
-                        trendCaption(report.caffeineTrend)
-                        LabeledContent("In total", value: Format.mg(report.totalCaffeineMg))
-                        LabeledContent("Per day with caffeine",
-                                       value: Format.mg(average(report.points.map(\.caffeineMg))))
-                    }
-        case .alcohol:
-                    Section {
-                        perDayChart(report.points.map { ($0.day, $0.standardDrinks) }, kind: .alcohol, spot: spot,
-                                    calendar: boundary.calendar, color: DrinkTint.beer.color, unit: String(localized: "std. drinks"),
-                                    trend: report.alcoholTrend)
-                        trendCaption(report.alcoholTrend)
-                        LabeledContent("Standard drinks in total", value: Format.standardDrinks(report.totalStandardDrinks))
-                        LabeledContent("Days with alcohol",
-                                       value: "\(report.points.filter { $0.standardDrinks > 0 }.count) of \(period.days)")
-                    } header: {
-                        Text("Alcohol")
-                    } footer: {
-                        Text("1 standard drink = 10 g of pure alcohol.")
-                    }
-        case .bestDay:
-                    if let best = report.bestDay, let ml = best.ml {
-                        Section {
-                            LabeledContent("Best day", value: "\(best.day.formatted(.dateTime.weekday(.abbreviated).day().month())) · \(Format.volume(ml))")
-                        }
-                    }
+        case .daily: StatsCardTitle(card: card, info: Text("The red mark is that day's own goal."))
+        case .weekly: StatsCardTitle(card: card, info: Text("The red band shows how far your goal moved that week, from lowest to highest."))
+        case .weekday: StatsCardTitle(card: card, info: Text(period == .week ? "The red mark is that day's own goal."
+                                                             : "The red band shows your lowest to highest goal on that weekday."))
+        case .alcohol: StatsCardTitle(card: card, info: Text("1 standard drink = 10 g of pure alcohol."))
+        default: StatsCardTitle(card: card, info: StatsCardViews.info(card))
         }
     }
 
-    /// Edit mode: every card as one row with a show/hide button; hidden ones dimmed.
-    private func editRow(_ card: StatsCard, in layout: StatsLayout) -> some View {
-        let shown = layout.isVisible(card)
-        return Button {
-            withAnimation { editLayout?.toggle(card) }
-        } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(card.title)
-                        .foregroundStyle(.primary)
-                    if card == .weekly {
-                        Text("Month only")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Spacer()
-                Image(systemName: shown ? "eye" : "eye.slash")
-                    .foregroundStyle(shown ? Color.accentColor : .secondary)
+    /// One card's contents as a single row, so edit mode can drag it as one piece.
+    @ViewBuilder
+    private func cardContent(_ card: StatsCard, data: StatsCardData, spot: StatsCompanion.Spot?) -> some View {
+        let calendar = data.calendar
+        switch card {
+        case .daily:
+            dailyChart(data.report, spot: spot, calendar: calendar)
+        case .weekly:
+            weeklyChart(StatsCalculator.weeks(entries: entries, weeks: 8, goals: data.goals, today: data.today, boundary: data.boundary))
+        case .weekday:
+            weekdayChart(data.weekdays, spot: spot, calendar: calendar)
+        case .drinkTypes:
+            drinkTypeChart(data.report.tintTotals)
+        case .caffeine:
+            VStack(alignment: .leading, spacing: 8) {
+                perDayChart(data.report.points.map { ($0.day, $0.caffeineMg) }, kind: .caffeine, spot: spot,
+                            calendar: calendar, color: DrinkTint.coffee.color, unit: "mg", trend: data.report.caffeineTrend)
+                trendCaption(data.report.caffeineTrend)
+                StackedValue("In total", value: Format.mg(data.report.totalCaffeineMg))
+                StackedValue("Per day with caffeine", value: Format.mg(average(data.report.points.map(\.caffeineMg))))
             }
-            .opacity(shown ? 1 : 0.45)
-            .contentShape(.rect)
+        case .alcohol:
+            VStack(alignment: .leading, spacing: 8) {
+                perDayChart(data.report.points.map { ($0.day, $0.standardDrinks) }, kind: .alcohol, spot: spot,
+                            calendar: calendar, color: DrinkTint.beer.color, unit: String(localized: "std. drinks"),
+                            trend: data.report.alcoholTrend)
+                trendCaption(data.report.alcoholTrend)
+                StackedValue("Standard drinks in total", value: Format.standardDrinks(data.report.totalStandardDrinks))
+                StackedValue("Days with alcohol",
+                             value: String(localized: "\(data.report.points.filter { $0.standardDrinks > 0 }.count) of \(period.days)"))
+            }
+        default:
+            StatsCardViews.content(card, data: data, periodName: period == .week ? String(localized: "Week") : String(localized: "Month"))
         }
-        .tint(.primary)
-        .accessibilityLabel(card.title)
-        .accessibilityValue(shown ? Text("Shown") : Text("Hidden"))
-        .accessibilityHint(shown ? Text("Hides this card") : Text("Shows this card"))
+    }
+
+    /// Edit mode: the real card, jiggling, with − to hide; the list's own handle drags it.
+    private func editCard(_ card: StatsCard, index: Int, data: StatsCardData, spot: StatsCompanion.Spot?) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Button {
+                    withAnimation { editLayout?.hide(card) }
+                } label: {
+                    Image(systemName: "minus.circle.fill")
+                        .font(.title3)
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.white, .red)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text("Hide \(Text(card.title))"))
+                HStack(spacing: 6) {
+                    Text(card.title).font(.headline)
+                    if card.isPremium { PremiumLock() }
+                }
+                if card.isMonthOnly {
+                    Text("Month only").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Group {
+                if card.isMonthOnly && period == .week {
+                    EmptyView()
+                } else if data.hasContent(card) {
+                    cardContent(card, data: data, spot: nil)
+                } else {
+                    Text("Not enough data yet")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+        .scaleEffect(0.96)
+        .modifier(TileWiggle(isActive: !reduceMotion, clockwise: index.isMultiple(of: 2), degrees: 0.5))
+    }
+
+    private func share(_ card: StatsCard, data: StatsCardData) {
+        let content = VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(card.title).font(.headline)
+                Spacer()
+                Text("SipSensei").font(.caption.bold()).foregroundStyle(.secondary)
+            }
+            cardContent(card, data: data, spot: nil)
+        }
+        .padding(20)
+        .frame(width: 360)
+        .background(Color(.systemBackground))
+        let renderer = ImageRenderer(content: content)
+        renderer.scale = displayScale
+        if let image = renderer.uiImage { sharing = SharedCard(image: image, title: card.title) }
     }
 
     // MARK: Charts
@@ -521,20 +587,6 @@ private extension View {
                 }
             }
             .chartYAxisLabel(unit.symbol)
-        }
-    }
-}
-
-extension StatsCard {
-    var title: LocalizedStringKey {
-        switch self {
-        case .daily: "Daily amount"
-        case .weekly: "Weekly average"
-        case .weekday: "By weekday"
-        case .drinkTypes: "What you drank"
-        case .caffeine: "Caffeine"
-        case .alcohol: "Alcohol"
-        case .bestDay: "Best day"
         }
     }
 }

@@ -147,9 +147,9 @@ final class DrinkPaletteTests: XCTestCase {
     func testRenamingABuiltInMakesANamedCopy() {
         let store = PaletteStore(defaults: defaults)
         store.select(.garden)
-        XCTAssertTrue(store.rename(.garden, to: "Forest"))
+        XCTAssertTrue(store.rename(.garden, to: "Meadow"))
         XCTAssertEqual(store.custom.count, 1)
-        XCTAssertEqual(store.active.name, "Forest")
+        XCTAssertEqual(store.active.name, "Meadow")
         XCTAssertFalse(store.active.isPreset)
         XCTAssertEqual(store.active.colors, DrinkPalette.garden.colors)
         XCTAssertEqual(store.all.first { $0.id == DrinkPalette.garden.id }?.name, "Garden", "the built-in stays")
@@ -194,11 +194,11 @@ final class DrinkPaletteTests: XCTestCase {
         XCTAssertEqual(restarted.custom.map(\.name), ["Mono"])
     }
 
-    func testUnknownSelectionOrBrokenSavedDataStartsWithClassic() {
+    func testUnknownSelectionOrBrokenSavedDataStartsWithTheDefault() {
         defaults.set("gone", forKey: SettingsKey.selectedPalette)
         defaults.set("not json", forKey: SettingsKey.customPalettes)
         let store = PaletteStore(defaults: defaults)
-        XCTAssertEqual(store.active.id, DrinkPalette.dojo.id)
+        XCTAssertEqual(store.active.id, DrinkPalette.standard.id)
         XCTAssertTrue(store.custom.isEmpty)
     }
 
@@ -225,5 +225,56 @@ final class DrinkPaletteTests: XCTestCase {
         XCTAssertEqual(Format.lockRingPercent(1.57), "157%")
         XCTAssertEqual(Format.lockRingPercent(9.99), "999%")
         XCTAssertEqual(Format.lockRingPercent(12), "999%")
+    }
+
+    func testNewInstallStartsOnClearSight() {
+        XCTAssertEqual(PaletteStore(defaults: defaults).active, .clearSight)
+    }
+
+    func testNewNaturePalettesPassTheColourBlindCheck() {
+        XCTAssertTrue(DrinkPalette.presets.contains(.forest))
+        XCTAssertTrue(DrinkPalette.presets.contains(.waterfall))
+        for palette in [DrinkPalette.forest, .waterfall] {
+            XCTAssertNil(palette.lookalike(), "\(palette.name) has two drinks closer than ΔE 5")
+        }
+    }
+}
+
+@MainActor
+final class FirstLaunchTests: XCTestCase {
+    private var defaults: UserDefaults!
+
+    override func setUp() {
+        defaults = UserDefaults(suiteName: "FirstLaunchTests")
+        defaults.removePersistentDomain(forName: "FirstLaunchTests")
+    }
+
+    func testFreshInstallGetsTheTutorialAndTheNewDefault() {
+        FirstLaunch.prepare(defaults: defaults)
+        XCTAssertFalse(defaults.bool(forKey: SettingsKey.tutorialSeen))
+        XCTAssertNil(defaults.string(forKey: SettingsKey.selectedPalette), "falls back to Clear Sight")
+    }
+
+    func testExistingInstallKeepsClassicAndSkipsTheTutorial() {
+        defaults.set(true, forKey: SettingsKey.didSeedPresets)
+        FirstLaunch.prepare(defaults: defaults)
+        XCTAssertTrue(defaults.bool(forKey: SettingsKey.tutorialSeen))
+        XCTAssertEqual(defaults.string(forKey: SettingsKey.selectedPalette), DrinkPalette.dojo.id)
+        XCTAssertEqual(PaletteStore(defaults: defaults).active, .dojo)
+    }
+
+    func testAPaletteAlreadyPickedStaysAndItRunsOnlyOnce() {
+        defaults.set(true, forKey: SettingsKey.didSeedPresets)
+        defaults.set(DrinkPalette.garden.id, forKey: SettingsKey.selectedPalette)
+        FirstLaunch.prepare(defaults: defaults)
+        XCTAssertEqual(defaults.string(forKey: SettingsKey.selectedPalette), DrinkPalette.garden.id)
+        // A later launch of a fresh install (presets now seeded) doesn't count as an old one.
+        let fresh = UserDefaults(suiteName: "FirstLaunchTests2")!
+        fresh.removePersistentDomain(forName: "FirstLaunchTests2")
+        FirstLaunch.prepare(defaults: fresh)
+        fresh.set(true, forKey: SettingsKey.didSeedPresets)
+        FirstLaunch.prepare(defaults: fresh)
+        XCTAssertFalse(fresh.bool(forKey: SettingsKey.tutorialSeen))
+        XCTAssertNil(fresh.string(forKey: SettingsKey.selectedPalette))
     }
 }

@@ -42,7 +42,20 @@ nonisolated struct DrinkPalette: Codable, Hashable, Identifiable, Sendable {
         "#4798CC", "#8E6518", "#A99A81", "#FD841F", "#CE555C", "#BED305",
         "#C4DCFB", "#4ACBBE", "#FFC78B", "#87384E", "#8D65A3",
     ])
-    static let presets = [dojo, clearSight, steps, garden]
+    // Forest and Waterfall (6 Nov 2026), same search and scoring as Garden:
+    // colour blind 8.0 and 8.1, normal vision 15.0 and 14.9.
+    static let forest = DrinkPalette(id: "forest", name: String(localized: "Forest"), hex: [
+        "#3F7FA8", "#6D541A", "#728A4E", "#DA8E21", "#A74359", "#87C778",
+        "#DFDAC8", "#1EB6CA", "#F6C619", "#711D31", "#5B4686",
+    ])
+    static let waterfall = DrinkPalette(id: "waterfall", name: String(localized: "Waterfall"), hex: [
+        "#0182D8", "#785B3C", "#7A988F", "#DC9E56", "#DA5F57", "#BAD440",
+        "#B8D3FF", "#17CEC5", "#FFD2A1", "#7D2F67", "#8F66A6",
+    ])
+    /// Clear Sight first: the default since 6 Nov 2026 (Classic fails for colour blindness).
+    static let presets = [clearSight, dojo, steps, garden, forest, waterfall]
+    /// For new installs. Older installs keep Classic (`FirstLaunch`).
+    static let standard = clearSight
 
     var isPreset: Bool { Self.presets.contains { $0.id == id } }
 
@@ -53,6 +66,8 @@ nonisolated struct DrinkPalette: Codable, Hashable, Identifiable, Sendable {
         case Self.clearSight.id: String(localized: "Easiest to tell apart with colour blindness")
         case Self.steps.id: String(localized: "Made for the iPhone's Greyscale filter")
         case Self.garden.id: String(localized: "Soft, natural tones")
+        case Self.forest.id: String(localized: "Moss, bark and berries")
+        case Self.waterfall.id: String(localized: "Blues, mist and stone")
         default: String(localized: "Your palette")
         }
     }
@@ -118,7 +133,7 @@ final class PaletteStore {
     /// UI tests swap this for one using their separate settings.
     static var shared = PaletteStore(defaults: .standard)
 
-    private(set) var active: DrinkPalette = .dojo
+    private(set) var active: DrinkPalette = .standard
     private(set) var custom: [DrinkPalette] = []
     private(set) var colors: [DrinkTint: Color] = [:]
     /// For drink icons: the same colours, made darker in light mode or lighter in dark
@@ -145,7 +160,7 @@ final class PaletteStore {
         custom = saved.map { $0.withoutLookalikes() }
         if custom != saved { saveCustom() }
         let selected = defaults.string(forKey: SettingsKey.selectedPalette)
-        show(all.first { $0.id == selected } ?? .dojo)
+        show(all.first { $0.id == selected } ?? .standard)
     }
 
     func select(_ palette: DrinkPalette) {
