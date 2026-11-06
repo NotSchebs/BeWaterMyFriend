@@ -37,6 +37,18 @@ struct StatsView: View {
     @State private var donutTint: DrinkTint?
     /// Separate from `taps`, so the drop on the bar charts doesn't gulp too.
     @State private var donutTaps = 0
+    /// The card with the drop (6 Nov 2026): a tapped one, else the topmost in view.
+    /// One drop for the whole screen; `StatsCompanion.activeCard` decides.
+    @State private var activeCard: StatsCard?
+    @State private var tappedCard: StatsCard?
+    /// Cards (almost) fully on screen, so his spot on the heading is visible.
+    /// Changes only when one comes or goes.
+    @State private var inView: Set<StatsCard> = []
+    /// Taps on cards without a chart: a little gulp.
+    @State private var cardTaps = 0
+    /// A tap wins for a moment even if the list briefly reports the card as
+    /// leaving (its layout changes when the bubble appears).
+    @State private var tappedAt = Date.distantPast
 
     /// Room above a chart for the drop's speech bubble; grows with the text size.
     @ScaledMetric(relativeTo: .footnote) private var bubbleSpace: CGFloat = 64
@@ -59,9 +71,14 @@ struct StatsView: View {
             let today = boundary.logicalDay(for: .now)
             let goals = DayGoals.make(rows: dayGoals, todayGoal: goalML, today: today, calendar: boundary.calendar)
             let data = cardData(boundary: boundary, today: today, goals: goals)
+            let weeks = layout.visible.contains(.weekly) && period == .month
+                ? StatsCalculator.weeks(entries: entries, weeks: 8, goals: data.goals, today: data.today, boundary: data.boundary)
+                : []
+            let chart = activeCard.flatMap { data.hasContent($0) ? $0.dropChart : nil }
             let spot = editLayout == nil
-                ? StatsCompanion.spot(pin: pin, report: data.report, weekdays: data.weekdays, entries: entries,
-                                      calendar: boundary.calendar, today: today, taps: taps, visible: layout.dropCharts)
+                ? chart.flatMap { StatsCompanion.cardSpot(chart: $0, pin: pin, report: data.report, weekdays: data.weekdays,
+                                                          weeks: weeks, entries: entries, calendar: boundary.calendar,
+                                                          today: today, taps: taps) }
                 : nil
             List {
                 Section {
@@ -106,9 +123,13 @@ struct StatsView: View {
                     }
                 } else {
                     ForEach(layout.visible) { card in
-                        if data.hasContent(card) {
+                        if !(card.isMonthOnly && period == .week) {
                             Section {
-                                cardContent(card, data: data, spot: spot)
+                                cardWithDrop(card, data: data, spot: spot, weeks: weeks)
+                                    .onScrollVisibilityChange(threshold: 0.9) { visible in
+                                        if visible { inView.insert(card) } else { inView.remove(card) }
+                                        updateActiveCard()
+                                    }
                                     .contextMenu {
                                         Button("Edit cards", systemImage: "slider.horizontal.3") { toggleEditing() }
                                         Button { share(card, data: data) } label: {
@@ -117,7 +138,7 @@ struct StatsView: View {
                                         }
                                     }
                             } header: {
-                                cardTitle(card)
+                                cardHeader(card, data: data)
                             }
                         }
                     }
@@ -198,6 +219,28 @@ struct StatsView: View {
         }
     }
 
+    /// The heading, with the drop's pose standing on the card's top edge at the
+    /// right when this card has him and he isn't on a bar or in the donut. An
+    /// overlay, so nothing moves when he comes or goes.
+    private func cardHeader(_ card: StatsCard, data: StatsCardData) -> some View {
+        let hasContent = data.hasContent(card)
+        let showsPose = activeCard == card
+            && (!hasContent || (card.dropChart == nil && !(card == .drinkTypes && donutTint != nil)))
+        return cardTitle(card)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .bottomTrailing) {
+                if showsPose {
+                    StatsCardDrop(pose: StatsCompanion.pose(for: card, hasContent: hasContent),
+                                  belt: Belt.belt(forGoalDays: max(bestGoalDays - prestigeBase, 0)),
+                                  progress: card == .waterShare ? (StatsExtras.waterShare(entries: data.entries) ?? 0) : 0.7,
+                                  reaction: reduceMotion ? 0 : cardTaps)
+                        .offset(y: 8)
+                        .allowsHitTesting(false)
+                        .transition(reduceMotion ? .opacity : .scale(scale: 0.4, anchor: .bottom).combined(with: .opacity))
+                }
+            }
+    }
+
     @ViewBuilder
     private func cardTitle(_ card: StatsCard) -> some View {
         switch card {
@@ -212,13 +255,16 @@ struct StatsView: View {
 
     /// One card's contents as a single row, so edit mode can drag it as one piece.
     @ViewBuilder
-    private func cardContent(_ card: StatsCard, data: StatsCardData, spot: StatsCompanion.Spot?) -> some View {
+    private func cardContent(_ card: StatsCard, data: StatsCardData, spot: StatsCompanion.Spot?,
+                             weeks: [WeekPoint] = []) -> some View {
         let calendar = data.calendar
         switch card {
         case .daily:
             dailyChart(data.report, spot: spot, calendar: calendar)
         case .weekly:
-            weeklyChart(StatsCalculator.weeks(entries: entries, weeks: 8, goals: data.goals, today: data.today, boundary: data.boundary))
+            weeklyChart(weeks.isEmpty ? StatsCalculator.weeks(entries: entries, weeks: 8, goals: data.goals, today: data.today,
+                                                              boundary: data.boundary) : weeks,
+                        spot: spot, calendar: calendar)
         case .weekday:
             weekdayChart(data.weekdays, spot: spot, calendar: calendar)
         case .drinkTypes:
@@ -335,12 +381,13 @@ struct StatsView: View {
         }
         .frame(height: 200)
         .padding(.vertical, 6)
-        .padding(.top, spot?.chart == .daily ? bubbleSpace : 0)
+        .padding(.top, spot?.chart == .daily && pin != nil ? bubbleSpace : 0)
         .accessibilityLabel("Daily amounts against each day's own goal")
     }
 
-    private func weeklyChart(_ weeks: [WeekPoint]) -> some View {
-        Chart {
+    private func weeklyChart(_ weeks: [WeekPoint], spot: StatsCompanion.Spot?, calendar: Calendar) -> some View {
+        let top = weeks.flatMap { [$0.averageML ?? 0, $0.goalRange?.upperBound ?? 0] }.max() ?? 0
+        return Chart {
             ForEach(weeks) { week in
                 if let range = week.goalRange {
                     // At least a thin mark: a week with one goal has no height of its own.
@@ -367,9 +414,28 @@ struct StatsView: View {
         .chartXAxis {
             AxisMarks(values: .stride(by: .weekOfYear, count: 2)) { _ in AxisValueLabel(format: .dateTime.day().month(.abbreviated)) }
         }
-        .volumeYAxis(top: weeks.flatMap { [$0.averageML ?? 0, $0.goalRange?.upperBound ?? 0] }.max() ?? 0)
+        .chartYScale(domain: 0...(max(top, 1) * 1.35))
+        .volumeYAxis(top: max(top, 1) * 1.35)
+        .chartOverlay { proxy in
+            GeometryReader { geo in
+                let plot = proxy.plotFrame.map { geo[$0] } ?? CGRect(origin: .zero, size: geo.size)
+                Rectangle().fill(.clear).contentShape(.rect)
+                    .onTapGesture { location in
+                        guard let date = proxy.value(atX: location.x - plot.minX, as: Date.self),
+                              let week = weeks.last(where: { $0.weekStart <= date }) else { return }
+                        tapped(StatsCompanion.Pin(chart: .weekly, day: week.weekStart))
+                    }
+                if let spot, spot.chart == .weekly, let day = spot.day,
+                   let week = weeks.first(where: { calendar.isDate($0.weekStart, inSameDayAs: day) }),
+                   let px = proxy.position(forX: calendar.date(byAdding: .hour, value: 84, to: day) ?? day),
+                   let py = proxy.position(forY: week.averageML ?? 0) {
+                    dropAndBubble(spot, x: plot.minX + px, y: plot.minY + py - 12, width: geo.size.width)
+                }
+            }
+        }
         .frame(height: 180)
         .padding(.vertical, 6)
+        .padding(.top, spot?.chart == .weekly && pin != nil ? bubbleSpace : 0)
     }
 
     private func weekdayChart(_ points: [WeekdayPoint], spot: StatsCompanion.Spot?, calendar: Calendar) -> some View {
@@ -410,7 +476,7 @@ struct StatsView: View {
         }
         .frame(height: 160)
         .padding(.vertical, 6)
-        .padding(.top, spot?.chart == .weekday ? bubbleSpace : 0)
+        .padding(.top, spot?.chart == .weekday && pin != nil ? bubbleSpace : 0)
     }
 
     /// Tapping a slice puts the drop in the middle of the donut, filled with that
@@ -464,6 +530,8 @@ struct StatsView: View {
             if let hit, hit != donutTint {
                 donutTint = hit
                 donutTaps += 1
+                tappedCard = .drinkTypes
+                activeCard = .drinkTypes
             } else {
                 donutTint = nil
             }
@@ -497,7 +565,7 @@ struct StatsView: View {
         }
         .frame(height: 110)
         .padding(.vertical, 6)
-        .padding(.top, spot?.chart == kind ? bubbleSpace : 0)
+        .padding(.top, spot?.chart == kind && pin != nil ? bubbleSpace : 0)
     }
 
     @ViewBuilder
@@ -533,23 +601,81 @@ struct StatsView: View {
     /// The drop standing on top of a bar, its bubble above the chart pointing at it.
     @ViewBuilder
     private func dropAndBubble(_ spot: StatsCompanion.Spot, x: CGFloat, y: CGFloat, width: CGFloat) -> some View {
-        SpeechBubble(text: spot.text, tailEdge: .bottom, tailX: x)
-            .frame(width: width, alignment: .leading)
-            .frame(height: bubbleSpace - 4, alignment: .bottom)
-            .offset(y: -bubbleSpace)
-            .animation(.snappy(duration: 0.25), value: spot.text)
+        // He only talks after a tap: a bubble needs room above the chart, and making
+        // room while scrolling would shift the list under the finger.
+        if pin != nil {
+            SpeechBubble(text: spot.text, tailEdge: .bottom, tailX: x)
+                .frame(width: width, alignment: .leading)
+                .frame(height: bubbleSpace - 4, alignment: .bottom)
+                .offset(y: -bubbleSpace)
+                .animation(.snappy(duration: 0.25), value: spot.text)
+        }
         NinjaDrop(progress: spot.progress, belt: Belt.belt(forGoalDays: max(bestGoalDays - prestigeBase, 0)),
-                  mood: spot.mood, reaction: taps, animated: false)
+                  mood: spot.mood, reaction: reduceMotion ? 0 : taps, animated: false,
+                  face: spot.chart == .alcohol ? .worried : .auto)
             .frame(width: 26, height: 34)
             .position(x: x, y: y - 18)
-            // The hop from bar to bar.
-            .animation(.spring(duration: 0.4, bounce: 0.45), value: x)
+            // The hop from bar to bar; with Reduce Motion he's simply there.
+            .animation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.45), value: x)
             .allowsHitTesting(false)
     }
 
     private func tapped(_ newPin: StatsCompanion.Pin) {
         taps += 1
         pin = newPin
+        if let card = StatsCard.allCases.first(where: { $0.dropChart == newPin.chart }) { select(card) }
+    }
+
+    // MARK: One drop, many cards
+
+    /// A card tapped anywhere: the drop goes there (and stays while it's in view).
+    private func select(_ card: StatsCard) {
+        // A tapped card is on screen, even if the list hasn't said so yet.
+        inView.insert(card)
+        tappedCard = card
+        tappedAt = .now
+        updateActiveCard()
+    }
+
+    private func updateActiveCard() {
+        var onScreen = layout.visible.filter { inView.contains($0) }
+        if let tappedCard, Date.now.timeIntervalSince(tappedAt) < 1, !onScreen.contains(tappedCard) {
+            onScreen.insert(tappedCard, at: 0)
+        }
+        let next = StatsCompanion.activeCard(current: activeCard, inView: onScreen, tapped: tappedCard)
+        if tappedCard != nil, tappedCard != next { tappedCard = nil }
+        guard next != activeCard else { return }
+        // A hop between cards; with Reduce Motion he just changes pose in place.
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.35)) {
+            if next != .drinkTypes { donutTint = nil }
+            if next?.dropChart != pin?.chart { pin = nil }
+            activeCard = next
+        }
+    }
+
+    /// The card's contents with the drop: on a bar (charts), in the donut, or in a
+    /// pose at the card's top corner. Empty cards say so, and he sleeps on them.
+    @ViewBuilder
+    private func cardWithDrop(_ card: StatsCard, data: StatsCardData, spot: StatsCompanion.Spot?,
+                              weeks: [WeekPoint]) -> some View {
+        let hasContent = data.hasContent(card)
+        Group {
+            if hasContent {
+                cardContent(card, data: data, spot: spot, weeks: weeks)
+            } else {
+                Text("Not enough data yet")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+        }
+        .contentShape(.rect)
+        .simultaneousGesture(TapGesture().onEnded {
+            // Bar charts and the donut handle their own taps (and select the card).
+            guard card.dropChart == nil || !hasContent else { return }
+            cardTaps += 1
+            select(card)
+        })
     }
 
     /// Average over days where the value isn't zero.

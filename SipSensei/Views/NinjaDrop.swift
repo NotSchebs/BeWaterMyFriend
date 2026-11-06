@@ -17,6 +17,10 @@ struct NinjaDrop: View {
     var reaction: Int = 0
     /// Off for small static drops (History, Stats): no repeating motion, no CPU.
     var animated: Bool = true
+    /// A face for the Stats cards' poses; `.auto` follows the mood and progress.
+    var face: Face = .auto
+
+    enum Face { case auto, asleep, worried, proud }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Flips once when the view appears; every repeating animation runs off it.
@@ -134,7 +138,13 @@ struct NinjaDrop: View {
     }
 
     private var eyeStyle: Eye.Style {
-        switch mood {
+        switch face {
+        case .asleep: return .closed
+        case .worried: return .worried
+        case .proud: return .happy
+        case .auto: break
+        }
+        return switch mood {
         case .hyper: .wide
         case .tipsy: .sleepy
         case .drunk: .dizzy
@@ -238,7 +248,7 @@ nonisolated struct WaveCrest: Shape {
 }
 
 private struct Eye: View {
-    enum Style { case focused, happy, wide, sleepy, dizzy }
+    enum Style { case focused, happy, wide, sleepy, dizzy, closed, worried }
     var style: Style
     var mirrored = false
     var color: Color = .white
@@ -263,6 +273,15 @@ private struct Eye: View {
             Capsule()
                 .fill(color)
                 .rotationEffect(.degrees(mirrored ? -10 : 10))
+        case .closed:
+            // Asleep: a thin line.
+            Capsule().fill(color).scaleEffect(x: 1, y: 0.18).offset(y: 2)
+        case .worried:
+            // Inner ends raised, the opposite of the focused slant.
+            Capsule()
+                .fill(color)
+                .scaleEffect(x: 1, y: 0.7)
+                .rotationEffect(.degrees(mirrored ? 16 : -16))
         }
     }
 }

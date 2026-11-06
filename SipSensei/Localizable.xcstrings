@@ -21222,6 +21222,90 @@
         }
       }
     },
+    "Week of %@: %@ a day. Goal reached %lld/%lld." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche vom %1$@: %2$@ pro Tag. Ziel erreicht %3$lld/%4$lld."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche vom %1$@: %2$@ pro Tag. Ziel erreicht %3$lld/%4$lld."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaine du %1$@ : %2$@ par jour. Objectif atteint %3$lld/%4$lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semana del %1$@: %2$@ al día. Meta alcanzada %3$lld/%4$lld."
+          }
+        }
+      }
+    },
+    "Week of %@: %@ a day. Steady training." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche vom %1$@: %2$@ pro Tag. Stetiges Training."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche vom %1$@: %2$@ pro Tag. Stetiges Training."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaine du %1$@ : %2$@ par jour. Entraînement régulier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semana del %1$@: %2$@ al día. Entrenamiento constante."
+          }
+        }
+      }
+    },
+    "Week of %@: %@ on average, %lld/%lld goal days." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche vom %1$@: im Schnitt %2$@, %3$lld/%4$lld Zieltage."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche vom %1$@: im Schnitt %2$@, %3$lld/%4$lld Zieltage."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaine du %1$@ : %2$@ en moyenne, %3$lld/%4$lld jours d'objectif."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semana del %1$@: %2$@ de media, %3$lld/%4$lld días de meta."
+          }
+        }
+      }
+    },
     "Weekday" : {
       "localizations" : {
         "de" : {

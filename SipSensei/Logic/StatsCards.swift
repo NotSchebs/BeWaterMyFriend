@@ -27,6 +27,7 @@ enum StatsCard: String, CaseIterable, Identifiable {
     var dropChart: StatsCompanion.Chart? {
         switch self {
         case .daily: .daily
+        case .weekly: .weekly
         case .weekday: .weekday
         case .caffeine: .caffeine
         case .alcohol: .alcohol

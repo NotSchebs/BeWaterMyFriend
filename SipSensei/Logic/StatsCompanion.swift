@@ -5,9 +5,9 @@ import Foundation
 /// StatsView only draws what this decides. There's only ever one drop: on the
 /// bar the user tapped, or else on the spot the insight sentence is about.
 enum StatsCompanion {
-    enum Chart: Hashable, CaseIterable { case daily, weekday, caffeine, alcohol }
+    enum Chart: Hashable, CaseIterable { case daily, weekly, weekday, caffeine, alcohol }
 
-    /// A bar the drop stands on: a day (daily, caffeine, alcohol) or a weekday.
+    /// A bar the drop stands on: a day (daily, caffeine, alcohol), a week's first day (weekly) or a weekday.
     struct Pin: Equatable {
         var chart: Chart
         var day: Date?
@@ -69,6 +69,101 @@ enum StatsCompanion {
         return Spot(chart: pin.chart, day: point.day, text: text ?? line,
                     mood: CompanionLogic.dayMood(standardDrinks: point.standardDrinks, caffeineMg: point.caffeineMg),
                     progress: point.goalML > 0 ? (point.ml ?? 0) / point.goalML : 0)
+    }
+
+    // MARK: One drop for every card (6 Nov 2026)
+
+    /// What the drop does on a card that isn't about one bar.
+    enum Pose: Equatable, Sendable {
+        case calm, jittery, concerned, peekWithCup, proud, asleep, studying, flexing, sweating, relaxed, sprinting
+    }
+
+    /// The card with the drop. A tapped card wins while it's in view. Otherwise he
+    /// stays on his card as long as it's in view (no jumping back and forth while
+    /// scrolling) and only then moves to the topmost card in view.
+    /// `inView`: the cards on screen, in layout order.
+    static func activeCard(current: StatsCard?, inView: [StatsCard], tapped: StatsCard?) -> StatsCard? {
+        if let tapped, inView.contains(tapped) { return tapped }
+        if let current, inView.contains(current) { return current }
+        return inView.first
+    }
+
+    /// His pose on a card. Bar charts use it for his face on the bar (caffeine
+    /// jittery, alcohol concerned); cards without data put him to sleep.
+    static func pose(for card: StatsCard, hasContent: Bool) -> Pose {
+        guard hasContent else { return .asleep }
+        switch card {
+        case .daily, .weekly, .weekday, .waterShare: return .calm
+        case .caffeine, .lastCaffeine, .caffeineLeft: return .jittery
+        case .alcohol: return .concerned
+        case .drinkTypes, .drinkCount: return .peekWithCup
+        case .bestDay, .streak, .belt, .alcoholFree: return .proud
+        case .timeOfDay, .firstLast, .calendar, .year, .nutrients, .goalChanges, .compare, .custom: return .studying
+        case .workouts: return .flexing
+        case .temperature: return .sweating
+        case .weekend: return .relaxed
+        case .pace: return .sprinting
+        }
+    }
+
+    /// Where he stands on one bar chart: the tapped bar, else the insight's spot
+    /// if it's about this chart, else a default (By weekday: always the best day; Caffeine
+    /// and Alcohol: the day with the most; Daily and Weekly: the latest with data).
+    static func cardSpot(chart: Chart, pin: Pin?, report: StatsReport, weekdays: [WeekdayPoint], weeks: [WeekPoint],
+                         entries: [DrinkEntry], calendar: Calendar, today: Date, taps: Int) -> Spot? {
+        if chart == .weekly {
+            let target = pin?.chart == .weekly ? pin?.day : weeks.last(where: { $0.averageML != nil })?.weekStart
+            guard let target, let week = weeks.first(where: { calendar.isDate($0.weekStart, inSameDayAs: target) }),
+                  let avg = week.averageML else { return nil }
+            let goal = week.goalRange.map { ($0.lowerBound + $0.upperBound) / 2 } ?? 0
+            return Spot(chart: .weekly, day: week.weekStart,
+                        text: CompanionLines.statsWeek(ml: avg, goalDays: week.goalDays, loggedDays: week.loggedDays,
+                                                       weekText: week.weekStart.formatted(.dateTime.day().month()), seed: taps),
+                        mood: .calm, progress: goal > 0 ? avg / goal : 0)
+        }
+        var target: Pin?
+        var text: String?
+        if let pin, pin.chart == chart {
+            target = pin
+        } else if chart != .weekday, let insight = StatsInsight.make(report: report, entries: entries, calendar: calendar,
+                                                  seed: CompanionLines.daySeed(today, calendar: calendar)) {
+            let insightPin: Pin = switch insight.target {
+            case .daily(let day): Pin(chart: .daily, day: day)
+            case .weekday(let weekday): Pin(chart: .weekday, weekday: weekday)
+            case .caffeine(let day): Pin(chart: .caffeine, day: day)
+            }
+            if insightPin.chart == chart { target = insightPin; text = insight.text }
+        }
+        if target == nil {
+            switch chart {
+            case .weekday:
+                let best = weekdays.max { ($0.averageGoalML > 0 ? $0.averageML / $0.averageGoalML : 0)
+                                        < ($1.averageGoalML > 0 ? $1.averageML / $1.averageGoalML : 0) }
+                target = best.map { Pin(chart: .weekday, weekday: $0.weekday) }
+            case .caffeine:
+                target = report.points.filter { $0.caffeineMg > 0 }.max { $0.caffeineMg < $1.caffeineMg }
+                    .map { Pin(chart: .caffeine, day: $0.day) }
+            case .alcohol:
+                target = report.points.filter { $0.standardDrinks > 0 }.max { $0.standardDrinks < $1.standardDrinks }
+                    .map { Pin(chart: .alcohol, day: $0.day) }
+            default:
+                break
+            }
+            // Daily (and caffeine/alcohol without any): the latest day with drinks.
+            if target == nil, let latest = report.points.last(where: { $0.ml != nil }) {
+                target = Pin(chart: chart, day: latest.day)
+            }
+        }
+        guard let target, var spot = spot(for: target, text: text, report: report, weekdays: weekdays,
+                                           calendar: calendar, seed: taps) else { return nil }
+        // The card's own face: jittery for caffeine; on the Alcohol card never tipsy or
+        // drunk, so drinking never looks like fun (the worried face is drawn by the view).
+        switch chart {
+        case .caffeine: spot.mood = .hyper
+        case .alcohol: spot.mood = .calm
+        default: break
+        }
+        return spot
     }
 
     /// Which donut slice a tap hit: the angle from 12 o'clock, clockwise (the
