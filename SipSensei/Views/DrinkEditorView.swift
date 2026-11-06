@@ -147,6 +147,13 @@ struct DrinkEditorView: View {
                             Text(volumeUnit.symbol).foregroundStyle(.secondary)
                         }
                     }
+                    if draft.category.usuallyHasCaffeine {
+                        NutrientField(nutrient: .caffeine,
+                                      value: $draft.nutrientsPer100ml[.caffeine],
+                                      base: draft.nutrientBase,
+                                      baseUnit: draft.category.isPowderMix ? "g" : "ml")
+                            .accessibilityIdentifier("caffeineField")
+                    }
                     if !mode.isPreset {
                         DatePicker("Time", selection: $draft.timestamp, in: timeRange)
                     }
@@ -242,7 +249,10 @@ struct DrinkEditorView: View {
         ForEach(Nutrient.Group.allCases, id: \.self) { group in
             Section {
                 DisclosureGroup(group.title) {
-                    ForEach(Nutrient.allCases.filter { $0.group == group }) { nutrient in
+                    // Caffeine is already up top for coffee, tea and the like.
+                    ForEach(Nutrient.allCases.filter {
+                        $0.group == group && !($0 == .caffeine && draft.category.usuallyHasCaffeine)
+                    }) { nutrient in
                         NutrientField(nutrient: nutrient,
                                       value: $draft.nutrientsPer100ml[nutrient],
                                       base: draft.nutrientBase,

@@ -80,6 +80,15 @@ nonisolated enum DrinkCategory: String, Codable, CaseIterable, Identifiable, Sen
     var typicalPowderGrams: Double { self == .proteinShake ? 30 : 8 }
     var typicalLiquidML: Double { self == .proteinShake ? 300 : 500 }
 
+    /// Types that usually contain caffeine: the editor asks for it right
+    /// under the amount. Others still have it among the nutrients.
+    var usuallyHasCaffeine: Bool {
+        switch self {
+        case .coffee, .tea, .energyDrink, .softDrink: true
+        default: false
+        }
+    }
+
     var isAlcoholic: Bool {
         switch self {
         case .beer, .wine, .spirits, .cocktail: true

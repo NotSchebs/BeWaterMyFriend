@@ -49,6 +49,14 @@ final class ModelTests: XCTestCase {
         XCTAssertNil(draft.makeEntry().alcoholPercent)
     }
 
+    /// The editor shows caffeine right under the amount only for these types.
+    func testUsuallyHasCaffeine() {
+        let caffeinated: Set<DrinkCategory> = [.coffee, .tea, .energyDrink, .softDrink]
+        for category in DrinkCategory.allCases {
+            XCTAssertEqual(category.usuallyHasCaffeine, caffeinated.contains(category), "\(category)")
+        }
+    }
+
     func testDraftTrimsAndValidatesName() {
         var draft = DrinkDraft()
         draft.name = "   "
