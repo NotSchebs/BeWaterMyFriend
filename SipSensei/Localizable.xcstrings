@@ -4017,6 +4017,62 @@
         }
       }
     },
+    "A basic estimate for an average adult. It gets more accurate with Apple Health connected." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine grobe Schätzung für eine durchschnittliche erwachsene Person. Mit Apple Health wird sie genauer."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine grobe Schätzung für eine durchschnittliche erwachsene Person. Mit Apple Health wird sie genauer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une estimation de base pour un adulte moyen. Elle devient plus précise avec Apple Santé."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una estimación básica para un adulto medio. Es más precisa con Apple Salud conectado."
+          }
+        }
+      }
+    },
+    "A fixed number you set yourself." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine feste Zahl, die du selbst wählst."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine feste Zahl, die du selbst wählst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nombre fixe que tu choisis toi-même."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un número fijo que eliges tú."
+          }
+        }
+      }
+    },
     "A gentle nudge if you forget, only between the times you choose." : {
       "localizations" : {
         "de" : {
@@ -7247,6 +7303,34 @@
         }
       }
     },
+    "Connect Apple Health" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health verbinden"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health verbinden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecter Apple Santé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar Apple Salud"
+          }
+        }
+      }
+    },
     "Continue" : {
       "localizations" : {
         "de" : {
@@ -9903,6 +9987,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Viene de la meta sugerida: entrenamientos de Apple Salud, temperatura del tiempo. Con una meta manual no hay nada que mostrar."
+          }
+        }
+      }
+    },
+    "From your weight and workouts in Apple Health. Updates by itself." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus deinem Gewicht und deinen Trainings in Apple Health. Passt sich selbst an."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus deinem Gewicht und deinen Trainings in Apple Health. Passt sich selbst an."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'après ton poids et tes entraînements dans Apple Santé. Se met à jour tout seul."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según tu peso y tus entrenamientos en Apple Salud. Se actualiza solo."
           }
         }
       }
@@ -14135,34 +14247,6 @@
         }
       }
     },
-    "Or let the app suggest one from your weight, workouts and the weather: Settings › Goal." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oder lass dir eines aus Gewicht, Training und Wetter vorschlagen: Einstellungen › Ziel."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oder lass dir eines aus Gewicht, Training und Wetter vorschlagen: Einstellungen › Ziel."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ou laisse l'app en proposer un selon ton poids, tes entraînements et la météo : Réglages › Objectif."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O deja que la app te sugiera una según tu peso, entrenamientos y el tiempo: Ajustes › Meta."
-          }
-        }
-      }
-    },
     "Orange belt" : {
       "localizations" : {
         "de" : {
@@ -14639,30 +14723,30 @@
         }
       }
     },
-    "Pick a number to start with. You can change it any time." : {
+    "Pick one. You can change it any time in Settings › Goal." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähl eine Zahl für den Anfang. Du kannst sie jederzeit ändern."
+            "value" : "Wähle eins. Du kannst es jederzeit unter Einstellungen › Ziel ändern."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähl eine Zahl für den Anfang. Du kannst sie jederzeit ändern."
+            "value" : "Wähle eins. Du kannst es jederzeit unter Einstellungen › Ziel ändern."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisis un nombre pour commencer. Tu peux le changer à tout moment."
+            "value" : "Choisis-en un. Tu peux le changer à tout moment dans Réglages › Objectif."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige un número para empezar. Puedes cambiarlo cuando quieras."
+            "value" : "Elige uno. Puedes cambiarlo cuando quieras en Ajustes › Meta."
           }
         }
       }
@@ -15335,6 +15419,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rápidos"
+          }
+        }
+      }
+    },
+    "Recommended" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empfohlen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empfohlen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommandé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recomendado"
           }
         }
       }
@@ -18198,6 +18310,34 @@
         }
       }
     },
+    "To suggest a goal that fits you, SipSensei reads your weight and today's workouts from Apple Health. It never leaves your iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damit SipSensei dir ein passendes Ziel vorschlagen kann, liest es dein Gewicht und die heutigen Trainings aus Apple Health. Das verlässt dein iPhone nie."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damit SipSensei dir ein passendes Ziel vorschlagen kann, liest es dein Gewicht und die heutigen Trainings aus Apple Health. Das verlässt dein iPhone nie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour te proposer un objectif adapté, SipSensei lit ton poids et tes entraînements du jour dans Apple Santé. Rien ne quitte ton iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para sugerirte una meta a tu medida, SipSensei lee tu peso y los entrenamientos de hoy en Apple Salud. Nada sale de tu iPhone."
+          }
+        }
+      }
+    },
     "Today" : {
       "localizations" : {
         "de" : {
@@ -21036,30 +21176,30 @@
         }
       }
     },
-    "Your drinks show up in Health, and a suggested goal can use your weight and workouts." : {
+    "Your drinks show up in Apple Health too." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Getränke erscheinen in Health, und ein vorgeschlagenes Ziel kann dein Gewicht und Training nutzen."
+            "value" : "Deine Getränke erscheinen auch in Apple Health."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Getränke erscheinen in Health, und ein vorgeschlagenes Ziel kann dein Gewicht und Training nutzen."
+            "value" : "Deine Getränke erscheinen auch in Apple Health."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tes boissons apparaissent dans Santé, et un objectif suggéré peut utiliser ton poids et tes entraînements."
+            "value" : "Tes boissons apparaissent aussi dans Apple Santé."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus bebidas aparecen en Salud, y una meta sugerida puede usar tu peso y entrenamientos."
+            "value" : "Tus bebidas aparecen también en Apple Salud."
           }
         }
       }

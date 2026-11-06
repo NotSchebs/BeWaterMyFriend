@@ -132,27 +132,158 @@ private struct LoggingStep: View {
     }
 }
 
+/// Health is asked right before the goal options, with its reason, so the
+/// suggestion can be shown at once. Without Health (or "Not now") the suggestion
+/// is a basic estimate and says so. Choosing a card stores it (`GoalSetup`).
 private struct GoalStep: View {
+    private enum Stage { case askHealth, loading, choose }
+    private enum Choice { case suggested, manual }
+
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var stage: Stage
+    @State private var suggestion: GoalSetup.Suggestion?
+    @State private var choice = Choice.suggested
+    @State private var manualML = SettingsDefault.dailyGoalML
+
+    private let reader = HealthReader.shared
+    private var defaults: UserDefaults { AppEnvironment.isUITest ? AppEnvironment.testDefaults : .standard }
+
+    init() {
+        // UI tests never touch Health; neither do devices without it.
+        let canAsk = HealthReader.shared.isAvailable && !AppEnvironment.isUITest
+        _stage = State(initialValue: canAsk ? .askHealth : .choose)
+    }
 
     var body: some View {
-        Image(systemName: "target")
-            .font(.system(size: 56))
-            .foregroundStyle(Color.accentColor)
-            .accessibilityHidden(true)
-        StepText(title: "Your goal",
-                 text: "Pick a number to start with. You can change it any time.")
-        Stepper(value: volumeBinding($goalML, mlStep: 250), in: volumeStepperRange(500...GoalCalculator.maximumManualML),
-                step: UnitStore.shared.unit.step(forML: 250)) {
-            StackedValue("Daily goal", value: Format.volume(goalML))
+        switch stage {
+        case .askHealth: healthQuestion
+        case .loading: ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+        case .choose: options.onAppear { if suggestion == nil { load(withHealth: false) } }
         }
-        .padding()
-        .background(.background.secondary, in: .rect(cornerRadius: 14))
-        .accessibilityIdentifier("tutorialGoal")
-        Text("Or let the app suggest one from your weight, workouts and the weather: Settings › Goal.")
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
+    }
+
+    private var healthQuestion: some View {
+        Group {
+            Image(systemName: "heart.text.square.fill")
+                .font(.system(size: 56))
+                .foregroundStyle(.pink)
+                .accessibilityHidden(true)
+            StepText(title: "Your goal",
+                     text: "To suggest a goal that fits you, SipSensei reads your weight and today's workouts from Apple Health. It never leaves your iPhone.")
+            VStack(spacing: 10) {
+                Button {
+                    Task {
+                        stage = .loading
+                        await reader.requestReadAccess(weight: true, workouts: true)
+                        load(withHealth: true)
+                    }
+                } label: {
+                    Label("Connect Apple Health", systemImage: "heart.fill").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .accessibilityIdentifier("tutorialConnectHealth")
+                Button("Not now") { load(withHealth: false) }
+                    .accessibilityIdentifier("tutorialHealthNotNow")
+            }
+        }
+    }
+
+    private var options: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        return Group {
+            StepText(title: "Your goal", text: "Pick one. You can change it any time in Settings › Goal.")
+            layout {
+                card(.suggested) {
+                    Text("Recommended")
+                        .font(.caption2.bold())
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Color.accentColor.opacity(0.18), in: .capsule)
+                        .foregroundStyle(Color.accentColor)
+                    Text("Suggested").font(.headline)
+                    Text(Format.volume(suggestion?.breakdown.goalML ?? goalML))
+                        .font(.title2.bold().monospacedDigit())
+                    Text(suggestion?.usesHealth == true
+                         ? "From your weight and workouts in Apple Health. Updates by itself."
+                         : "A basic estimate for an average adult. It gets more accurate with Apple Health connected.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityIdentifier("tutorialSuggested")
+                card(.manual) {
+                    Text("Manual").font(.headline)
+                    Text(Format.volume(manualML))
+                        .font(.title2.bold().monospacedDigit())
+                    Stepper("Daily goal", value: volumeBinding($manualML, mlStep: 250),
+                            in: volumeStepperRange(500...GoalCalculator.maximumManualML),
+                            step: UnitStore.shared.unit.step(forML: 250))
+                        .labelsHidden()
+                        .onChange(of: manualML) { choose(.manual) }
+                    Text("A fixed number you set yourself.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityIdentifier("tutorialGoal")
+            }
+            Label("Estimates, not medical advice.", systemImage: "info.circle")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func card(_ kind: Choice, @ViewBuilder content: () -> some View) -> some View {
+        let selected = choice == kind
+        return VStack(alignment: .leading, spacing: 6) { content() }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(.background.secondary, in: .rect(cornerRadius: 14))
+            .overlay {
+                RoundedRectangle(cornerRadius: 14)
+                    .strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 2)
+            }
+            .overlay(alignment: .topTrailing) {
+                if selected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(Color.accentColor)
+                        .padding(8)
+                }
+            }
+            .contentShape(.rect(cornerRadius: 14))
+            .onTapGesture { choose(kind) }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { choose(kind) }
+    }
+
+    /// Reads Health (if asked for), works out the suggestion and selects it.
+    private func load(withHealth: Bool) {
+        manualML = goalML
+        Task {
+            var weight: Double?
+            var minutes = 0.0
+            if withHealth {
+                weight = await reader.latestWeightKg()
+                let boundary = DayBoundary.current(defaults: defaults)
+                minutes = await reader.workoutMinutes(in: boundary.interval(forLogicalDay: boundary.logicalDay(for: .now)))
+            }
+            suggestion = GoalSetup.suggestion(healthWeightKg: weight, workoutMinutes: minutes, defaults: defaults)
+            stage = .choose
+            choose(.suggested)
+        }
+    }
+
+    private func choose(_ kind: Choice) {
+        choice = kind
+        switch kind {
+        case .suggested:
+            guard let suggestion else { return }
+            GoalSetup.chooseSuggested(suggestion, defaults: defaults)
+            // Settings › Goal shows GoalService's breakdown: bring it up to date.
+            if !AppEnvironment.isUITest { Task { await GoalService.shared.refresh() } }
+        case .manual:
+            GoalSetup.chooseManual(goalML: manualML, defaults: defaults)
+        }
     }
 }
 
@@ -168,7 +299,7 @@ private struct HelpersStep: View {
         VStack(spacing: 12) {
             if health.isAvailable {
                 helper(isOn: $healthEnabled, title: "Apple Health", symbol: "heart.fill", color: .pink,
-                       reason: "Your drinks show up in Health, and a suggested goal can use your weight and workouts.")
+                       reason: "Your drinks show up in Apple Health too.")
                     .onChange(of: healthEnabled) { _, isOn in
                         guard isOn else { return }
                         Task { try? await health.requestAuthorization() }
