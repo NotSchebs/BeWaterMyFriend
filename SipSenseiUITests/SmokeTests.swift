@@ -200,8 +200,10 @@ final class SmokeTests: XCTestCase {
             let beer = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Beer'")).firstMatch
             XCTAssertTrue(beer.waitForExistence(timeout: 5))
             beer.tap()
-            XCTAssertTrue(app.otherElements["quickLogEdit-Beer"].waitForExistence(timeout: 5))
-            done.tap()
+            // Opening the add sheet ended edit mode like Done (11 Nov); Beer is back as a normal tile.
+            let beerTile = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Log Beer")).firstMatch
+            XCTAssertTrue(beerTile.waitForExistence(timeout: 5), "Round \(round): Beer is back in the Quick log")
+            XCTAssertFalse(done.exists, "Round \(round): the sheet ended edit mode")
             sleep(1)
         }
         // Leaving the tab during editing ends it cleanly.
@@ -435,7 +437,7 @@ final class SmokeTests: XCTestCase {
         add.tap()
         XCTAssertFalse(add.waitForExistence(timeout: 1), "added cards leave the tray")
         for _ in 0..<6 { app.swipeDown() }
-        app.buttons["Hide Habits"].firstMatch.tap()
+        app.buttons["Hide Daily amount"].firstMatch.tap()
         app.navigationBars.buttons["Done"].firstMatch.tap()
         let alcohol = app.staticTexts["Alcohol"].firstMatch
         for _ in 0..<6 where !alcohol.exists { app.swipeUp() }
