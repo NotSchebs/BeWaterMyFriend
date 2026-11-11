@@ -73,8 +73,16 @@ struct StatsView: View {
     @State private var sharing: SharedCard?
     @Environment(\.displayScale) private var displayScale
 
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
-        if isActive { stats } else { Color.clear }
+        Group {
+            if isActive { stats } else { Color.clear }
+        }
+        // Leaving the tab or the app, or sharing a card, ends editing like Done.
+        .onChange(of: isActive) { finishEditing() }
+        .onChange(of: scenePhase) { _, phase in if phase == .background { finishEditing() } }
+        .onChange(of: sharing != nil) { _, open in if open { finishEditing() } }
     }
 
     private var stats: some View {
@@ -179,6 +187,7 @@ struct StatsView: View {
                 }
             }
             .onChange(of: period) {
+                finishEditing()
                 pin = nil
                 donutTint = nil
             }
@@ -224,15 +233,17 @@ struct StatsView: View {
     }
 
     private func toggleEditing() {
+        if editLayout != nil { finishEditing() } else { withAnimation { editLayout = layout } }
+    }
+
+    /// Done: saves the edited layout once. Does nothing outside edit mode.
+    private func finishEditing() {
+        guard let editLayout else { return }
         withAnimation {
-            if let editLayout {
-                cardsStored = editLayout.stored
-                self.editLayout = nil
-                pin = nil
-                donutTint = nil
-            } else {
-                editLayout = layout
-            }
+            cardsStored = editLayout.stored
+            self.editLayout = nil
+            pin = nil
+            donutTint = nil
         }
     }
 

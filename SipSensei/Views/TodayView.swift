@@ -101,6 +101,10 @@ struct TodayView: View {
                 BeltEarnedView(belt: belt)
             }
             .haptic(.success, trigger: loggedCount)
+            // Opening any sheet ends Quick log editing, like Done.
+            .onChange(of: editor != nil || showScanner || showAddDrink || showAddToQuickLog || showPresets || showDojo) { _, open in
+                if open { router.editingQuickLog = false }
+            }
             // Opened from a reminder's "New drink" or "Scan" button (or a link).
             .onChange(of: router.pendingAction, initial: true) { handlePendingAction() }
             .onChange(of: scenePhase) { handlePendingAction() }
@@ -217,8 +221,6 @@ struct TodayView: View {
         }
         }
         .dojoBackground()
-        // Leaving the tab ends editing, like leaving the iPhone's home screen edit mode.
-        .onDisappear { router.editingQuickLog = false }
         .sheet(isPresented: $showDojo) {
             DojoView(progress: progress, layers: layers, mood: mood, belt: belt, stats: stats,
                      goalDays: goalDays, prestige: prestigeLevel) {

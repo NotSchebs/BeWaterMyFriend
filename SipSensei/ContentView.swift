@@ -41,6 +41,8 @@ struct ContentView: View {
         .onChange(of: router.pendingAction, initial: true) { _, action in
             if action != nil { selectedTab = .today }
         }
+        // Leaving the tab ends Quick log editing, like Done (the order is already saved).
+        .onChange(of: selectedTab) { router.editingQuickLog = false }
         // "Logged … · Undo" pinned to the bottom of the screen, whatever is scrolled
         // where. It sits above the whole TabView, so no list can catch its taps.
         .overlay(alignment: .bottom) {
@@ -80,6 +82,7 @@ struct ContentView: View {
         // Widgets: on opening, turn drinks logged from a widget into real ones and
         // follow its "+"; on leaving, leave them today's numbers.
         .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .background { router.editingQuickLog = false }
             guard !AppEnvironment.isUITest else { return }
             if phase == .active {
                 WidgetBridge.drainPending(context: context)
