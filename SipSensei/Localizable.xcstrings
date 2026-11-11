@@ -7555,6 +7555,34 @@
         }
       }
     },
+    "Cola" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cola"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cola"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cola"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cola"
+          }
+        }
+      }
+    },
     "Cold day (max %@)" : {
       "localizations" : {
         "de" : {
@@ -9487,30 +9515,58 @@
         }
       }
     },
-    "Electrolytes" : {
+    "Electrolyte / sports drink" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elektrolyte"
+            "value" : "Elektrolyt- / Sportgetränk"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elektrolyte"
+            "value" : "Elektrolyt- / Sportgetränk"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Électrolytes"
+            "value" : "Boisson électrolytique / sportive"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Electrolitos"
+            "value" : "Bebida electrolítica / deportiva"
+          }
+        }
+      }
+    },
+    "Electrolyte powder / tablet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elektrolytpulver / -tablette"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elektrolytpulver / -tablette"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Électrolytes en poudre / comprimé"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electrolitos en polvo / tableta"
           }
         }
       }
@@ -10295,6 +10351,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fibra"
+          }
+        }
+      }
+    },
+    "Filter coffee" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filterkaffee"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filterkaffee"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Café filtre"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Café de filtro"
           }
         }
       }
@@ -18030,34 +18114,6 @@
         }
       }
     },
-    "Sports drink" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sportgetränk"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sportgetränk"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Boisson sportive"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bebida isotónica"
-          }
-        }
-      }
-    },
     "Standard drinks" : {
       "localizations" : {
         "de" : {
@@ -20154,6 +20210,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vaso típico"
+          }
+        }
+      }
+    },
+    "Typical values (check the label)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übliche Werte (Etikett prüfen)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übliche Werte (Etikett prüfen)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeurs habituelles (vérifier l'étiquette)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valores habituales (consulta la etiqueta)"
           }
         }
       }
@@ -23076,6 +23160,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zinc"
+          }
+        }
+      }
+    },
+    "about %@ per 100 ml" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwa %@ pro 100 ml"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwa %@ pro 100 ml"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "environ %@ pour 100 ml"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unos %@ por 100 ml"
           }
         }
       }

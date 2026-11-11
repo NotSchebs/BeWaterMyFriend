@@ -12,8 +12,9 @@ nonisolated enum DrinkCategory: String, Codable, CaseIterable, Identifiable, Sen
     case softDrink
     case energyDrink
     case milk
+    /// Ready-to-drink electrolytes or sports drink.
     case sportsDrink
-    /// Powder mixed into water (a scoop of electrolytes).
+    /// Powder or a tablet mixed into water (weighed in grams, like a scoop).
     case electrolytes
     /// Powder mixed into water or milk.
     case proteinShake
@@ -37,8 +38,8 @@ nonisolated enum DrinkCategory: String, Codable, CaseIterable, Identifiable, Sen
         case .softDrink: String(localized: "Soft drink")
         case .energyDrink: String(localized: "Energy drink")
         case .milk: String(localized: "Milk")
-        case .sportsDrink: String(localized: "Sports drink")
-        case .electrolytes: String(localized: "Electrolytes")
+        case .sportsDrink: String(localized: "Electrolyte / sports drink")
+        case .electrolytes: String(localized: "Electrolyte powder / tablet")
         case .proteinShake: String(localized: "Protein shake (powder)")
         case .proteinDrink: String(localized: "Protein drink")
         case .beer: String(localized: "Beer")

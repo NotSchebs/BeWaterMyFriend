@@ -135,7 +135,7 @@ enum CompanionLogic {
         if let protein = powders.filter({ $0.category == .proteinShake || $0.category == .proteinDrink }).map(\.timestamp).max() {
             return MoodState(mood: .strong, reason: String(localized: "Protein in the last hour"), until: protein.addingTimeInterval(powderWindow))
         }
-        if let electro = powders.filter({ $0.category == .electrolytes }).map(\.timestamp).max() {
+        if let electro = powders.filter({ $0.category == .electrolytes || $0.category == .sportsDrink }).map(\.timestamp).max() {
             return MoodState(mood: .charged, reason: String(localized: "Electrolytes in the last hour"), until: electro.addingTimeInterval(powderWindow))
         }
         return MoodState(mood: .calm)

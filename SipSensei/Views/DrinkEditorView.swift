@@ -154,6 +154,20 @@ struct DrinkEditorView: View {
                                       base: draft.nutrientBase,
                                       baseUnit: draft.category.isPowderMix ? "g" : "ml")
                             .accessibilityIdentifier("caffeineField")
+                        if !draft.category.isPowderMix {
+                            // Rough typical values per 100 ml (11 Nov): a tap fills the field.
+                            Menu("Typical values (check the label)") {
+                                ForEach(Self.typicalCaffeine, id: \.mg) { drink in
+                                    Button {
+                                        draft.nutrientsPer100ml[.caffeine] = drink.mg
+                                    } label: {
+                                        Text(drink.name)
+                                        Text("about \(Format.amount(drink.mg, unit: "mg")) per 100 ml")
+                                    }
+                                }
+                            }
+                            .font(.subheadline)
+                        }
                     }
                     if !mode.isPreset {
                         DatePicker("Time", selection: $draft.timestamp, in: timeRange)
@@ -273,6 +287,10 @@ struct DrinkEditorView: View {
             }
         }
     }
+
+    private static let typicalCaffeine: [(name: LocalizedStringKey, mg: Double)] = [
+        ("Espresso", 210), ("Filter coffee", 40), ("Black tea", 20), ("Energy drink", 32), ("Cola", 10),
+    ]
 
     private var title: String {
         switch mode {

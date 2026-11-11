@@ -106,6 +106,12 @@ final class CompanionMoodTests: XCTestCase {
         XCTAssertEqual(CompanionLogic.mood(entries: [entry(.proteinShake, ml: 300, minutesAgo: 61)], now: now), .calm)
     }
 
+    /// Ready-to-drink electrolytes (sports drink) charge him too (11 Nov).
+    func testChargedFromReadyToDrinkElectrolytes() {
+        XCTAssertEqual(CompanionLogic.mood(entries: [entry(.sportsDrink, ml: 500, minutesAgo: 30)], now: now), .charged)
+        XCTAssertEqual(CompanionLogic.mood(entries: [entry(.sportsDrink, ml: 500, minutesAgo: 61)], now: now), .calm)
+    }
+
     func testFutureEntriesDontCount() {
         let later = entry(.beer, ml: 500, minutesAgo: -60, abv: 5)
         XCTAssertEqual(CompanionLogic.mood(entries: [later], now: now), .calm)
