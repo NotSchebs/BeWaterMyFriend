@@ -136,7 +136,8 @@ struct AutoBackupRows: View {
             } label: {
                 LabeledContent(folderName.isEmpty ? "Choose folder" : "Folder") {
                     // The app's own folder is "Documents" inside, but Files shows it as the app's name.
-                    Text(kind == .thisApp ? String(localized: "SipSensei (on this iPhone)") : folderName)
+                    // The iCloud Drive root's real folder name is "com~apple~CloudDocs".
+                    Text(kind == .thisApp ? String(localized: "SipSensei (on this iPhone)") : folderName == "com~apple~CloudDocs" ? "iCloud Drive" : folderName)
                 }
             }
             if kind == .thisApp {
