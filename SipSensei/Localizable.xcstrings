@@ -5333,6 +5333,34 @@
         }
       }
     },
+    "And as a data science student, I love tracking my health, my training and what I drink: water, but also caffeine and alcohol. Clear graphs and honest health data matter to me, and that's what SipSensei is built around." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Und als Data-Science-Student tracke ich gern meine Gesundheit, mein Training und was ich trinke: Wasser, aber auch Koffein und Alkohol. Klare Grafiken und ehrliche Gesundheitsdaten sind mir wichtig, und genau darauf ist SipSensei aufgebaut."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Und als Data-Science-Student tracke ich gern meine Gesundheit, mein Training und was ich trinke: Wasser, aber auch Koffein und Alkohol. Klare Grafiken und ehrliche Gesundheitsdaten sind mir wichtig, und genau darauf ist SipSensei aufgebaut."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et comme étudiant en science des données, j'aime suivre ma santé, mon entraînement et ce que je bois : de l'eau, mais aussi de la caféine et de l'alcool. Des graphiques clairs et des données de santé honnêtes comptent pour moi, et c'est autour de cela que SipSensei est construit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Y como estudiante de ciencia de datos, me encanta registrar mi salud, mi entrenamiento y lo que bebo: agua, pero también cafeína y alcohol. Los gráficos claros y los datos de salud honestos me importan, y SipSensei está construido en torno a eso."
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "de" : {
@@ -11727,34 +11755,6 @@
         }
       }
     },
-    "I'm a martial artist. Training taught me how much water matters, and how easy it is to forget to drink when you're busy." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ich bin Kampfkünstler. Das Training hat mir gezeigt, wie wichtig Wasser ist und wie leicht man das Trinken vergisst, wenn viel los ist."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ich bin Kampfkünstler. Das Training hat mir gezeigt, wie wichtig Wasser ist und wie leicht man das Trinken vergisst, wenn viel los ist."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je pratique les arts martiaux. L'entraînement m'a appris combien l'eau compte, et combien il est facile d'oublier de boire quand on est occupé."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Practico artes marciales. El entrenamiento me enseñó lo importante que es el agua y lo fácil que es olvidarse de beber cuando estás ocupado."
-          }
-        }
-      }
-    },
     "Immediately" : {
       "localizations" : {
         "de" : {
@@ -11919,34 +11919,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seguidos ahora"
-          }
-        }
-      }
-    },
-    "In martial arts they say the black belt is only the beginning. It's the same here: after the black belt come the Dan ranks, and every day you drink enough is a day of training." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In der Kampfkunst sagt man: Der schwarze Gurt ist erst der Anfang. Hier ist es gleich: Nach dem schwarzen Gurt kommen die Dan-Grade, und jeder Tag, an dem du genug trinkst, ist ein Trainingstag."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In der Kampfkunst sagt man: Der schwarze Gurt ist erst der Anfang. Hier ist es gleich: Nach dem schwarzen Gurt kommen die Dan-Grade, und jeder Tag, an dem du genug trinkst, ist ein Trainingstag."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans les arts martiaux, on dit que la ceinture noire n'est que le début. C'est pareil ici : après la ceinture noire viennent les grades Dan, et chaque jour où tu bois assez est un jour d'entraînement."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En las artes marciales se dice que el cinturón negro es solo el comienzo. Aquí igual: después del cinturón negro llegan los grados Dan, y cada día que bebes lo suficiente es un día de entrenamiento."
           }
         }
       }
@@ -17666,30 +17638,30 @@
         }
       }
     },
-    "SipSensei is the sensei I wanted: a small drop that reminds you, cheers you on and earns belts with you, one goal day at a time." : {
+    "SipSensei started as a university project in which we were asked to build an app with the help of AI. It turned into the answer to a problem I actually had: I wanted a free water tracker where I choose the features I like, and no paywall stands between me and what I want." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SipSensei ist der Sensei, den ich mir gewünscht habe: ein kleiner Tropfen, der dich erinnert, anfeuert und mit dir Gurte verdient, ein Zieltag nach dem anderen."
+            "value" : "SipSensei begann als Uniprojekt, in dem wir eine App mit Hilfe von KI bauen sollten. Daraus wurde die Antwort auf ein Problem, das ich wirklich hatte: Ich wollte einen kostenlosen Wasser-Tracker, bei dem ich die Funktionen wähle, die mir gefallen, und keine Paywall zwischen mir und dem steht, was ich will."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SipSensei ist der Sensei, den ich mir gewünscht habe: ein kleiner Tropfen, der dich erinnert, anfeuert und mit dir Gurte verdient, ein Zieltag nach dem anderen."
+            "value" : "SipSensei begann als Uniprojekt, in dem wir eine App mit Hilfe von KI bauen sollten. Daraus wurde die Antwort auf ein Problem, das ich wirklich hatte: Ich wollte einen kostenlosen Wasser-Tracker, bei dem ich die Funktionen wähle, die mir gefallen, und keine Paywall zwischen mir und dem steht, was ich will."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SipSensei est le sensei que je voulais : une petite goutte qui te rappelle de boire, t'encourage et gagne des ceintures avec toi, un jour d'objectif après l'autre."
+            "value" : "SipSensei a commencé comme un projet universitaire dans lequel nous devions créer une app avec l'aide de l'IA. C'est devenu la réponse à un problème que j'avais vraiment : je voulais un suivi d'hydratation gratuit, où je choisis les fonctions qui me plaisent, sans paywall entre moi et ce que je veux."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SipSensei es el sensei que quería: una gotita que te recuerda, te anima y gana cinturones contigo, un día de meta tras otro."
+            "value" : "SipSensei empezó como un proyecto universitario en el que teníamos que crear una app con ayuda de la IA. Se convirtió en la respuesta a un problema que yo tenía de verdad: quería un registro de agua gratuito, en el que elijo las funciones que me gustan y sin muro de pago entre lo que quiero y yo."
           }
         }
       }
@@ -18922,6 +18894,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los extras paran en %1$@ y la meta en %2$@. En días largos o calurosos, bebe según la sed y añade un poco de sal."
+          }
+        }
+      }
+    },
+    "The first spark was Bruce Lee's famous “be water” idea. For legal reasons the quote isn't in the app, but the dojo stayed. As a Brazilian Jiu-Jitsu practitioner, I used the belt system for progression." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der erste Funke war Bruce Lees berühmte „Be water“-Idee. Aus rechtlichen Gründen ist das Zitat nicht in der App, aber das Dojo ist geblieben. Als Brazilian-Jiu-Jitsu-Sportler habe ich das Gürtelsystem für den Fortschritt übernommen."
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der erste Funke war Bruce Lees berühmte „Be water“-Idee. Aus rechtlichen Gründen ist das Zitat nicht in der App, aber das Dojo ist geblieben. Als Brazilian-Jiu-Jitsu-Sportler habe ich das Gürtelsystem für den Fortschritt übernommen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La première étincelle a été la célèbre idée « be water » de Bruce Lee. Pour des raisons juridiques, la citation n'est pas dans l'app, mais le dojo est resté. Comme je pratique le jiu-jitsu brésilien, j'ai repris le système de ceintures pour la progression."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La primera chispa fue la famosa idea «be water» de Bruce Lee. Por motivos legales la cita no está en la app, pero el dojo se quedó. Como practicante de jiu-jitsu brasileño, usé el sistema de cinturones para la progresión."
           }
         }
       }

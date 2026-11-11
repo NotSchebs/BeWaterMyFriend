@@ -58,9 +58,9 @@ struct AboutStoryView: View {
     var body: some View {
         SettingsPage("The story") {
             Section {
-                Text("I'm a martial artist. Training taught me how much water matters, and how easy it is to forget to drink when you're busy.")
-                Text("SipSensei is the sensei I wanted: a small drop that reminds you, cheers you on and earns belts with you, one goal day at a time.")
-                Text("In martial arts they say the black belt is only the beginning. It's the same here: after the black belt come the Dan ranks, and every day you drink enough is a day of training.")
+                Text("SipSensei started as a university project in which we were asked to build an app with the help of AI. It turned into the answer to a problem I actually had: I wanted a free water tracker where I choose the features I like, and no paywall stands between me and what I want.")
+                Text("The first spark was Bruce Lee's famous “be water” idea. For legal reasons the quote isn't in the app, but the dojo stayed. As a Brazilian Jiu-Jitsu practitioner, I used the belt system for progression.")
+                Text("And as a data science student, I love tracking my health, my training and what I drink: water, but also caffeine and alcohol. Clear graphs and honest health data matter to me, and that's what SipSensei is built around.")
             }
         }
     }
