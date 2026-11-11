@@ -5,9 +5,9 @@ import Foundation
 /// StatsView only draws what this decides. There's only ever one drop: on the
 /// bar the user tapped, or else on the spot the insight sentence is about.
 enum StatsCompanion {
-    enum Chart: Hashable, CaseIterable { case daily, weekly, weekday, caffeine, alcohol }
+    enum Chart: Hashable, CaseIterable { case daily, weekday, caffeine, alcohol }
 
-    /// A bar the drop stands on: a day (daily, caffeine, alcohol), a week's first day (weekly) or a weekday.
+    /// A bar the drop stands on: a day (daily, caffeine, alcohol) or a weekday.
     struct Pin: Equatable {
         var chart: Chart
         var day: Date?
@@ -100,19 +100,9 @@ enum StatsCompanion {
 
     /// Where he stands on one bar chart: the tapped bar, else the insight's spot
     /// if it's about this chart, else a default (By weekday: always the best day; Caffeine
-    /// and Alcohol: the day with the most; Daily and Weekly: the latest with data).
-    static func cardSpot(chart: Chart, pin: Pin?, report: StatsReport, weekdays: [WeekdayPoint], weeks: [WeekPoint],
+    /// and Alcohol: the day with the most; Daily: the latest with data).
+    static func cardSpot(chart: Chart, pin: Pin?, report: StatsReport, weekdays: [WeekdayPoint],
                          entries: [DrinkEntry], calendar: Calendar, today: Date, taps: Int) -> Spot? {
-        if chart == .weekly {
-            let target = pin?.chart == .weekly ? pin?.day : weeks.last(where: { $0.averageML != nil })?.weekStart
-            guard let target, let week = weeks.first(where: { calendar.isDate($0.weekStart, inSameDayAs: target) }),
-                  let avg = week.averageML else { return nil }
-            let goal = week.goalRange.map { ($0.lowerBound + $0.upperBound) / 2 } ?? 0
-            return Spot(chart: .weekly, day: week.weekStart,
-                        text: CompanionLines.statsWeek(ml: avg, goalDays: week.goalDays, loggedDays: week.loggedDays,
-                                                       weekText: week.weekStart.formatted(.dateTime.day().month()), seed: taps),
-                        mood: .calm, progress: goal > 0 ? avg / goal : 0)
-        }
         var target: Pin?
         var text: String?
         if let pin, pin.chart == chart {

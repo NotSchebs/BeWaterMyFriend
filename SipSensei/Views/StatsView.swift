@@ -104,7 +104,7 @@ struct StatsView: View {
                 : nil
             let spot = editLayout == nil
                 ? chart.flatMap { StatsCompanion.cardSpot(chart: $0, pin: pin, report: data.report, weekdays: data.weekdays,
-                                                          weeks: [], entries: entries, calendar: boundary.calendar,
+                                                          entries: entries, calendar: boundary.calendar,
                                                           today: today, taps: taps) }
                 : nil
             List {

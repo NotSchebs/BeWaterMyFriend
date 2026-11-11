@@ -52,9 +52,8 @@ final class StatsDropTests: XCTestCase {
 
     private func spot(_ chart: StatsCompanion.Chart, _ entries: [DrinkEntry], pin: StatsCompanion.Pin? = nil) -> StatsCompanion.Spot? {
         let report = StatsCalculator.report(entries: entries, days: 7, goals: .constant(2000), today: today, boundary: boundary)
-        let weeks = StatsCalculator.weeks(entries: entries, weeks: 8, goals: .constant(2000), today: today, boundary: boundary)
         return StatsCompanion.cardSpot(chart: chart, pin: pin, report: report,
-                                       weekdays: StatsCalculator.weekdays(report.points, calendar: zurich), weeks: weeks,
+                                       weekdays: StatsCalculator.weekdays(report.points, calendar: zurich),
                                        entries: entries, calendar: zurich, today: today, taps: 0)
     }
 
@@ -75,17 +74,6 @@ final class StatsDropTests: XCTestCase {
         let alcohol = try XCTUnwrap(spot(.alcohol, entries))
         XCTAssertEqual(alcohol.day, date(2026, 10, 25))
         XCTAssertEqual(alcohol.mood, .calm, "never tipsy or drunk on the Alcohol card")
-    }
-
-    func testWeeklyStandsOnTheLatestWeekAndATapPicksAnother() throws {
-        let entries = (12...25).map { water(1800, on: $0) }
-        let latest = try XCTUnwrap(spot(.weekly, entries))
-        let weeks = StatsCalculator.weeks(entries: entries, weeks: 8, goals: .constant(2000), today: today, boundary: boundary)
-        XCTAssertEqual(latest.day, weeks.last(where: { $0.averageML != nil })?.weekStart)
-        let earlier = try XCTUnwrap(weeks.first(where: { $0.averageML != nil })?.weekStart)
-        let tapped = try XCTUnwrap(spot(.weekly, entries, pin: .init(chart: .weekly, day: earlier)))
-        XCTAssertEqual(tapped.day, earlier)
-        XCTAssertFalse(tapped.text.isEmpty)
     }
 
     func testDailyWithoutTapStandsOnALoggedDay() throws {

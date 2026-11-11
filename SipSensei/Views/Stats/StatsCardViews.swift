@@ -574,21 +574,6 @@ private struct PaceCard: View {
     }
 }
 
-private struct DrinkCountCard: View {
-    var count: StatsExtras.DrinkCount?
-
-    var body: some View {
-        if let count {
-            StatTileRow {
-                StatTile(title: "Drinks per day", value: count.perDay.formatted(.number.precision(.fractionLength(0...1))),
-                         symbol: "number")
-                StatTile(title: "Typical glass", value: Format.volume(count.typicalML), symbol: "takeoutbag.and.cup.and.straw.fill")
-            }
-            .padding(.vertical, 4)
-        }
-    }
-}
-
 private struct WorkoutsCard: View {
     var split: StatsExtras.WorkoutSplit
 

@@ -50,6 +50,7 @@ struct DrinkEditorView: View {
     @State private var confirmDelete = false
     @State private var askQuickLog = false
     @Query private var presets: [DrinkPreset]
+    @AppStorage(SettingsKey.currencyCode) private var currency = Locale.current.currency?.identifier ?? "CHF"
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
     @AppStorage(SettingsKey.dojoBestGoalDays) private var bestGoalDays = 0
     @AppStorage(SettingsKey.prestigeBaseGoalDays) private var prestigeBase = 0
@@ -146,6 +147,14 @@ struct DrinkEditorView: View {
                                 .keyboardType(.decimalPad)
                                 .multilineTextAlignment(.trailing)
                             Text(volumeUnit.symbol).foregroundStyle(.secondary)
+                        }
+                    }
+                    // Premium money tracker (11 Nov 2026); water never needs a price.
+                    if PremiumAccess.isUnlocked(.stats) && ![.water, .sparklingWater].contains(draft.category) {
+                        LabeledContent("Price") {
+                            TextField("Optional", value: $draft.price, format: .currency(code: currency))
+                                .keyboardType(.decimalPad)
+                                .multilineTextAlignment(.trailing)
                         }
                     }
                     if draft.category.usuallyHasCaffeine {

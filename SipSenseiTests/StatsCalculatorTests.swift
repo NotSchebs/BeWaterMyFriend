@@ -34,17 +34,11 @@ final class StatsCalculatorTests: XCTestCase {
         XCTAssertNil(r.averageChangePercent)
     }
 
-    func testWeeklyAveragesAndWeekdays() throws {
+    func testWeekdaysStartOnTheCalendarsFirstDay() throws {
         var monday = zurich
         monday.firstWeekday = 2
         let b = DayBoundary(dayEndMinutes: 0, calendar: monday)
         let entries = [water(2000, on: 19), water(1000, on: 20), water(3000, on: 26)]
-        let weeks = StatsCalculator.weeks(entries: entries, weeks: 2, goals: .constant(2000), today: today, boundary: b)
-        XCTAssertEqual(weeks.map(\.weekStart), [date(2026, 10, 19), date(2026, 10, 26)])
-        XCTAssertEqual(try XCTUnwrap(weeks[0].averageML), 1500, accuracy: 0.001)
-        XCTAssertEqual(weeks[0].goalDays, 1)
-        XCTAssertEqual(weeks[1].loggedDays, 1)
-
         let r = StatsCalculator.report(entries: entries, days: 14, goals: .constant(2000), today: today, boundary: b)
         let wd = StatsCalculator.weekdays(r.points, calendar: monday)
         XCTAssertEqual(wd.first?.weekday, 2, "Monday first")

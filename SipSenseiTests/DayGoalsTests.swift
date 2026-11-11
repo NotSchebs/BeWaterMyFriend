@@ -70,13 +70,11 @@ final class DayGoalsTests: XCTestCase {
         XCTAssertEqual(archive.bestStreak, 3)
     }
 
-    func testMonthAndWeekCountEachDaysGoal() {
+    func testMonthCountsEachDaysGoal() {
         let entries = [water(2000, on: 20), water(2000, on: 21)]
         let goals = goals([20: 2000, 21: 3000])
         let days = Summaries.daily(entries: entries, boundary: boundary)
         XCTAssertEqual(Summaries.monthly(days: days, goals: goals, calendar: zurich).first?.daysGoalReached, 1)
-        let weeks = StatsCalculator.weeks(entries: entries, weeks: 1, goals: goals, today: date(21), boundary: boundary)
-        XCTAssertEqual(weeks.last?.goalDays, 1)
     }
 
     func testEstimateForSuggestedAndManual() {

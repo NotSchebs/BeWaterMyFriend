@@ -115,14 +115,6 @@ enum CompanionLines {
                      String(localized: "\(dayText): \(amount) std. drinks. A glass of water for the road?")], seed: seed)
     }
 
-    /// `weekText` is the week's first day ("2 Nov").
-    static func statsWeek(ml: Double, goalDays: Int, loggedDays: Int, weekText: String, seed: Int) -> String {
-        let amount = Format.volume(ml)
-        return pick([String(localized: "Week of \(weekText): \(amount) a day. Goal reached \(goalDays)/\(loggedDays)."),
-                     String(localized: "Week of \(weekText): \(amount) on average, \(goalDays)/\(loggedDays) goal days."),
-                     String(localized: "Week of \(weekText): \(amount) a day. Steady training.")], seed: seed)
-    }
-
     /// `weekdayText` is the full name (String(localized: "Saturday")).
     static func statsWeekday(ml: Double, weekdayText: String, seed: Int) -> String {
         let amount = Format.volume(ml)

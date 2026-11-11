@@ -83,15 +83,6 @@ final class IntakeTrendTests: XCTestCase {
         XCTAssertEqual(report.caffeineTrend, IntakeTrend())
     }
 
-    func testWeekGoalRangeIsLowestToHighestOfItsDays() {
-        let boundary = DayBoundary(dayEndMinutes: 0, calendar: zurich)
-        let goals = DayGoals(stored: [DayGoals.key(for: day(0), calendar: zurich): 2300, DayGoals.key(for: day(1), calendar: zurich): 3300],
-                             fallback: 9000, calendar: zurich)
-        let entries = [0, 1].map { DrinkEntry(timestamp: day($0).addingTimeInterval(43200), name: "Water", category: .water, volumeML: 1000) }
-        let weeks = StatsCalculator.weeks(entries: entries, weeks: 1, goals: goals, today: day(1), boundary: boundary)
-        XCTAssertEqual(weeks.last?.goalRange, 2300...3300)
-    }
-
     func testWeekdayGoalRangeIsLowestToHighestOfThatWeekday() {
         // Three Thursdays: 1, 8 and 15 Oct 2026.
         let points = [(0, 2300.0), (7, 3300.0), (14, 2800.0)].map { offset, goal in

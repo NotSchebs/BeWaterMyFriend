@@ -20,6 +20,10 @@ struct SettingsView: View {
                                     value: remindersEnabled ? String(localized: "On") : String(localized: "Off"))
                     }
                     .accessibilityIdentifier("settingsReminders")
+                    NavigationLink { StatsSettingsPage() } label: {
+                        SettingsRow("Stats", symbol: "chart.bar.fill", color: .green)
+                    }
+                    .accessibilityIdentifier("settingsStats")
                     NavigationLink { DataHealthSettingsPage() } label: {
                         SettingsRow("Data & Health", symbol: "heart.fill", color: .pink)
                     }

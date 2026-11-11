@@ -17,7 +17,7 @@ final class StatsCompanionTests: XCTestCase {
 
     private func cardSpot(_ chart: StatsCompanion.Chart, _ entries: [DrinkEntry], pin: StatsCompanion.Pin? = nil) -> StatsCompanion.Spot? {
         let (report, weekdays) = setup(entries)
-        return StatsCompanion.cardSpot(chart: chart, pin: pin, report: report, weekdays: weekdays, weeks: [],
+        return StatsCompanion.cardSpot(chart: chart, pin: pin, report: report, weekdays: weekdays,
                                        entries: entries, calendar: zurich, today: today, taps: 0)
     }
 

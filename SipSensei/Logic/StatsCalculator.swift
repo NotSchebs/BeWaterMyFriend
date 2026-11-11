@@ -12,18 +12,6 @@ nonisolated struct DayPoint: Identifiable, Equatable, Sendable {
     var id: Date { day }
 }
 
-/// Average per week, for the trend chart.
-nonisolated struct WeekPoint: Identifiable, Equatable, Sendable {
-    /// First day of the week.
-    var weekStart: Date
-    var averageML: Double?
-    var goalDays: Int
-    var loggedDays: Int
-    /// Lowest and highest own goal of the logged days; nil without any.
-    var goalRange: ClosedRange<Double>?
-    var id: Date { weekStart }
-}
-
 nonisolated struct WeekdayPoint: Identifiable, Equatable, Sendable {
     /// 1 = Sunday … 7 = Saturday (Calendar's numbering).
     var weekday: Int
@@ -154,24 +142,6 @@ enum StatsCalculator {
             if then > 0 { trend.changePercent = (now - then) / then * 100 }
         }
         return trend
-    }
-
-    /// Weekly averages for the last `weeks` weeks (weeks start on the calendar's first weekday).
-    static func weeks(entries: [DrinkEntry], weeks: Int, goals: DayGoals, today: Date,
-                      boundary: DayBoundary) -> [WeekPoint] {
-        let calendar = boundary.calendar
-        let summaries = Summaries.daily(entries: entries, boundary: boundary)
-        guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: today)?.start else { return [] }
-        return (0..<weeks).reversed().compactMap { offset in
-            guard let start = calendar.date(byAdding: .weekOfYear, value: -offset, to: thisWeek),
-                  let end = calendar.date(byAdding: .weekOfYear, value: 1, to: start) else { return nil }
-            let inWeek = summaries.filter { $0.day >= start && $0.day < end }
-            let total = inWeek.reduce(0) { $0 + $1.goalFluidML }
-            let weekGoals = inWeek.map { goals.goal(for: $0.day) }
-            return WeekPoint(weekStart: start, averageML: inWeek.isEmpty ? nil : total / Double(inWeek.count),
-                             goalDays: inWeek.filter { $0.goalReached(goalML: goals.goal(for: $0.day)) }.count, loggedDays: inWeek.count,
-                             goalRange: weekGoals.min().flatMap { low in weekGoals.max().map { low...$0 } })
-        }
     }
 
     /// Average per weekday over the given points (days without data are skipped).

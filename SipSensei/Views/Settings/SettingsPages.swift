@@ -127,9 +127,10 @@ struct RemindersSettingsPage: View {
             }
         }
     }
+}
 
-    /// Edits a "minutes after midnight" value with a time picker.
-    private func timeBinding(_ minutes: Binding<Int>) -> Binding<Date> {
+/// Edits a "minutes after midnight" value with a time picker.
+private func timeBinding(_ minutes: Binding<Int>) -> Binding<Date> {
         Binding(
             get: {
                 Calendar.current.date(bySettingHour: minutes.wrappedValue / 60, minute: minutes.wrappedValue % 60,
@@ -140,6 +141,94 @@ struct RemindersSettingsPage: View {
                 minutes.wrappedValue = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
             }
         )
+}
+
+// MARK: Stats (11 Nov 2026)
+
+/// Habits, the caffeine estimate, sleep from Health and (Premium) money.
+struct StatsSettingsPage: View {
+    @AppStorage(SettingsKey.habits) private var habitsStored = ""
+    @AppStorage(SettingsKey.caffeineSpeed) private var speedRaw = CaffeineSpeed.average.rawValue
+    @AppStorage(SettingsKey.bedtimeMinutes) private var bedtime = 23 * 60
+    @AppStorage(SettingsKey.useHealthSleep) private var useHealthSleep = false
+    @AppStorage(SettingsKey.currencyCode) private var currency = Locale.current.currency?.identifier ?? "CHF"
+    @AppStorage(SettingsKey.usualWeeklySpend) private var usual = 0.0
+
+    var body: some View {
+        let rules = HabitRules(stored: habitsStored)
+        SettingsPage("Stats") {
+            Section {
+                habitToggle(.waterEarly, "Water in the morning")
+                if rules.enabled.contains(.waterEarly) {
+                    DatePicker("At least 250 ml before", selection: timeBinding(rule(\.waterBeforeMinutes)), displayedComponents: .hourAndMinute)
+                }
+                habitToggle(.noLateCaffeine, "No late caffeine")
+                if rules.enabled.contains(.noLateCaffeine) {
+                    DatePicker("No caffeine after", selection: timeBinding(rule(\.caffeineCutoffMinutes)), displayedComponents: .hourAndMinute)
+                }
+                habitToggle(.goalReached, "Goal reached")
+                habitToggle(.alcoholFree, "Alcohol-free day")
+                habitToggle(.steady, "Steady drinking")
+                if rules.enabled.contains(.steady) {
+                    Stepper(value: Binding(get: { rules.maxGapHours }, set: { hours in update { $0.maxGapHours = hours } }),
+                            in: 2...6, step: 1) {
+                        StackedValue("Longest gap", value: String(localized: "\(Int(rules.maxGapHours)) h"))
+                    }
+                }
+            } header: {
+                InfoHeader("Habits", info: Text("Shown on the Habits card in Stats. A day without drinks counts as no data, never as missed."))
+            }
+
+            Section {
+                Picker("Wears off", selection: $speedRaw) {
+                    Text("Fast (3 h)").tag(CaffeineSpeed.fast.rawValue)
+                    Text("Average (5 h)").tag(CaffeineSpeed.average.rawValue)
+                    Text("Slow (7 h)").tag(CaffeineSpeed.slow.rawValue)
+                }
+                DatePicker("Bedtime", selection: timeBinding($bedtime), displayedComponents: .hourAndMinute)
+                Toggle("Use sleep from Apple Health", isOn: $useHealthSleep)
+            } header: {
+                InfoHeader("Caffeine and sleep", info: Text("How fast caffeine halves differs from person to person. With sleep from Apple Health, Caffeine today uses your usual bedtime, and Sleep & drinking compares your nights. A rough estimate, not medical advice."))
+            }
+            .onChange(of: useHealthSleep) { _, on in
+                if on { Task { await HealthReader.shared.requestSleepAccess() } }
+            }
+
+            if PremiumAccess.isUnlocked(.stats) {
+                Section {
+                    Picker("Currency", selection: $currency) {
+                        ForEach(Array(Set(["CHF", "EUR", "USD", "GBP", currency])).sorted(), id: \.self) { code in
+                            Text(Locale.current.localizedString(forCurrencyCode: code) ?? code).tag(code)
+                        }
+                    }
+                    LabeledContent("Usual spend a week") {
+                        TextField("Optional", value: $usual, format: .currency(code: currency))
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                    }
+                } header: {
+                    InfoHeader("Money", info: Text("Set prices on your drink presets. \"Usual spend\" lets the Money card show what you saved against it. Leave it at 0 to skip."))
+                }
+            }
+        }
+    }
+
+    private func habitToggle(_ habit: Habit, _ title: LocalizedStringKey) -> some View {
+        Toggle(title, isOn: Binding(
+            get: { HabitRules(stored: habitsStored).enabled.contains(habit) },
+            set: { on in update { if on { $0.enabled.insert(habit) } else { $0.enabled.remove(habit) } } }
+        ))
+    }
+
+    private func rule(_ keyPath: WritableKeyPath<HabitRules, Int>) -> Binding<Int> {
+        Binding(get: { HabitRules(stored: habitsStored)[keyPath: keyPath] },
+                set: { value in update { $0[keyPath: keyPath] = value } })
+    }
+
+    private func update(_ change: (inout HabitRules) -> Void) {
+        var rules = HabitRules(stored: habitsStored)
+        change(&rules)
+        habitsStored = rules.stored
     }
 }
 

@@ -1,31 +1,8 @@
 import Foundation
 
-/// The numbers behind the Stats cards added on 6 Nov 2026. Pure and tested;
+/// The numbers behind the Stats cards (6 Nov 2026, merged 11 Nov). Pure and tested;
 /// the cards only draw them. Days without entries are "no data" everywhere.
 nonisolated enum StatsExtras {
-    // MARK: Time of day
-
-    enum DayPart: CaseIterable, Sendable {
-        /// 05–12, 12–17, 17–22, 22–05 by the clock.
-        case morning, afternoon, evening, night
-
-        static func of(hour: Int) -> DayPart {
-            switch hour {
-            case 5..<12: .morning
-            case 12..<17: .afternoon
-            case 17..<22: .evening
-            default: .night
-            }
-        }
-    }
-
-    /// Fluid that counts toward the goal, per part of the day.
-    static func dayParts(entries: [DrinkEntry], calendar: Calendar) -> [DayPart: Double] {
-        entries.reduce(into: [:]) { parts, entry in
-            parts[DayPart.of(hour: calendar.component(.hour, from: entry.timestamp)), default: 0] += entry.hydrationML
-        }
-    }
-
     /// Clock minutes after the logical day's midnight; past 24:00 when the day ends after
     /// midnight. By the clock, not elapsed time, so a daylight-saving day doesn't shift it.
     static func minutes(of entry: DrinkEntry, boundary: DayBoundary) -> Double {
@@ -108,17 +85,6 @@ nonisolated enum StatsExtras {
         return DrinkCount(perDay: Double(entries.count) / Double(loggedDays), typicalML: median)
     }
 
-    static func mostDrinks(entries: [DrinkEntry], boundary: DayBoundary) -> (day: Date, count: Int)? {
-        byDay(entries, boundary: boundary).map { ($0.key, $0.value.count) }
-            .max { $0.1 == $1.1 ? $0.0 > $1.0 : $0.1 < $1.1 }
-    }
-
-    static func beltProgress(rankGoalDays: Int) -> (belt: Belt, next: Belt?, daysLeft: Int) {
-        let belt = Belt.belt(forGoalDays: rankGoalDays)
-        return (belt, belt.next, belt.next.map { max($0.requiredGoalDays - rankGoalDays, 0) } ?? 0)
-    }
-
-    // MARK: Premium (later)
 
     /// Logged days in a row without alcohol, up to the latest logged day, and the
     /// longest such run in `points`. Days without entries are skipped.
@@ -241,24 +207,6 @@ nonisolated enum StatsExtras {
             let workout = f.workoutML ?? 0
             let weather = (f.heatML ?? 0) + (f.coldML ?? 0)
             return GoalPart(day: point.day, base: max(f.goalML - workout - weather, 0), workout: workout, weather: weather)
-        }
-    }
-
-    /// What the custom card shows per day. Raw values are stored: never rename them.
-    enum CustomMetric: String, CaseIterable, Identifiable, Sendable {
-        case water, allFluid, caffeine, alcohol, sugar, drinks
-
-        var id: String { rawValue }
-
-        @MainActor func value(_ day: DaySummary) -> Double {
-            switch self {
-            case .water: day.goalFluidML
-            case .allFluid: day.totalFluidML
-            case .caffeine: day.caffeineMg
-            case .alcohol: day.standardDrinks
-            case .sugar: day.nutrientTotals[.sugar] ?? 0
-            case .drinks: Double(day.entryCount)
-            }
         }
     }
 

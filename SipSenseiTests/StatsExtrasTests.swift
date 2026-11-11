@@ -22,16 +22,6 @@ final class StatsExtrasTests: XCTestCase {
 
     // MARK: Free cards
 
-    func testDayPartsSplitTheFluidByClockTime() {
-        let entries = [drink(.water, 500, 24, 8), drink(.water, 300, 24, 13), drink(.water, 200, 24, 19), drink(.water, 100, 24, 23),
-                       drink(.water, 100, 25, 2)]
-        let parts = StatsExtras.dayParts(entries: entries, calendar: zurich)
-        XCTAssertEqual(parts[.morning], 500)
-        XCTAssertEqual(parts[.afternoon], 300)
-        XCTAssertEqual(parts[.evening], 200)
-        XCTAssertEqual(parts[.night], 200, "23:00 and 02:00 are both night")
-    }
-
     func testFirstAndLastDrinkAverageOverLoggedDays() throws {
         let entries = [drink(.water, 250, 24, 7), drink(.water, 250, 24, 21),
                        drink(.water, 250, 25, 9), drink(.water, 250, 25, 23)]
@@ -92,26 +82,6 @@ final class StatsExtrasTests: XCTestCase {
         XCTAssertEqual(count.perDay, 2)
         XCTAssertEqual(count.typicalML, 250, "the median, so one espresso doesn't drag it down")
         XCTAssertNil(StatsExtras.drinkCount(entries: [], loggedDays: 0))
-    }
-
-    func testBeltProgressCountsDaysToTheNextBelt() {
-        let start = StatsExtras.beltProgress(rankGoalDays: 0)
-        XCTAssertEqual(start.belt, .white)
-        XCTAssertEqual(start.next, .yellow)
-        XCTAssertEqual(start.daysLeft, 3)
-        let mid = StatsExtras.beltProgress(rankGoalDays: 20)
-        XCTAssertEqual(mid.belt, .green)
-        XCTAssertEqual(mid.daysLeft, 10)
-        let top = StatsExtras.beltProgress(rankGoalDays: 2000)
-        XCTAssertNil(top.next)
-        XCTAssertEqual(top.daysLeft, 0)
-    }
-
-    func testMostDrinksInADay() throws {
-        let entries = [drink(.water, 250, 24, 9), drink(.water, 250, 24, 12), drink(.water, 500, 25, 15)]
-        let most = try XCTUnwrap(StatsExtras.mostDrinks(entries: entries, boundary: boundary))
-        XCTAssertEqual(most.day, date(2026, 10, 24))
-        XCTAssertEqual(most.count, 2)
     }
 
     // MARK: Premium cards
@@ -206,14 +176,4 @@ final class StatsExtrasTests: XCTestCase {
         XCTAssertEqual(part.weather, 300)
     }
 
-    func testCustomMetricReadsTheDaySummary() throws {
-        let entries = [drink(.juice, 300, 24, 9, sugarPer100: 10), drink(.beer, 500, 24, 20, alcohol: 5),
-                       drink(.coffee, 30, 24, 8, caffeine: 60)]
-        let day = try XCTUnwrap(Summaries.daily(entries: entries, boundary: boundary).first)
-        XCTAssertEqual(StatsExtras.CustomMetric.drinks.value(day), 3)
-        XCTAssertEqual(StatsExtras.CustomMetric.sugar.value(day), 30, accuracy: 0.001)
-        XCTAssertEqual(StatsExtras.CustomMetric.caffeine.value(day), 60, accuracy: 0.001)
-        XCTAssertEqual(StatsExtras.CustomMetric.allFluid.value(day), 830)
-        XCTAssertEqual(StatsExtras.CustomMetric(rawValue: "nonsense"), nil)
-    }
 }
