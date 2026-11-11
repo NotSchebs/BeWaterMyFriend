@@ -133,14 +133,22 @@ nonisolated enum StatsExtras {
 
     /// A rough estimate: every drink's caffeine halves every `halfLifeHours`.
     /// The real half-life differs a lot from person to person (about 2–10 h).
-    static let caffeineHalfLifeHours = 5.0
-
-    static func caffeineLeft(entries: [DrinkEntry], at time: Date, halfLifeHours: Double = caffeineHalfLifeHours) -> Double {
-        entries.reduce(0) { total, entry in
+    /// Rough estimate (11 Nov 2026): a drink's caffeine is taken up evenly over
+    /// 45 minutes, then halves every `speed.halfLifeHours`. Real time, so a
+    /// daylight-saving night counts its true length. Not medical advice.
+    static func caffeineLeft(entries: [DrinkEntry], at time: Date, speed: CaffeineSpeed = .average) -> Double {
+        let uptake = 0.75
+        return entries.reduce(0) { total, entry in
             let hours = time.timeIntervalSince(entry.timestamp) / 3600
             guard hours >= 0, entry.caffeineMg > 0 else { return total }
-            return total + entry.caffeineMg * pow(0.5, hours / halfLifeHours)
+            return total + entry.caffeineMg * min(1, hours / uptake) * pow(0.5, max(0, hours - uptake) / speed.halfLifeHours)
         }
+    }
+
+    /// Change in percent; nil when there's nothing to compare with.
+    static func changePercent(now: Double, before: Double?) -> Double? {
+        guard let before, before > 0 else { return nil }
+        return (now - before) / before * 100
     }
 
     struct CaffeinePoint: Identifiable, Equatable, Sendable {
@@ -150,10 +158,10 @@ nonisolated enum StatsExtras {
     }
 
     /// Every 15 minutes from `start` to `end`, both included.
-    static func caffeineCurve(entries: [DrinkEntry], from start: Date, to end: Date) -> [CaffeinePoint] {
+    static func caffeineCurve(entries: [DrinkEntry], from start: Date, to end: Date, speed: CaffeineSpeed = .average) -> [CaffeinePoint] {
         stride(from: start.timeIntervalSince1970, through: end.timeIntervalSince1970, by: 15 * 60).map {
             let time = Date(timeIntervalSince1970: $0)
-            return CaffeinePoint(time: time, mg: caffeineLeft(entries: entries, at: time))
+            return CaffeinePoint(time: time, mg: caffeineLeft(entries: entries, at: time, speed: speed))
         }
     }
 
@@ -259,4 +267,20 @@ nonisolated enum StatsExtras {
     static func average(_ values: [Double]) -> Double? {
         values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
     }
+}
+
+/// Settings › "How fast caffeine wears off" (11 Nov 2026). Stored by name.
+nonisolated enum CaffeineSpeed: String, CaseIterable, Sendable {
+    case fast, average, slow
+
+    /// Typical adults range from about 3 to 7 hours.
+    var halfLifeHours: Double {
+        switch self {
+        case .fast: 3
+        case .average: 5
+        case .slow: 7
+        }
+    }
+
+    static func stored(_ raw: String?) -> CaffeineSpeed { raw.flatMap(CaffeineSpeed.init) ?? .average }
 }

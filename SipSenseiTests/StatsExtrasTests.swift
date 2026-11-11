@@ -125,14 +125,39 @@ final class StatsExtrasTests: XCTestCase {
         XCTAssertEqual(run.best, 5)
     }
 
-    func testCaffeineLeftHalvesEveryFiveHours() {
+    /// 11 Nov 2026: caffeine builds up over 45 min, then halves every 3, 5 or 7 hours (setting).
+    func testCaffeineBuildsUpThenHalves() {
         let entries = [drink(.coffee, 30, 25, 8, caffeine: 100)]
-        XCTAssertEqual(StatsExtras.caffeineLeft(entries: entries, at: date(2026, 10, 25, 8)), 100, accuracy: 0.01)
-        XCTAssertEqual(StatsExtras.caffeineLeft(entries: entries, at: date(2026, 10, 25, 13)), 50, accuracy: 0.01)
         XCTAssertEqual(StatsExtras.caffeineLeft(entries: entries, at: date(2026, 10, 25, 7)), 0, "nothing before the drink")
+        XCTAssertEqual(StatsExtras.caffeineLeft(entries: entries, at: date(2026, 10, 25, 8)), 0, accuracy: 0.01, "just drunk")
+        XCTAssertEqual(StatsExtras.caffeineLeft(entries: entries, at: date(2026, 10, 25, 8, 15)), 33.33, accuracy: 0.01)
+        XCTAssertEqual(StatsExtras.caffeineLeft(entries: entries, at: date(2026, 10, 25, 8, 45)), 100, accuracy: 0.01, "fully taken up")
+        XCTAssertEqual(StatsExtras.caffeineLeft(entries: entries, at: date(2026, 10, 25, 13, 45)), 50, accuracy: 0.01)
+        XCTAssertEqual(StatsExtras.caffeineLeft(entries: entries, at: date(2026, 10, 25, 11, 45), speed: .fast), 50, accuracy: 0.01)
+        XCTAssertEqual(StatsExtras.caffeineLeft(entries: entries, at: date(2026, 10, 25, 15, 45), speed: .slow), 50, accuracy: 0.01)
         let curve = StatsExtras.caffeineCurve(entries: entries, from: date(2026, 10, 25, 6), to: date(2026, 10, 25, 18))
         XCTAssertEqual(curve.count, 49, "every 15 minutes, both ends included")
         XCTAssertEqual(curve.map(\.mg).max() ?? 0, 100, accuracy: 0.01)
+    }
+
+    /// The night clocks go back (25 Oct 2026, Zurich) has an extra hour: real time counts.
+    func testCaffeineUsesRealTimeAcrossTheClockChange() {
+        let entries = [drink(.coffee, 30, 25, 0, caffeine: 100)]  // 00:00 summer time
+        // 05:45 winter time is 6 h 45 min later: 45 min to take up, then 6 h of halving.
+        XCTAssertEqual(StatsExtras.caffeineLeft(entries: entries, at: date(2026, 10, 25, 5, 45)), 100 * pow(0.5, 6.0 / 5), accuracy: 0.01)
+    }
+
+    func testCaffeineSpeedIsStoredByName() {
+        XCTAssertEqual(CaffeineSpeed.allCases.map(\.halfLifeHours), [3, 5, 7])
+        XCTAssertEqual(CaffeineSpeed(rawValue: "average"), .average)
+        XCTAssertEqual(CaffeineSpeed.stored(nil), .average, "the default")
+        XCTAssertEqual(CaffeineSpeed.stored("nonsense"), .average)
+    }
+
+    func testChangePercent() {
+        XCTAssertEqual(try XCTUnwrap(StatsExtras.changePercent(now: 82, before: 100)), -18, accuracy: 0.001)
+        XCTAssertNil(StatsExtras.changePercent(now: 50, before: 0), "nothing to compare with")
+        XCTAssertNil(StatsExtras.changePercent(now: 50, before: nil))
     }
 
     func testNutrientAveragesUseOnlyDaysWithData() throws {
