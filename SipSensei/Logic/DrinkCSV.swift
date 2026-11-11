@@ -9,7 +9,8 @@ enum DrinkCSV {
     static func make(entries: [DrinkEntry], calendar: Calendar = .current) -> String {
         let header = [String(localized: "Date"), String(localized: "Time"), String(localized: "Drink"),
                       String(localized: "Category"), String(localized: "Amount (ml)"),
-                      String(localized: "Caffeine (mg)"), String(localized: "Alcohol (std. drinks)")]
+                      String(localized: "Caffeine (mg)"), String(localized: "Alcohol (std. drinks)"),
+                      String(localized: "Price")]
         var rows = [header.map(field).joined(separator: ",")]
         for entry in entries.sorted(by: { $0.timestamp < $1.timestamp }) {
             let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: entry.timestamp)
@@ -18,7 +19,7 @@ enum DrinkCSV {
             let std = DrinkMath.standardDrinks(alcoholGrams: entry.alcoholGrams)
             rows.append([date, time, entry.name, entry.category.displayName,
                          number(entry.volumeML, decimals: 0), number(entry.caffeineMg, decimals: 0),
-                         number(std, decimals: 1)].map(field).joined(separator: ","))
+                         number(std, decimals: 1), entry.price.map { String(format: "%.2f", $0) } ?? ""].map(field).joined(separator: ","))
         }
         return rows.joined(separator: "\r\n") + "\r\n"
     }

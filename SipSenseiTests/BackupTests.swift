@@ -46,6 +46,40 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(newDefaults.string(forKey: SettingsKey.goalMode), "suggested")
     }
 
+    /// Prices (11 Nov 2026) travel with the backup; older files have none.
+    func testPricesRoundTripAndOldFilesHaveNone() throws {
+        let oldPhone = try makeContext()
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
+        let cola = DrinkPreset(name: "Cola", category: .softDrink, volumeML: 500)
+        cola.price = 3.5
+        oldPhone.insert(cola)
+        oldPhone.insert(cola.makeEntry(at: date(2026, 11, 10, 12)))
+        try oldPhone.save()
+
+        let file = try Backup.decode(Backup.encode(Backup.make(context: oldPhone, defaults: defaults)))
+        XCTAssertEqual(file.presets.first?.price, 3.5)
+        XCTAssertEqual(file.drinks.first?.price, 3.5)
+
+        let newPhone = try makeContext()
+        _ = try Backup.restore(file, into: newPhone, defaults: try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString)))
+        XCTAssertEqual(try newPhone.fetch(FetchDescriptor<DrinkEntry>()).first?.price, 3.5)
+        XCTAssertEqual(try newPhone.fetch(FetchDescriptor<DrinkPreset>()).first?.price, 3.5)
+
+        let old = #"{"name":"Tea","category":"tea","volumeML":250,"nutrientsPer100ml":{},"source":"manual","timestamp":0}"#
+        XCTAssertNil(try JSONDecoder().decode(BackupFile.Drink.self, from: Data(old.utf8)).price)
+    }
+
+    /// Logging a preset saves its price on the drink; changing the preset later
+    /// never rewrites what was paid.
+    func testLoggedDrinkKeepsThePricePaid() {
+        let coffee = DrinkPreset(name: "Coffee to go", category: .coffee, volumeML: 300)
+        coffee.price = 4.2
+        let entry = coffee.makeEntry()
+        coffee.price = 5
+        XCTAssertEqual(entry.price, 4.2)
+        XCTAssertNil(DrinkPreset(name: "Water", category: .water, volumeML: 250).makeEntry().price)
+    }
+
     func testImportingTwiceAddsNothingAndProgressNeverGoesDown() throws {
         let context = try makeContext()
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))

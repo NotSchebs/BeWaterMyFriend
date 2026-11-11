@@ -19,6 +19,8 @@ nonisolated struct BackupFile: Codable, Sendable {
         var barcode: String?
         var healthSyncID: UUID?
         var healthWrittenAt: Date?
+        /// nil in backups from before 11 Nov 2026.
+        var price: Double?
     }
 
     struct Preset: Codable, Sendable, Equatable {
@@ -33,6 +35,7 @@ nonisolated struct BackupFile: Codable, Sendable {
         var sortOrder: Int
         var barcode: String?
         var inQuickLog: Bool
+        var price: Double?
     }
 
     struct Goal: Codable, Sendable, Equatable {
@@ -98,13 +101,13 @@ enum Backup {
                 .init(timestamp: $0.timestamp, name: $0.name, category: $0.categoryRaw, volumeML: $0.volumeML,
                       alcoholPercent: $0.alcoholPercent, hydrationPercent: $0.hydrationPercent, powderGrams: $0.powderGrams,
                       nutrientsPer100ml: $0.nutrientsPer100ml, source: $0.sourceRaw, barcode: $0.barcode,
-                      healthSyncID: $0.healthSyncID, healthWrittenAt: $0.healthWrittenAt)
+                      healthSyncID: $0.healthSyncID, healthWrittenAt: $0.healthWrittenAt, price: $0.price)
             },
             presets: presets.map {
                 .init(name: $0.name, category: $0.categoryRaw, volumeML: $0.volumeML, alcoholPercent: $0.alcoholPercent,
                       hydrationPercent: $0.hydrationPercent, powderGrams: $0.powderGrams,
                       nutrientsPer100ml: $0.nutrientsPer100ml, sortOrder: $0.sortOrder,
-                      barcode: $0.barcode, inQuickLog: $0.isInQuickLog)
+                      barcode: $0.barcode, inQuickLog: $0.isInQuickLog, price: $0.price)
             },
             dayGoals: dayGoals.map {
                 .init(dayKey: $0.dayKey, goalML: $0.goalML, isEstimate: $0.isEstimate, weightKg: $0.weightKg,
@@ -152,6 +155,7 @@ enum Backup {
                                    source: EntrySource(rawValue: d.source) ?? .manual, barcode: d.barcode)
             entry.healthSyncID = d.healthSyncID
             entry.healthWrittenAt = d.healthWrittenAt
+            entry.price = d.price
             if let written = d.healthWrittenAt { entry.modifiedAt = written }
             context.insert(entry)
             keys.insert(key)
@@ -180,6 +184,7 @@ enum Backup {
                                      nutrientsPer100ml: p.nutrientsPer100ml,
                                      sortOrder: presets.count, barcode: p.barcode)
             preset.isInQuickLog = p.inQuickLog && !QuickLogRules.isFull(presets)
+            preset.price = p.price
             context.insert(preset)
             presets.append(preset)
             result.addedPresets += 1

@@ -80,6 +80,39 @@ final class DatabaseUpgradeTests: XCTestCase {
         XCTAssertTrue(goals[0].isEstimate)
     }
 
+    /// Version 3 (11 Nov 2026): prices. A version-2 database opens with no prices,
+    /// keeps everything, and a price set afterwards survives a restart.
+    func testVersion2DatabaseGetsEmptyPrices() throws {
+        var (container, url) = try openSample("DrinksV2")
+        var context = ModelContext(container)
+        let entries = try context.fetch(FetchDescriptor<DrinkEntry>(sortBy: [SortDescriptor(\.timestamp)]))
+        XCTAssertEqual(entries.map(\.name), ["Coffee", "Beer"])
+        XCTAssertEqual(entries.map(\.price), [nil, nil], "old drinks have no price: they count from now on")
+        let preset = try XCTUnwrap(context.fetch(FetchDescriptor<DrinkPreset>()).first)
+        XCTAssertNil(preset.price)
+        preset.price = 4.5
+        entries[0].price = 3.2
+        try context.save()
+
+        container = try DrinkDatabase.makeContainer(configuration: ModelConfiguration(url: url))
+        context = ModelContext(container)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<DrinkPreset>()).first?.price, 4.5)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<DrinkEntry>(sortBy: [SortDescriptor(\.timestamp)])).first?.price, 3.2)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<DayGoal>()), 2)
+    }
+
+    /// `DrinksV3.store` was saved with version 3, like real phones since 11 Nov 2026.
+    func testVersion3DatabaseOpensWithPrices() throws {
+        let (container, _) = try openSample("DrinksV3")
+        let context = ModelContext(container)
+        let entries = try context.fetch(FetchDescriptor<DrinkEntry>(sortBy: [SortDescriptor(\.timestamp)]))
+        XCTAssertEqual(entries.map(\.name), ["Coffee to go", "Water"])
+        XCTAssertEqual(entries.map(\.price), [4.2, nil])
+        XCTAssertEqual(entries[0].caffeineMg, 120, accuracy: 0.001)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<DrinkPreset>()).first?.price, 4.2)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<DayGoal>()).first?.goalML, 2600)
+    }
+
     /// Version 2: the old database gets the new table, empty, and it works.
     func testOldDatabaseGetsAnEmptyDayGoalTable() throws {
         var (container, url) = try openSample()
@@ -110,15 +143,15 @@ final class DatabaseUpgradeTests: XCTestCase {
     /// Any change, even a new optional field, needs a new schema version first
     /// (see `DrinkSchema.swift`), or real phones couldn't open their database.
     func testDatabaseStructureDidNotChangeByAccident() {
-        let schema = Schema(versionedSchema: DrinkSchemaV2.self)
+        let schema = Schema(versionedSchema: DrinkSchemaV3.self)
         let found = Dictionary(uniqueKeysWithValues: schema.entities.map { entity in
             (entity.name, (entity.attributes.map(\.name) + entity.relationships.map(\.name)).sorted())
         })
         XCTAssertEqual(found["DrinkEntry"], ["alcoholPercent", "barcode", "categoryRaw", "healthSyncID", "healthWrittenAt",
                                              "hydrationPercent", "modifiedAt", "name", "nutrientsData", "powderGrams",
-                                             "sourceRaw", "timestamp", "volumeML"])
+                                             "price", "sourceRaw", "timestamp", "volumeML"])
         XCTAssertEqual(found["DrinkPreset"], ["alcoholPercent", "barcode", "categoryRaw", "hydrationPercent", "inQuickLog",
-                                              "isFavourite", "name", "nutrientsData", "powderGrams", "sortOrder",
+                                              "isFavourite", "name", "nutrientsData", "powderGrams", "price", "sortOrder",
                                               "starNumber", "volumeML"])
         XCTAssertEqual(found["DayGoal"], ["coldML", "dayKey", "goalML", "heatML", "isEstimate", "maxTempC", "weightKg",
                                           "workoutML", "workoutMinutes"])

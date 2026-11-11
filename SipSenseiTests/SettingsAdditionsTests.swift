@@ -93,11 +93,12 @@ final class SettingsAdditionsTests: XCTestCase {
             DrinkEntry(timestamp: date(2026, 11, 6, 8, 5), name: "Espresso", category: .coffee, volumeML: 40, nutrientsPer100ml: coffee),
             DrinkEntry(timestamp: date(2026, 11, 5, 19, 30), name: "Beer, \"lager\"", category: .beer, volumeML: 330, alcoholPercent: 5),
         ]
+        entries[0].price = 3.8
         let lines = DrinkCSV.make(entries: entries, calendar: zurich).split(separator: "\r\n").map(String.init)
         XCTAssertEqual(lines.count, 3)
-        XCTAssertEqual(lines[0], "Date,Time,Drink,Category,Amount (ml),Caffeine (mg),Alcohol (std. drinks)")
-        XCTAssertEqual(lines[1], "2026-11-05,19:30,\"Beer, \"\"lager\"\"\",Beer,330,0,1.3", "oldest first; commas and quotes escaped")
-        XCTAssertEqual(lines[2], "2026-11-06,08:05,Espresso,Coffee,40,80,0")
+        XCTAssertEqual(lines[0], "Date,Time,Drink,Category,Amount (ml),Caffeine (mg),Alcohol (std. drinks),Price")
+        XCTAssertEqual(lines[1], "2026-11-05,19:30,\"Beer, \"\"lager\"\"\",Beer,330,0,1.3,", "oldest first; commas and quotes escaped")
+        XCTAssertEqual(lines[2], "2026-11-06,08:05,Espresso,Coffee,40,80,0,3.80")
     }
 
     func testCSVExportIsUnlockedForNow() {

@@ -63,20 +63,77 @@ nonisolated enum DrinkSchemaV1: VersionedSchema {
     }
 }
 
-/// The current version, so it lists the live models: freeze it before changing them.
-/// 2 Nov 2026: adds `DayGoal`, each day's own goal. Nothing existing changes;
-/// the new table starts empty and `DayGoalRecorder` fills it.
+/// Frozen (11 Nov 2026). 2 Nov 2026: adds `DayGoal`, each day's own goal. Nothing
+/// existing changed; the new table started empty and `DayGoalRecorder` fills it.
 nonisolated enum DrinkSchemaV2: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(2, 0, 0) }
+    static var models: [any PersistentModel.Type] { [DrinkEntry.self, DrinkPreset.self, DayGoal.self] }
+
+    @Model
+    final class DrinkEntry {
+        var timestamp: Date = Date.distantPast
+        var name: String = ""
+        var categoryRaw: String = ""
+        var volumeML: Double = 0
+        var alcoholPercent: Double?
+        var hydrationPercent: Double?
+        var powderGrams: Double?
+        var nutrientsData: Data?
+        var sourceRaw: String = ""
+        var barcode: String?
+        var modifiedAt: Date?
+        var healthSyncID: UUID?
+        var healthWrittenAt: Date?
+        init() {}
+    }
+
+    @Model
+    final class DrinkPreset {
+        var name: String = ""
+        var categoryRaw: String = ""
+        var volumeML: Double = 0
+        var alcoholPercent: Double?
+        var hydrationPercent: Double?
+        var powderGrams: Double?
+        var nutrientsData: Data?
+        var isFavourite: Bool = false
+        var starNumber: Int?
+        var sortOrder: Int = 0
+        var barcode: String?
+        var inQuickLog: Bool?
+        init() {}
+    }
+
+    @Model
+    final class DayGoal {
+        @Attribute(.unique) var dayKey: String = ""
+        var goalML: Double = 0
+        var isEstimate: Bool = false
+        var weightKg: Double?
+        var workoutMinutes: Double?
+        var workoutML: Double?
+        var maxTempC: Double?
+        var heatML: Double?
+        var coldML: Double?
+        init() {}
+    }
+}
+
+/// The current version, so it lists the live models: freeze it before changing them.
+/// 11 Nov 2026: an optional `price` on drinks and presets (money tracker). Old
+/// drinks keep no price: spending counts from the day prices are set.
+nonisolated enum DrinkSchemaV3: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(3, 0, 0) }
     static var models: [any PersistentModel.Type] {
         [SipSensei.DrinkEntry.self, SipSensei.DrinkPreset.self, SipSensei.DayGoal.self]
     }
 }
 
 nonisolated enum DrinkMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [DrinkSchemaV1.self, DrinkSchemaV2.self] }
+    static var schemas: [any VersionedSchema.Type] { [DrinkSchemaV1.self, DrinkSchemaV2.self, DrinkSchemaV3.self] }
     static var stages: [MigrationStage] {
-        [.lightweight(fromVersion: DrinkSchemaV1.self, toVersion: DrinkSchemaV2.self)]
+        [.lightweight(fromVersion: DrinkSchemaV1.self, toVersion: DrinkSchemaV2.self),
+         .lightweight(fromVersion: DrinkSchemaV2.self, toVersion: DrinkSchemaV3.self)]
     }
 }
 
@@ -93,7 +150,7 @@ enum DrinkDatabase {
     }
 
     static func makeContainer(configuration: ModelConfiguration = storeConfiguration) throws -> ModelContainer {
-        try ModelContainer(for: Schema(versionedSchema: DrinkSchemaV2.self), migrationPlan: DrinkMigrationPlan.self,
+        try ModelContainer(for: Schema(versionedSchema: DrinkSchemaV3.self), migrationPlan: DrinkMigrationPlan.self,
                            configurations: configuration)
     }
 }

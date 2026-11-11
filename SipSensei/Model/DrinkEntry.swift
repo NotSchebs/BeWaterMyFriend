@@ -38,6 +38,9 @@ final class DrinkEntry {
     /// The `modifiedAt` of the version last written to Health (so an edit made
     /// while a write is in progress is still detected). `nil` = never written.
     var healthWrittenAt: Date?
+    /// What this drink cost, in the user's currency, copied from its preset when
+    /// logged (database version 3). Editing the amount keeps the price paid.
+    var price: Double?
 
     init(
         timestamp: Date = .now,
@@ -137,6 +140,8 @@ final class DrinkPreset {
     /// `false` = saved (findable in search, remembered for its barcode) but not
     /// shown in the Quick log. `nil` (older presets) counts as shown.
     var inQuickLog: Bool?
+    /// Optional price of one serving (database version 3). Only shown with Premium.
+    var price: Double?
 
     var isInQuickLog: Bool {
         get { inQuickLog ?? true }
@@ -177,7 +182,7 @@ final class DrinkPreset {
 
     /// Creates a new, independent entry from this preset.
     func makeEntry(at timestamp: Date = .now) -> DrinkEntry {
-        DrinkEntry(
+        let entry = DrinkEntry(
             timestamp: timestamp,
             name: name,
             category: category,
@@ -189,6 +194,8 @@ final class DrinkPreset {
             source: barcode == nil ? .preset : .scan,
             barcode: barcode
         )
+        entry.price = price
+        return entry
     }
 }
 
