@@ -618,6 +618,7 @@ struct StatsView: View {
                       y: { day in values.first { calendar.isDate($0.0, inSameDayAs: day) }?.1 ?? 0 })
         }
         .frame(height: 110)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)  // axis labels in a fixed-height chart
         .padding(.vertical, 6)
         .padding(.top, hasBubble(kind, spot: spot) ? bubbleSpace : 0)
     }

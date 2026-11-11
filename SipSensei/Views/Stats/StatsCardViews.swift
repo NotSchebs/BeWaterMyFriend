@@ -225,6 +225,7 @@ private struct HabitsCard: View {
                                 }
                             }
                         }
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)  // seven marks in one row
                     } else {
                         let score = Habits.score(results)
                         HStack {
@@ -286,6 +287,7 @@ private struct HabitsCard: View {
             }
             .chartXAxis(.hidden)
             .frame(height: 80)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityLabel("Habits kept per week")
             .accessibilityValue(scores.last.map { Format.percent($0.1) } ?? "")
         }
@@ -316,7 +318,8 @@ private struct RoutineCard: View {
                 } else {
                     let perHour = Dictionary(grouping: times) { $0.hour.rounded(.down) }.map { (hour: $0.key, count: $0.value.count) }
                     Chart(perHour, id: \.hour) { slot in
-                        BarMark(xStart: .value("From", slot.hour + 0.1), xEnd: .value("To", slot.hour + 0.9), y: .value("Drinks", slot.count))
+                        RectangleMark(xStart: .value("From", slot.hour + 0.1), xEnd: .value("To", slot.hour + 0.9),
+                                      yStart: .value("Drinks", 0), yEnd: .value("Drinks", slot.count))
                             .foregroundStyle(DrinkTint.water.color)
                             .cornerRadius(2)
                     }
@@ -330,6 +333,7 @@ private struct RoutineCard: View {
                     AxisValueLabel { if let h = value.as(Double.self) { Text(StatsCardViews.clock(h * 60, on: data.today)) } }
                 }
             }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityLabel(data.days <= 7 ? "Your drinks by time of day, one row per day" : "Drinks per hour of the day")
             FirstLastCard(data: data)
             PaceCard(check: StatsExtras.paceAt(hour: 15, entries: data.entries, points: data.report.points,
@@ -386,6 +390,7 @@ private struct CaffeineTodayCard: View {
             }
             .chartYAxisLabel("mg")
             .frame(height: 130)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityLabel("Estimated caffeine through the day")
             .accessibilityValue(String(localized: "About \(Format.mg(now)) now, \(Format.mg(atBedtime)) at bedtime"))
             Text("Rough estimate. Not medical advice.")
@@ -444,6 +449,7 @@ private struct MoneyCard: View {
                 }
             }
             .frame(height: 90)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityLabel("Spent per week, last 8 weeks")
             ForEach(now.byDrink.prefix(5), id: \.name) { drink in
                 Button {
@@ -692,9 +698,13 @@ private struct CompareCard: View {
                 GridRow {
                     Label { Text(tint.displayName) } icon: { Circle().fill(tint.ringColor).frame(width: 8, height: 8) }
                         .foregroundStyle(.secondary)
-                    Text(Format.volume(a)).monospacedDigit()
-                    Text(Format.volume(b) + (StatsCardViews.change(StatsExtras.changePercent(now: a, before: b)).map { " (\($0))" } ?? ""))
-                        .monospacedDigit()
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(Format.volume(a)).monospacedDigit()
+                        if let change = StatsCardViews.change(StatsExtras.changePercent(now: a, before: b)) {
+                            Text(change).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                        }
+                    }
+                    Text(Format.volume(b)).monospacedDigit()
                 }
             }
         }
