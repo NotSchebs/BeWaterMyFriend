@@ -26,6 +26,8 @@ struct StatsCardData {
     /// "This week" / "These 30 days" / "November so far", and the period before.
     var nowName: String
     var previousName: String
+    /// Week view (not "7 days or fewer": early in a calendar month that would look like Week).
+    var isWeek: Bool
     /// Worked out once per data change (not on every scroll step): the cards only draw them.
     var habitRules: HabitRules
     var habitResults: [Habit: [HabitResult]]
@@ -233,7 +235,7 @@ private struct HabitsCard: View {
                 let name = StatsCardViews.habitName(habit, rules: rules, data: data)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(name).font(.subheadline)
-                    if data.days <= 7 {
+                    if data.isWeek {
                         HStack(spacing: 6) {
                             ForEach(Array(zip(data.periodDays, results)), id: \.0) { day, result in
                                 VStack(spacing: 2) {
@@ -320,7 +322,7 @@ private struct RoutineCard: View {
         let latest = max(24, (times.map(\.hour).max() ?? 24).rounded(.up))
         VStack(alignment: .leading, spacing: 10) {
             Group {
-                if data.days <= 7 {
+                if data.isWeek {
                     Chart(Array(times.enumerated()), id: \.offset) { _, time in
                         PointMark(x: .value("Time", time.hour), y: .value("Day", time.day.formatted(.dateTime.weekday(.abbreviated))))
                             .symbolSize(by: .value("Amount", time.ml))
@@ -348,7 +350,7 @@ private struct RoutineCard: View {
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .accessibilityLabel(data.days <= 7 ? "Your drinks by time of day, one row per day" : "Drinks per hour of the day")
+            .accessibilityLabel(data.isWeek ? "Your drinks by time of day, one row per day" : "Drinks per hour of the day")
             FirstLastCard(data: data)
             PaceCard(check: StatsExtras.paceAt(hour: 15, entries: data.entries, points: data.report.points,
                                                boundary: data.boundary, now: .now))
@@ -502,8 +504,9 @@ private struct MoneyCard: View {
 private struct SleepCard: View {
     var data: StatsCardData
     @AppStorage(SettingsKey.useHealthSleep) private var useHealthSleep = false
-    @AppStorage(SettingsKey.habits) private var habits = ""
     @State private var nights: [Sleep.Night]?
+    /// Worked out when the nights or the drinks change, not on every redraw.
+    @State private var groups: [Sleep.Comparison] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -511,10 +514,8 @@ private struct SleepCard: View {
                 Text("Turn on \"Use sleep from Apple Health\" in Settings › Stats to compare your nights.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-            } else if let nights {
-                let rules = HabitRules(stored: habits)
-                let groups = Sleep.compare(nights: nights, entries: data.allEntries, goals: data.goals, rules: rules,
-                                           boundary: data.boundary)
+            } else if nights != nil {
+                let rules = data.habitRules
                 Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
                     GridRow {
                         Text("")
@@ -543,6 +544,10 @@ private struct SleepCard: View {
             // Stats keeps 10 weeks of drinks, so 10 weeks of nights.
             let from = data.calendar.date(byAdding: .day, value: -70, to: .now) ?? .now
             nights = Sleep.nights(from: await HealthReader.shared.asleepIntervals(in: DateInterval(start: from, end: .now)))
+        }
+        .onChange(of: [nights?.count ?? -1, data.allEntries.count, data.habitRules.caffeineCutoffMinutes], initial: true) {
+            groups = Sleep.compare(nights: nights ?? [], entries: data.allEntries, goals: data.goals, rules: data.habitRules,
+                                   boundary: data.boundary)
         }
     }
 

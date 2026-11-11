@@ -5497,30 +5497,30 @@
         }
       }
     },
-    "At least 250 ml before" : {
+    "At least %@ before" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mindestens 250 ml vor"
+            "value" : "Mindestens %@ vor"
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mindestens 250 ml vor"
+            "value" : "Mindestens %@ vor"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Au moins 250 ml avant"
+            "value" : "Au moins %@ avant"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al menos 250 ml antes de"
+            "value" : "Al menos %@ antes de"
           }
         }
       }

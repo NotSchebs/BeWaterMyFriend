@@ -160,7 +160,7 @@ struct StatsSettingsPage: View {
             Section {
                 habitToggle(.waterEarly, "Water in the morning")
                 if rules.enabled.contains(.waterEarly) {
-                    DatePicker("At least 250 ml before", selection: timeBinding(rule(\.waterBeforeMinutes)), displayedComponents: .hourAndMinute)
+                    DatePicker("At least \(Format.volume(HabitRules.waterBeforeML)) before", selection: timeBinding(rule(\.waterBeforeMinutes)), displayedComponents: .hourAndMinute)
                 }
                 habitToggle(.noLateCaffeine, "No late caffeine")
                 if rules.enabled.contains(.noLateCaffeine) {

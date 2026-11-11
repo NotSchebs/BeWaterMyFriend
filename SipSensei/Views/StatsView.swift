@@ -229,7 +229,7 @@ struct StatsView: View {
     /// changes none of these (impossible from the editor, which sets modifiedAt) would be missed.
     private func cachedData(boundary: DayBoundary, today: Date, goals: DayGoals) -> StatsCardData {
         let key: [AnyHashable] = [entries.count, entries.last?.timestamp, entries.compactMap(\.modifiedAt).max(),
-                                  dayGoals.map(\.goalML), statsPeriod == .calendarMonth, period, goalML, dayEndMinutes,
+                                  dayGoals.map { [$0.goalML, $0.workoutMinutes, $0.maxTempC] }, statsPeriod == .calendarMonth, period, goalML, dayEndMinutes,
                                   weekStartRaw, today, UnitStore.shared.unit.rawValue, habitsStored]
         if key == cache.key, let data = cache.data { return data }
         let data = cardData(boundary: boundary, today: today, goals: goals)
@@ -264,7 +264,7 @@ struct StatsView: View {
             summaries: allSummaries.filter { Set(days).contains($0.day) },
             previousSummaries: allSummaries.filter { Set(before).contains($0.day) },
             factors: factors, goals: goals, boundary: boundary, today: today,
-            periodDays: days, previousDays: before, nowName: nowName, previousName: previousName,
+            periodDays: days, previousDays: before, nowName: nowName, previousName: previousName, isWeek: period == .week,
             habitRules: HabitRules(stored: habitsStored), habitResults: [:], habitTrend: [],
             moneyNow: Money.Spend(), moneyBefore: Money.Spend(), moneyTrend: [])
         data.computeHabitsAndMoney()
@@ -469,7 +469,7 @@ struct StatsView: View {
             }
         }
         .chartXAxis {
-            if data.days <= 7 {
+            if data.isWeek {
                 AxisMarks(values: .stride(by: .day)) { _ in AxisValueLabel(format: .dateTime.weekday(.narrow)) }
             } else {
                 AxisMarks(values: .stride(by: .day, count: 7)) { _ in AxisValueLabel(format: .dateTime.day().month(.defaultDigits)) }
