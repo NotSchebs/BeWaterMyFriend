@@ -41,25 +41,25 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SipSensei kann dein Gewicht und deine Trainings aus Apple Health lesen, um ein Wasserziel vorzuschlagen."
+            "value" : "SipSensei kann dein Gewicht und deine Trainings aus Apple Health lesen, um ein Wasserziel vorzuschlagen, und deinen Schlaf, um ihn mit deinem Trinken zu vergleichen, wenn du das einschaltest."
           }
         },
         "de-CH" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SipSensei kann dein Gewicht und deine Trainings aus Apple Health lesen, um ein Wasserziel vorzuschlagen."
+            "value" : "SipSensei kann dein Gewicht und deine Trainings aus Apple Health lesen, um ein Wasserziel vorzuschlagen, und deinen Schlaf, um ihn mit deinem Trinken zu vergleichen, wenn du das einschaltest."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SipSensei peut lire ton poids et tes entraînements dans Apple Santé pour te suggérer un objectif d'eau."
+            "value" : "SipSensei peut lire ton poids et tes entraînements dans Apple Santé pour te suggérer un objectif d'eau, et ton sommeil pour le comparer à ce que tu bois, si tu l'actives."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SipSensei puede leer tu peso y tus entrenamientos de Apple Salud para sugerirte una meta de agua."
+            "value" : "SipSensei puede leer tu peso y tus entrenamientos de Apple Salud para sugerirte una meta de agua, y tu sueño para compararlo con lo que bebes, si lo activas."
           }
         }
       }

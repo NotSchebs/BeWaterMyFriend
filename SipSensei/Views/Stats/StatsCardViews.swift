@@ -460,7 +460,7 @@ private struct MoneyCard: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         if skipped == drink.name {
-                            Text("Without it: \(money(now.total - drink.total)) in \(data.nowName.lowercased())")
+                            Text("Without it: \(money(now.total - drink.total))")
                                 .font(.caption.bold())
                         }
                     }

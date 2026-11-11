@@ -429,17 +429,17 @@ final class SmokeTests: XCTestCase {
     func testStatsCustomise() {
         tab("Stats")
         app.navigationBars.buttons["Edit"].firstMatch.tap()
-        let add = app.buttons["addCard-streak"]
+        let add = app.buttons["addCard-alcohol"]
         for _ in 0..<6 where !add.isHittable { app.swipeUp() }
         attachScreenshot("stats-edit")
         add.tap()
         XCTAssertFalse(add.waitForExistence(timeout: 1), "added cards leave the tray")
         for _ in 0..<6 { app.swipeDown() }
-        app.buttons["Hide By weekday"].firstMatch.tap()
+        app.buttons["Hide Habits"].firstMatch.tap()
         app.navigationBars.buttons["Done"].firstMatch.tap()
-        let streak = app.staticTexts["Goal-day streak"].firstMatch
-        for _ in 0..<6 where !streak.exists { app.swipeUp() }
-        XCTAssertTrue(streak.exists, "the added card shows after Done")
+        let alcohol = app.staticTexts["Alcohol"].firstMatch
+        for _ in 0..<6 where !alcohol.exists { app.swipeUp() }
+        XCTAssertTrue(alcohol.exists, "the added card shows after Done")
         attachScreenshot("stats-after")
         assertAlive("customising Stats")
     }
