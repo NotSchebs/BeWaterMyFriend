@@ -2,49 +2,50 @@ import Charts
 import SwiftData
 import SwiftUI
 
-/// Everything the Stats cards draw from, worked out once per update in StatsView.
-/// The maths lives in `StatsCalculator` and `StatsExtras` (tested).
+/// Everything the Stats cards draw from, worked out once per data change in StatsView.
+/// The maths lives in `StatsCalculator`, `StatsExtras`, `Habits`, `Money` and `Sleep` (tested).
 struct StatsCardData {
     var report: StatsReport
-    /// The period before, for Compare and Nutrients.
+    /// The period before (the same days last month in calendar-month view).
     var previous: StatsReport
     var weekdays: [WeekdayPoint]
-    /// Drinks in the shown period.
+    /// Drinks in the shown period, and in the period before.
     var entries: [DrinkEntry]
+    var previousEntries: [DrinkEntry]
     /// All loaded drinks (the last 10 weeks).
     var allEntries: [DrinkEntry]
     var summaries: [DaySummary]
     var previousSummaries: [DaySummary]
     var factors: [String: StatsExtras.DayFactors]
-    var dojo: DojoStats
-    var rankGoalDays: Int
     var goals: DayGoals
     var boundary: DayBoundary
     var today: Date
-    var days: Int
+    /// The logical days shown and the ones compared with (`StatsPeriods`).
+    var periodDays: [Date]
+    var previousDays: [Date]
+    /// "This week" / "These 30 days" / "November so far", and the period before.
+    var nowName: String
+    var previousName: String
 
+    var days: Int { periodDays.count }
     var calendar: Calendar { boundary.calendar }
     var loggedPoints: [DayPoint] { report.points.filter { $0.ml != nil } }
 
-    /// Whether a card has anything honest to show. Without it the card is left
-    /// out (and shows "Not enough data yet" while editing).
+    /// Whether a card has anything honest to show. Without it the card says
+    /// "Not enough data yet" and the drop sleeps on it.
     func hasContent(_ card: StatsCard) -> Bool {
         switch card {
-        case .daily, .calendar, .belt, .streak, .goalChanges, .custom, .compare, .caffeineLeft: true
-        case .weekly: days >= 30
+        case .daily, .compare, .caffeineLeft, .sleep: true
         case .weekday: weekdays.count > 1
-        case .drinkTypes, .timeOfDay, .waterShare, .drinkCount: !entries.isEmpty
-        case .caffeine, .lastCaffeine: entries.contains { $0.caffeineMg > 0 }
-        case .alcohol: !entries.isEmpty
-        case .bestDay: report.bestDay != nil
-        case .firstLast: !entries.isEmpty
-        case .pace: loggedPoints.count >= 2
-        case .weekend: StatsExtras.weekendSplit(points: report.points, calendar: calendar).weekend != nil
-        case .alcoholFree: !loggedPoints.isEmpty
-        case .nutrients: !StatsExtras.nutrientAverages(StatsCardViews.nutrients, days: summaries, previous: []).isEmpty
-        case .workouts: StatsExtras.workoutSplit(points: report.points, factors: factors, calendar: calendar).workoutDays > 0
-        case .temperature: StatsExtras.temperaturePoints(points: report.points, factors: factors, calendar: calendar).count >= 2
-        case .year: true
+        case .drinkTypes, .timeOfDay, .alcohol: !entries.isEmpty
+        case .caffeine: entries.contains { $0.caffeineMg > 0 }
+        case .habits: !loggedPoints.isEmpty
+        case .workouts:
+            StatsExtras.workoutSplit(points: report.points, factors: factors, calendar: calendar).workoutDays > 0
+                || StatsExtras.temperaturePoints(points: report.points, factors: factors, calendar: calendar).count >= 2
+        case .money:
+            Money.spend(entries: allEntries, days: periodDays, boundary: boundary).hasData
+                || Money.spend(entries: allEntries, days: previousDays, boundary: boundary).hasData
         }
     }
 }
@@ -53,66 +54,39 @@ extension StatsCard {
     var title: LocalizedStringKey {
         switch self {
         case .daily: "Daily amount"
-        case .weekly: "Weekly average"
         case .weekday: "By weekday"
         case .drinkTypes: "What you drank"
         case .caffeine: "Caffeine"
         case .alcohol: "Alcohol"
-        case .bestDay: "Records"
-        case .streak: "Goal-day streak"
-        case .timeOfDay: "Time of day"
-        case .firstLast: "First and last drink"
-        case .waterShare: "Water share"
-        case .calendar: "Calendar"
-        case .pace: "Pace check"
-        case .weekend: "Weekdays vs. weekend"
-        case .drinkCount: "Drinks per day"
-        case .lastCaffeine: "Latest caffeine"
-        case .belt: "Belt progress"
-        case .year: "Year"
-        case .workouts: "Drinking and workouts"
-        case .temperature: "Drinking and temperature"
-        case .caffeineLeft: "Caffeine left"
-        case .alcoholFree: "Alcohol-free days"
-        case .nutrients: "Nutrients"
-        case .goalChanges: "How your goal changed"
+        case .habits: "Habits"
+        case .timeOfDay: "Routine"
+        case .caffeineLeft: "Caffeine today"
+        case .workouts: "Training & weather"
         case .compare: "Compare"
-        case .custom: "Custom"
+        case .money: "Money"
+        case .sleep: "Sleep & drinking"
         }
     }
 
     var symbol: String {
         switch self {
         case .daily: "chart.bar.fill"
-        case .weekly: "calendar.badge.clock"
         case .weekday: "calendar"
         case .drinkTypes: "chart.pie.fill"
-        case .caffeine, .lastCaffeine: "cup.and.saucer.fill"
+        case .caffeine: "cup.and.saucer.fill"
         case .alcohol: "wineglass.fill"
-        case .bestDay: "trophy.fill"
-        case .streak: "flame.fill"
-        case .timeOfDay: "sun.horizon.fill"
-        case .firstLast: "clock.fill"
-        case .waterShare: "drop.fill"
-        case .calendar: "square.grid.3x3.fill"
-        case .pace: "gauge.with.dots.needle.50percent"
-        case .weekend: "beach.umbrella.fill"
-        case .drinkCount: "number"
-        case .belt: "figure.martial.arts"
-        case .year: "calendar.day.timeline.left"
-        case .workouts: "figure.run"
-        case .temperature: "thermometer.medium"
+        case .habits: "checklist"
+        case .timeOfDay: "clock.fill"
         case .caffeineLeft: "waveform.path.ecg"
-        case .alcoholFree: "leaf.fill"
-        case .nutrients: "list.bullet.rectangle.fill"
-        case .goalChanges: "target"
+        case .workouts: "figure.run"
         case .compare: "arrow.left.arrow.right"
-        case .custom: "slider.horizontal.3"
+        case .money: "banknote.fill"
+        case .sleep: "bed.double.fill"
         }
     }
 }
 
-/// A card's heading: its name, a lock for future Premium cards, and an ⓘ when it has one.
+/// A card's heading: its name, a lock for Premium cards, and an ⓘ when it has one.
 struct StatsCardTitle: View {
     var card: StatsCard
     var info: Text?
@@ -131,17 +105,17 @@ struct StatsCardTitle: View {
     }
 }
 
-/// Marks a future Premium card. Nothing is locked yet; it only shows testers which ones.
+/// Marks a Premium card. Nothing is locked while `PremiumAccess` is unlocked.
 struct PremiumLock: View {
     var body: some View {
         Image(systemName: "lock.fill")
             .font(.caption2)
             .foregroundStyle(.secondary)
-            .accessibilityLabel("Premium later")
+            .accessibilityLabel("Premium")
     }
 }
 
-/// The new cards' contents (6 Nov 2026). Each draws only what `StatsCardData` holds.
+/// Cards drawn outside StatsView (11 Nov 2026). Each draws only what `StatsCardData` holds.
 enum StatsCardViews {
     static let nutrients: [Nutrient] = [.sugar, .sodium, .protein]
 
@@ -150,118 +124,427 @@ enum StatsCardViews {
         day.addingTimeInterval(minutes * 60).formatted(date: .omitted, time: .shortened)
     }
 
+    /// "+12 %" / "−18 %", or nil.
+    static func change(_ percent: Double?) -> String? {
+        percent.map { "\($0 >= 0 ? "+" : "−")\(Int(abs($0).rounded())) %" }
+    }
+
+    static func habitName(_ habit: Habit, rules: HabitRules, data: StatsCardData) -> String {
+        let time = { (minutes: Int) in
+            Habits.time(minutes, on: data.today, boundary: data.boundary).formatted(date: .omitted, time: .shortened)
+        }
+        return switch habit {
+        case .waterEarly: String(localized: "Water before \(time(rules.waterBeforeMinutes))")
+        case .noLateCaffeine: String(localized: "No caffeine after \(time(rules.caffeineCutoffMinutes))")
+        case .goalReached: String(localized: "Goal reached")
+        case .alcoholFree: String(localized: "Alcohol-free day")
+        case .steady: String(localized: "No gap over \(Int(rules.maxGapHours)) h")
+        }
+    }
+
     @ViewBuilder
-    static func content(_ card: StatsCard, data: StatsCardData, periodName: String) -> some View {
+    static func content(_ card: StatsCard, data: StatsCardData) -> some View {
         switch card {
-        case .streak: StreakCard(dojo: data.dojo)
-        case .timeOfDay: TimeOfDayCard(parts: StatsExtras.dayParts(entries: data.entries, calendar: data.calendar))
-        case .firstLast: FirstLastCard(data: data)
-        case .waterShare: WaterShareCard(share: StatsExtras.waterShare(entries: data.entries) ?? 0)
-        case .calendar: MonthHeatmapCard(data: data)
-        case .pace: PaceCard(check: StatsExtras.paceAt(hour: 15, entries: data.entries, points: data.report.points,
-                                                       boundary: data.boundary, now: .now))
-        case .weekend: WeekendCard(split: StatsExtras.weekendSplit(points: data.report.points, calendar: data.calendar))
-        case .drinkCount: DrinkCountCard(count: StatsExtras.drinkCount(entries: data.entries, loggedDays: data.report.loggedDays))
-        case .lastCaffeine: LastCaffeineCard(data: data)
-        case .belt: BeltCard(progress: StatsExtras.beltProgress(rankGoalDays: data.rankGoalDays), rankGoalDays: data.rankGoalDays)
-        case .bestDay: RecordsCard(data: data)
-        case .year: YearHeatmapCard(goals: data.goals, boundary: data.boundary, today: data.today)
-        case .workouts: WorkoutsCard(split: StatsExtras.workoutSplit(points: data.report.points, factors: data.factors,
-                                                                     calendar: data.calendar))
-        case .temperature: TemperatureCard(points: StatsExtras.temperaturePoints(points: data.report.points, factors: data.factors,
-                                                                                calendar: data.calendar))
-        case .caffeineLeft: CaffeineLeftCard(data: data)
-        case .alcoholFree: AlcoholFreeCard(run: StatsExtras.alcoholFree(points: data.report.points))
-        case .nutrients: NutrientsCard(averages: StatsExtras.nutrientAverages(nutrients, days: data.summaries,
-                                                                              previous: data.previousSummaries),
-                                       periodName: periodName)
-        case .goalChanges: GoalChangesCard(parts: StatsExtras.goalParts(points: data.report.points, factors: data.factors,
-                                                                        calendar: data.calendar), days: data.days)
-        case .compare: CompareCard(now: data.report, before: data.previous, nowCount: data.entries.count,
-                                   beforeCount: data.previousSummaries.reduce(0) { $0 + $1.entryCount }, days: data.days)
-        case .custom: CustomCard(summaries: data.summaries, points: data.report.points, calendar: data.calendar, days: data.days)
+        case .habits: HabitsCard(data: data)
+        case .timeOfDay: RoutineCard(data: data)
+        case .caffeineLeft: CaffeineTodayCard(data: data)
+        case .money: MoneyCard(data: data)
+        case .sleep: SleepCard(data: data)
+        case .workouts:
+            VStack(alignment: .leading, spacing: 12) {
+                WorkoutsCard(split: StatsExtras.workoutSplit(points: data.report.points, factors: data.factors, calendar: data.calendar))
+                let temperatures = StatsExtras.temperaturePoints(points: data.report.points, factors: data.factors, calendar: data.calendar)
+                if temperatures.count >= 2 { TemperatureCard(points: temperatures) }
+                Text("How your goal changed").font(.subheadline.bold())
+                GoalChangesCard(parts: StatsExtras.goalParts(points: data.report.points, factors: data.factors,
+                                                             calendar: data.calendar), days: data.days)
+            }
+        case .compare:
+            VStack(alignment: .leading, spacing: 12) {
+                CompareCard(data: data)
+                let averages = StatsExtras.nutrientAverages(nutrients, days: data.summaries, previous: data.previousSummaries)
+                if !averages.isEmpty { NutrientsCard(averages: averages) }
+            }
         default: EmptyView()
         }
     }
 
-    /// The ⓘ text of the new cards, or nil.
-    static func info(_ card: StatsCard) -> Text? {
+    /// The ⓘ text of a card, or nil.
+    static func info(_ card: StatsCard, halfLifeHours: Int) -> Text? {
         switch card {
-        case .streak: Text("Goal days in a row. Today only adds to a streak, it never breaks it while the day is still running.")
-        case .pace: Text("An even pace spreads your goal from 7:00 to 22:00. At 15:00 that's about half of it. Only days you logged count.")
-        case .firstLast, .lastCaffeine: Text("The average time over the days you logged. After midnight counts for the day before if your day ends later.")
-        case .drinkCount: Text("The typical glass is the middle amount of all your drinks, so one big bottle doesn't move it.")
-        case .alcoholFree: Text("Days you logged without alcohol, in a row. Days without any entries are skipped, not counted.")
-        case .caffeineLeft: Text("A rough estimate, not medical advice: caffeine halves about every 5 hours, but this differs a lot from person to person (2 to 10 hours).")
-        case .workouts, .temperature, .goalChanges: Text("From the suggested goal: workouts from Apple Health, temperature from the weather. With a manual goal there's nothing to show.")
-        case .year: Text("The last 365 days. Darker means more of that day's goal.")
-        case .weekend: Text("Average per logged day. Saturday and Sunday count as the weekend.")
+        case .daily: Text("The red mark is that day's own goal. In Month view the line is the 7-day average.")
+        case .caffeine: Text("The dashed line is 400 mg a day, the most EFSA considers safe for healthy adults. Not medical advice.")
+        case .alcohol: Text("1 standard drink = 10 g of pure alcohol. Days without any entries are skipped, not counted as alcohol-free.")
+        case .habits: Text("A day without drinks counts as no data, not as missed. Choose habits and times in Settings › Stats.")
+        case .timeOfDay: Text("Times are averages over the days you logged; after midnight counts for the day before if your day ends later. On pace means half your goal by 15:00.")
+        case .caffeineLeft: Text("A rough estimate, not medical advice: caffeine is taken up over about 45 minutes, then halves every \(halfLifeHours) hours. People differ a lot (about 3 to 7 hours); change it in Settings › Stats.")
+        case .workouts: Text("From the suggested goal: workouts from Apple Health, temperature from the weather. With a manual goal there's nothing to show.")
+        case .compare: Text("This period against the one before. Only days with data count.")
+        case .money: Text("Only drinks with a price count, from the day you set it on a drink preset. Water is left out.")
+        case .sleep: Text("From Apple Health, if you allow it in Settings › Stats. Nights after these days against the other nights. A pattern, not proof, and not medical advice.")
         default: nil
         }
     }
 }
 
-// MARK: Free cards
+// MARK: New cards (11 Nov 2026)
 
-private struct BigNumber: View {
-    var value: String
-    var caption: LocalizedStringKey
+/// Habits kept this period: a grid in Week view, a score per habit in Month view.
+/// The weekly trend is Premium.
+private struct HabitsCard: View {
+    var data: StatsCardData
+    @AppStorage(SettingsKey.habits) private var stored = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value)
-                .font(.title2.bold())
-                .monospacedDigit()
-            Text(caption)
+        let rules = HabitRules(stored: stored)
+        let habits = Habit.allCases.filter(rules.enabled.contains)
+        let byDay = Dictionary(grouping: data.allEntries) { data.boundary.logicalDay(for: $0.timestamp) }
+        let result = { (habit: Habit, day: Date) in
+            Habits.result(habit, day: day, entries: byDay[day] ?? [], goalML: data.goals.goal(for: day),
+                          rules: rules, boundary: data.boundary)
+        }
+        VStack(alignment: .leading, spacing: 12) {
+            if habits.isEmpty {
+                Text("No habits turned on. Choose them in Settings › Stats.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(habits, id: \.self) { habit in
+                let results = data.periodDays.map { result(habit, $0) }
+                let name = StatsCardViews.habitName(habit, rules: rules, data: data)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(name).font(.subheadline)
+                    if data.days <= 7 {
+                        HStack(spacing: 6) {
+                            ForEach(Array(zip(data.periodDays, results)), id: \.0) { day, result in
+                                VStack(spacing: 2) {
+                                    mark(result)
+                                    Text(day.formatted(.dateTime.weekday(.narrow)))
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    } else {
+                        let score = Habits.score(results)
+                        HStack {
+                            ProgressView(value: score ?? 0).tint(.green)
+                            Text(score.map { Format.percent($0) } ?? "–").font(.caption).monospacedDigit()
+                        }
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(name)
+                .accessibilityValue(String(localized: "Kept on \(results.filter { $0 == .kept }.count) of \(results.filter { $0 != .noData }.count) days"))
+            }
+            if !habits.isEmpty {
+                if PremiumAccess.isUnlocked(.stats) {
+                    trend(habits: habits, result: result)
+                } else {
+                    Label("Premium: how your habits change over 8 weeks", systemImage: "lock.fill")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    /// Kept, missed (a different shape, not only colour) or no data.
+    @ViewBuilder
+    private func mark(_ result: HabitResult) -> some View {
+        switch result {
+        case .kept: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+        case .missed: Image(systemName: "xmark.circle").foregroundStyle(.secondary)
+        case .noData: Image(systemName: "minus").foregroundStyle(.tertiary)
+        }
+    }
+
+    /// All habits together, per week, the last 8 weeks.
+    private func trend(habits: [Habit], result: (Habit, Date) -> HabitResult) -> some View {
+        let weeks = StatsPeriods.trend(.days(7), count: 8, today: data.today, calendar: data.calendar)
+        let scores: [(Date, Double)] = weeks.compactMap { days in
+            guard let start = days.first,
+                  let score = Habits.score(habits.flatMap { habit in days.map { result(habit, $0) } }) else { return nil }
+            return (start, score)
+        }
+        return VStack(alignment: .leading, spacing: 4) {
+            Text("Kept per week, last 8 weeks").font(.caption).foregroundStyle(.secondary)
+            Chart(scores, id: \.0) { week, score in
+                LineMark(x: .value("Week", week, unit: .weekOfYear), y: .value("Kept", score))
+                    .foregroundStyle(Color.green)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
+                PointMark(x: .value("Week", week, unit: .weekOfYear), y: .value("Kept", score))
+                    .foregroundStyle(Color.green)
+            }
+            .chartYScale(domain: 0...1)
+            .chartYAxis {
+                AxisMarks(values: [0, 0.5, 1]) { value in
+                    AxisGridLine()
+                    AxisValueLabel { if let v = value.as(Double.self) { Text(Format.percent(v)) } }
+                }
+            }
+            .chartXAxis(.hidden)
+            .frame(height: 80)
+            .accessibilityLabel("Habits kept per week")
+            .accessibilityValue(scores.last.map { Format.percent($0.1) } ?? "")
+        }
+    }
+}
+
+/// When you drink: each drink as a dot by time of day (Week), or drinks per hour
+/// (Month); typical first and last drink; on pace by 15:00.
+private struct RoutineCard: View {
+    var data: StatsCardData
+
+    var body: some View {
+        let times = data.entries.map { (day: data.boundary.logicalDay(for: $0.timestamp),
+                                         hour: StatsExtras.minutes(of: $0, boundary: data.boundary) / 60, ml: $0.volumeML) }
+        let earliest = min(6, (times.map(\.hour).min() ?? 6).rounded(.down))
+        let latest = max(24, (times.map(\.hour).max() ?? 24).rounded(.up))
+        VStack(alignment: .leading, spacing: 10) {
+            Group {
+                if data.days <= 7 {
+                    Chart(Array(times.enumerated()), id: \.offset) { _, time in
+                        PointMark(x: .value("Time", time.hour), y: .value("Day", time.day.formatted(.dateTime.weekday(.abbreviated))))
+                            .symbolSize(by: .value("Amount", time.ml))
+                            .foregroundStyle(DrinkTint.water.color)
+                    }
+                    .chartSymbolSizeScale(range: 30...160)
+                    .chartLegend(.hidden)
+                    .frame(height: 170)
+                } else {
+                    let perHour = Dictionary(grouping: times) { $0.hour.rounded(.down) }.map { (hour: $0.key, count: $0.value.count) }
+                    Chart(perHour, id: \.hour) { slot in
+                        BarMark(xStart: .value("From", slot.hour + 0.1), xEnd: .value("To", slot.hour + 0.9), y: .value("Drinks", slot.count))
+                            .foregroundStyle(DrinkTint.water.color)
+                            .cornerRadius(2)
+                    }
+                    .frame(height: 130)
+                }
+            }
+            .chartXScale(domain: earliest...latest)
+            .chartXAxis {
+                AxisMarks(values: Array(stride(from: earliest, through: latest, by: 6))) { value in
+                    AxisGridLine()
+                    AxisValueLabel { if let h = value.as(Double.self) { Text(StatsCardViews.clock(h * 60, on: data.today)) } }
+                }
+            }
+            .accessibilityLabel(data.days <= 7 ? "Your drinks by time of day, one row per day" : "Drinks per hour of the day")
+            FirstLastCard(data: data)
+            PaceCard(check: StatsExtras.paceAt(hour: 15, entries: data.entries, points: data.report.points,
+                                               boundary: data.boundary, now: .now))
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// The caffeine curve through today (yesterday's late coffee included), with
+/// now and bedtime. Bedtime from Apple Health sleep if allowed, else the setting.
+private struct CaffeineTodayCard: View {
+    var data: StatsCardData
+    @AppStorage(SettingsKey.caffeineSpeed) private var speedRaw: String?
+    @AppStorage(SettingsKey.bedtimeMinutes) private var bedtimeSetting = 23 * 60
+    @AppStorage(SettingsKey.useHealthSleep) private var useHealthSleep = false
+    @State private var healthBedtime: Int?
+
+    var body: some View {
+        let speed = CaffeineSpeed.stored(speedRaw)
+        let dayStart = data.boundary.interval(forLogicalDay: data.today).start
+        let bedtime = Habits.time(healthBedtime ?? bedtimeSetting, on: data.today, boundary: data.boundary)
+        let end = max(bedtime, .now).addingTimeInterval(3600)
+        let recent = data.allEntries.filter { $0.timestamp >= dayStart.addingTimeInterval(-24 * 3600) && $0.caffeineMg > 0 }
+        let curve = StatsExtras.caffeineCurve(entries: recent, from: dayStart, to: end, speed: speed)
+        let now = StatsExtras.caffeineLeft(entries: recent, at: .now, speed: speed)
+        let atBedtime = StatsExtras.caffeineLeft(entries: recent, at: bedtime, speed: speed)
+        let top = max(curve.map(\.mg).max() ?? 0, 100)
+        VStack(alignment: .leading, spacing: 6) {
+            StackedValue("Now, roughly", value: Format.mg(now))
+            StackedValue(healthBedtime == nil ? "At bedtime (\(bedtime.formatted(date: .omitted, time: .shortened)))"
+                                              : "At your usual bedtime (\(bedtime.formatted(date: .omitted, time: .shortened)))",
+                         value: Format.mg(atBedtime))
+            Chart {
+                ForEach(curve) { point in
+                    AreaMark(x: .value("Time", point.time), y: .value("mg", point.mg))
+                        .foregroundStyle(DrinkTint.coffee.color.opacity(0.25))
+                    LineMark(x: .value("Time", point.time), y: .value("mg", point.mg))
+                        .foregroundStyle(DrinkTint.coffee.color)
+                        .lineStyle(StrokeStyle(lineWidth: 2))
+                }
+                RuleMark(x: .value("Now", Date.now))
+                    .foregroundStyle(.secondary)
+                RuleMark(x: .value("Bedtime", bedtime))
+                    .foregroundStyle(.primary)
+                    .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                    .annotation(position: .top, alignment: .trailing) {
+                        Image(systemName: "bed.double.fill").font(.caption2).foregroundStyle(.secondary)
+                    }
+            }
+            .chartYScale(domain: 0...(top * 1.2))
+            .chartXAxis {
+                AxisMarks(values: .stride(by: .hour, count: 6)) { _ in AxisGridLine(); AxisValueLabel(format: .dateTime.hour()) }
+            }
+            .chartYAxisLabel("mg")
+            .frame(height: 130)
+            .accessibilityLabel("Estimated caffeine through the day")
+            .accessibilityValue(String(localized: "About \(Format.mg(now)) now, \(Format.mg(atBedtime)) at bedtime"))
+            Text("Rough estimate. Not medical advice.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct StreakCard: View {
-    var dojo: DojoStats
-
-    var body: some View {
-        StatTileRow {
-            BigNumber(value: String(localized: "\(dojo.currentStreak) days"), caption: "Current streak")
-            BigNumber(value: String(localized: "\(dojo.bestStreak) days"), caption: "Best streak")
-        }
         .padding(.vertical, 4)
+        .task(id: useHealthSleep) {
+            guard useHealthSleep, !AppEnvironment.isUITest else { healthBedtime = nil; return }
+            let from = data.calendar.date(byAdding: .day, value: -14, to: .now) ?? .now
+            let nights = Sleep.nights(from: await HealthReader.shared.asleepIntervals(in: DateInterval(start: from, end: .now)))
+            healthBedtime = Sleep.usualBedtimeMinutes(nights, calendar: data.calendar)
+        }
     }
 }
 
-private struct TimeOfDayCard: View {
-    var parts: [StatsExtras.DayPart: Double]
-
-    private func name(_ part: StatsExtras.DayPart) -> String {
-        switch part {
-        case .morning: String(localized: "Morning")
-        case .afternoon: String(localized: "Afternoon")
-        case .evening: String(localized: "Evening")
-        case .night: String(localized: "Night")
-        }
-    }
+/// Premium: spending on drinks other than water, saved against the period before
+/// and the usual spend, per drink with "skip one a week", and an 8-week trend.
+private struct MoneyCard: View {
+    var data: StatsCardData
+    @AppStorage(SettingsKey.currencyCode) private var currency = Locale.current.currency?.identifier ?? "CHF"
+    @AppStorage(SettingsKey.usualWeeklySpend) private var usual = 0.0
+    /// The drink tapped to see what skipping it would have saved.
+    @State private var skipped: String?
 
     var body: some View {
-        let total = max(parts.values.reduce(0, +), 1)
-        Chart(StatsExtras.DayPart.allCases, id: \.self) { part in
-            BarMark(x: .value("Share", (parts[part] ?? 0) / total), y: .value("Part", name(part)))
-                .foregroundStyle(Color.accentColor.gradient)
-                .cornerRadius(4)
-                .annotation(position: .trailing) {
-                    Text(Format.percent((parts[part] ?? 0) / total)).font(.caption).foregroundStyle(.secondary)
+        let now = Money.spend(entries: data.allEntries, days: data.periodDays, boundary: data.boundary)
+        let before = Money.spend(entries: data.allEntries, days: data.previousDays, boundary: data.boundary)
+        let saved = Money.saved(spent: now.total, before: before.total)
+        let weeks = StatsPeriods.trend(.days(7), count: 8, today: data.today, calendar: data.calendar)
+        let trend = weeks.compactMap { days in days.first.map { ($0, Money.spend(entries: data.allEntries, days: days, boundary: data.boundary).total) } }
+        VStack(alignment: .leading, spacing: 8) {
+            Text(money(now.total))
+                .font(.title2.bold())
+                .monospacedDigit()
+            if before.hasData {
+                Text(saved >= 0 ? "Saved \(money(saved)) compared with \(data.previousName)"
+                                : "\(money(-saved)) more than \(data.previousName)")
+                    .font(.subheadline)
+            }
+            if let vsUsual = Money.savedVsUsual(spent: now.total, usualPerWeek: usual, days: data.days) {
+                Text(vsUsual >= 0 ? "Saved \(money(vsUsual)) against your usual \(money(usual)) a week"
+                                  : "\(money(-vsUsual)) over your usual \(money(usual)) a week")
+                    .font(.subheadline)
+            }
+            Chart(trend, id: \.0) { week, total in
+                BarMark(x: .value("Week", week, unit: .weekOfYear), y: .value("Spent", total))
+                    .foregroundStyle(DrinkTint.juice.color.opacity(week == trend.last?.0 ? 1 : 0.5))
+                    .cornerRadius(3)
+            }
+            .chartXAxis(.hidden)
+            .chartYAxis {
+                AxisMarks(values: .automatic(desiredCount: 3)) { value in
+                    AxisGridLine()
+                    AxisValueLabel { if let v = value.as(Double.self) { Text(money(v)) } }
                 }
+            }
+            .frame(height: 90)
+            .accessibilityLabel("Spent per week, last 8 weeks")
+            ForEach(now.byDrink.prefix(5), id: \.name) { drink in
+                Button {
+                    withAnimation { skipped = skipped == drink.name ? nil : drink.name }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack {
+                            Text(drink.name)
+                            Spacer()
+                            Text(money(drink.total)).monospacedDigit()
+                        }
+                        .font(.subheadline)
+                        Text("Skip one a week: \(money(Money.skipOneAWeekPerMonth(averagePrice: drink.averagePrice))) a month")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        if skipped == drink.name {
+                            Text("Without it: \(money(now.total - drink.total)) in \(data.nowName.lowercased())")
+                                .font(.caption.bold())
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Shows what skipping it would have saved")
+            }
+            if now.unpriced > 0 {
+                Text("Drinks without a price, not counted: \(now.unpriced)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
-        .chartXAxis(.hidden)
-        .chartXScale(domain: 0...1.2)
-        .frame(height: 130)
         .padding(.vertical, 4)
-        .accessibilityLabel("Share of your drinks by time of day")
+    }
+
+    private func money(_ value: Double) -> String { value.formatted(.currency(code: currency)) }
+}
+
+/// Premium: sleep from Apple Health after late caffeine, alcohol or a goal day,
+/// against the other nights. A pattern, not proof.
+private struct SleepCard: View {
+    var data: StatsCardData
+    @AppStorage(SettingsKey.useHealthSleep) private var useHealthSleep = false
+    @AppStorage(SettingsKey.habits) private var habits = ""
+    @State private var nights: [Sleep.Night]?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !useHealthSleep {
+                Text("Turn on \"Use sleep from Apple Health\" in Settings › Stats to compare your nights.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else if let nights {
+                let rules = HabitRules(stored: habits)
+                let groups = Sleep.compare(nights: nights, entries: data.allEntries, goals: data.goals, rules: rules,
+                                           boundary: data.boundary)
+                Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
+                    GridRow {
+                        Text("")
+                        Text("Those nights").font(.caption.bold())
+                        Text("Other nights").font(.caption.bold())
+                    }
+                    ForEach(groups, id: \.group) { group in
+                        GridRow {
+                            Text(name(group.group, rules: rules)).foregroundStyle(.secondary)
+                            Text(hours(group.thoseNights)).monospacedDigit()
+                            Text(hours(group.otherNights)).monospacedDigit()
+                        }
+                    }
+                }
+                .font(.subheadline)
+                Text("Each needs at least \(Sleep.minimumNights) nights. A pattern, not proof.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                ProgressView()
+            }
+        }
+        .padding(.vertical, 4)
+        .task(id: useHealthSleep) {
+            guard useHealthSleep, !AppEnvironment.isUITest else { nights = []; return }
+            // Stats keeps 10 weeks of drinks, so 10 weeks of nights.
+            let from = data.calendar.date(byAdding: .day, value: -70, to: .now) ?? .now
+            nights = Sleep.nights(from: await HealthReader.shared.asleepIntervals(in: DateInterval(start: from, end: .now)))
+        }
+    }
+
+    private func name(_ group: Sleep.Group, rules: HabitRules) -> String {
+        switch group {
+        case .lateCaffeine:
+            let time = Habits.time(rules.caffeineCutoffMinutes, on: data.today, boundary: data.boundary)
+            return String(localized: "After caffeine after \(time.formatted(date: .omitted, time: .shortened))")
+        case .alcohol: return String(localized: "After alcohol")
+        case .goalDay: return String(localized: "After a goal day")
+        }
+    }
+
+    private func hours(_ value: Double?) -> String {
+        value.map { Duration.seconds($0 * 3600).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated)) } ?? "–"
     }
 }
+
+// MARK: Parts of merged cards
 
 private struct FirstLastCard: View {
     var data: StatsCardData
@@ -274,60 +557,6 @@ private struct FirstLastCard: View {
             }
             .padding(.vertical, 4)
         }
-    }
-}
-
-private struct WaterShareCard: View {
-    var share: Double
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("\(Format.percent(share)) plain or sparkling water")
-                .font(.subheadline)
-            ProgressView(value: min(share, 1))
-                .tint(DrinkTint.water.color)
-        }
-        .padding(.vertical, 4)
-    }
-}
-
-private struct MonthHeatmapCard: View {
-    var data: StatsCardData
-
-    var body: some View {
-        let calendar = data.calendar
-        let byDay = Dictionary(Summaries.daily(entries: data.allEntries, boundary: data.boundary).map { ($0.day, $0) },
-                               uniquingKeysWith: { a, _ in a })
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
-        VStack(alignment: .leading, spacing: 6) {
-            Text(data.today.formatted(.dateTime.month(.wide).year()))
-                .font(.subheadline.bold())
-            LazyVGrid(columns: columns, spacing: 4) {
-                ForEach(CalendarGrid.weekdaySymbols(calendar: calendar), id: \.self) { symbol in
-                    Text(symbol).font(.caption2).foregroundStyle(.secondary)
-                }
-                ForEach(Array(CalendarGrid.cells(forMonthContaining: data.today, calendar: calendar).enumerated()), id: \.offset) { _, day in
-                    if let day {
-                        let progress = byDay[day].map { $0.progress(goalML: data.goals.goal(for: day)) }
-                        RoundedRectangle(cornerRadius: 4)
-                            .fill(progress.map { Color.accentColor.opacity(0.15 + 0.85 * min($0, 1)) } ?? Color.secondary.opacity(0.1))
-                            .frame(height: 26)
-                            .overlay {
-                                Text("\(calendar.component(.day, from: day))")
-                                    .font(.caption2)
-                                    .foregroundStyle((progress ?? 0) >= 0.6 ? Color.white : Color.primary)
-                            }
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(day.formatted(date: .abbreviated, time: .omitted))
-                            .accessibilityValue(progress.map { Format.percent($0) } ?? String(localized: "No data"))
-                    } else {
-                        Color.clear.frame(height: 26)
-                    }
-                }
-            }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .padding(.vertical, 4)
     }
 }
 
@@ -345,18 +574,6 @@ private struct PaceCard: View {
     }
 }
 
-private struct WeekendCard: View {
-    var split: (weekday: Double?, weekend: Double?)
-
-    var body: some View {
-        StatTileRow {
-            StatTile(title: "Weekdays", value: split.weekday.map { Format.volume($0) } ?? "–", symbol: "briefcase.fill")
-            StatTile(title: "Weekend", value: split.weekend.map { Format.volume($0) } ?? "–", symbol: "beach.umbrella.fill")
-        }
-        .padding(.vertical, 4)
-    }
-}
-
 private struct DrinkCountCard: View {
     var count: StatsExtras.DrinkCount?
 
@@ -369,104 +586,6 @@ private struct DrinkCountCard: View {
             }
             .padding(.vertical, 4)
         }
-    }
-}
-
-private struct LastCaffeineCard: View {
-    var data: StatsCardData
-
-    var body: some View {
-        if let time = StatsExtras.lastCaffeine(entries: data.entries, boundary: data.boundary) {
-            BigNumber(value: StatsCardViews.clock(time, on: data.today), caption: "Average time of the last coffee, tea or energy drink")
-                .padding(.vertical, 4)
-        }
-    }
-}
-
-private struct BeltCard: View {
-    var progress: (belt: Belt, next: Belt?, daysLeft: Int)
-    var rankGoalDays: Int
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(progress.belt.title)
-                .font(.subheadline.bold())
-            if let next = progress.next {
-                let start = progress.belt.requiredGoalDays
-                ProgressView(value: Double(rankGoalDays - start), total: Double(max(next.requiredGoalDays - start, 1)))
-                Text("\(progress.daysLeft) goal days to the \(next.nameInSentence)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            } else {
-                Text("The highest rank. Oss!")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 4)
-    }
-}
-
-/// The old "Best day", grown into a small record board.
-private struct RecordsCard: View {
-    var data: StatsCardData
-
-    var body: some View {
-        VStack(spacing: 8) {
-            if let best = data.report.bestDay, let ml = best.ml {
-                StackedValue("Best day", value: "\(best.day.formatted(.dateTime.weekday(.abbreviated).day().month())) · \(Format.volume(ml))")
-            }
-            if let most = StatsExtras.mostDrinks(entries: data.entries, boundary: data.boundary) {
-                StackedValue("Most drinks", value: "\(most.day.formatted(.dateTime.weekday(.abbreviated).day().month())) · \(most.count)")
-            }
-            StackedValue("Best streak", value: String(localized: "\(data.dojo.bestStreak) days"))
-        }
-    }
-}
-
-// MARK: Premium cards (unlocked for now)
-
-/// The last 365 days. Loads its own drinks, and only while it's on screen,
-/// because Stats otherwise keeps only 10 weeks in memory (performance).
-private struct YearHeatmapCard: View {
-    var goals: DayGoals
-    var boundary: DayBoundary
-    var today: Date
-    @Environment(\.modelContext) private var context
-    @State private var progress: [Date: Double]?
-
-    var body: some View {
-        let calendar = boundary.calendar
-        let start = calendar.date(byAdding: .day, value: -364, to: today) ?? today
-        // Columns are weeks, starting on the week of `start`.
-        let firstColumnStart = calendar.dateInterval(of: .weekOfYear, for: start)?.start ?? start
-        Canvas { canvas, size in
-            let columns = 53.0
-            let cell = min(size.width / columns, size.height / 7)
-            for offset in 0..<365 {
-                guard let day = calendar.date(byAdding: .day, value: offset, to: start) else { continue }
-                let index = calendar.dateComponents([.day], from: firstColumnStart, to: day).day ?? 0
-                let rect = CGRect(x: Double(index / 7) * cell, y: Double(index % 7) * cell, width: cell - 1, height: cell - 1)
-                let color = progress?[day].map { Color.accentColor.opacity(0.2 + 0.8 * min($0, 1)) } ?? Color.secondary.opacity(0.12)
-                canvas.fill(Path(roundedRect: rect, cornerRadius: 1.5), with: .color(color))
-            }
-        }
-        .frame(height: 64)
-        .padding(.vertical, 6)
-        .accessibilityElement()
-        .accessibilityLabel("The last 365 days")
-        .accessibilityValue(progress.map { values in
-            String(localized: "\(values.filter { $0.value >= 1 }.count) goal days, \(values.count) days logged")
-        } ?? "")
-        .task(id: today) { load(from: start) }
-    }
-
-    private func load(from start: Date) {
-        let begin = boundary.interval(forLogicalDay: start).start
-        let descriptor = FetchDescriptor<DrinkEntry>(predicate: #Predicate { $0.timestamp >= begin })
-        let entries = (try? context.fetch(descriptor)) ?? []
-        progress = Dictionary(Summaries.daily(entries: entries, boundary: boundary).map { ($0.day, $0.progress(goalML: goals.goal(for: $0.day))) },
-                              uniquingKeysWith: { a, _ in a })
     }
 }
 
@@ -504,50 +623,8 @@ private struct TemperatureCard: View {
     }
 }
 
-private struct CaffeineLeftCard: View {
-    var data: StatsCardData
-
-    var body: some View {
-        let dayStart = data.boundary.interval(forLogicalDay: data.today).start
-        let now = Date.now
-        // Yesterday's late coffee still counts in the morning.
-        let recent = data.allEntries.filter { $0.timestamp >= dayStart.addingTimeInterval(-24 * 3600) && $0.caffeineMg > 0 }
-        let curve = StatsExtras.caffeineCurve(entries: recent, from: dayStart, to: max(now, dayStart))
-        let left = StatsExtras.caffeineLeft(entries: recent, at: now)
-        VStack(alignment: .leading, spacing: 6) {
-            Text("About \(Format.mg(left)) now (rough estimate)")
-                .font(.subheadline)
-            Chart(curve) { point in
-                AreaMark(x: .value("Time", point.time), y: .value("mg", point.mg))
-                    .foregroundStyle(DrinkTint.coffee.color.opacity(0.3))
-                LineMark(x: .value("Time", point.time), y: .value("mg", point.mg))
-                    .foregroundStyle(DrinkTint.coffee.color)
-            }
-            .chartXAxis {
-                AxisMarks(values: .stride(by: .hour, count: 6)) { _ in AxisValueLabel(format: .dateTime.hour()) }
-            }
-            .chartYAxisLabel("mg")
-            .frame(height: 110)
-        }
-        .padding(.vertical, 4)
-    }
-}
-
-private struct AlcoholFreeCard: View {
-    var run: (current: Int, best: Int)
-
-    var body: some View {
-        StatTileRow {
-            BigNumber(value: String(localized: "\(run.current) days"), caption: "In a row now")
-            BigNumber(value: String(localized: "\(run.best) days"), caption: "Longest in this period")
-        }
-        .padding(.vertical, 4)
-    }
-}
-
 private struct NutrientsCard: View {
     var averages: [StatsExtras.NutrientAverage]
-    var periodName: String
 
     var body: some View {
         VStack(spacing: 8) {
@@ -607,23 +684,34 @@ private struct GoalChangesCard: View {
 }
 
 private struct CompareCard: View {
-    var now: StatsReport
-    var before: StatsReport
-    var nowCount: Int
-    var beforeCount: Int
-    var days: Int
+    var data: StatsCardData
 
     var body: some View {
+        let now = CompanionLogic.tintTotals(entries: data.entries)
+        let before = CompanionLogic.tintTotals(entries: data.previousEntries)
+        let tints = DrinkTint.allCases.filter { tint in (now + before).contains { $0.tint == tint && $0.ml > 0 } }
         Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
             GridRow {
                 Text("")
-                Text(days > 7 ? LocalizedStringKey("These 30 days") : "This week").font(.caption.bold())
-                Text(days > 7 ? LocalizedStringKey("30 days before") : "Week before").font(.caption.bold())
+                Text(data.nowName).font(.caption.bold())
+                Text(data.previousName).font(.caption.bold())
             }
-            row("Avg / day", now.averageML.map { Format.volume($0) }, before.averageML.map { Format.volume($0) })
-            row("Goal days", "\(now.goalDays)", "\(before.goalDays)")
-            row("Drinks", "\(nowCount)", "\(beforeCount)")
-            row("Caffeine", Format.mg(now.totalCaffeineMg), Format.mg(before.totalCaffeineMg))
+            row("Avg / day", data.report.averageML.map { Format.volume($0) }, data.previous.averageML.map { Format.volume($0) })
+            row("Goal days", "\(data.report.goalDays)", "\(data.previous.goalDays)")
+            row("Drinks", "\(data.entries.count)", "\(data.previousEntries.count)")
+            row("Caffeine", Format.mg(data.report.totalCaffeineMg), Format.mg(data.previous.totalCaffeineMg))
+            row("Standard drinks", Format.standardDrinks(data.report.totalStandardDrinks),
+                Format.standardDrinks(data.previous.totalStandardDrinks))
+            ForEach(tints, id: \.self) { tint in
+                let a = now.first { $0.tint == tint }?.ml ?? 0, b = before.first { $0.tint == tint }?.ml ?? 0
+                GridRow {
+                    Label { Text(tint.displayName) } icon: { Circle().fill(tint.ringColor).frame(width: 8, height: 8) }
+                        .foregroundStyle(.secondary)
+                    Text(Format.volume(a)).monospacedDigit()
+                    Text(Format.volume(b) + (StatsCardViews.change(StatsExtras.changePercent(now: a, before: b)).map { " (\($0))" } ?? ""))
+                        .monospacedDigit()
+                }
+            }
         }
         .font(.subheadline)
         .padding(.vertical, 4)
@@ -635,68 +723,6 @@ private struct CompareCard: View {
             Text(a ?? "–").monospacedDigit()
             Text(b ?? "–").monospacedDigit()
         }
-    }
-}
-
-/// Pick a value; the range follows the Week / Month switch.
-private struct CustomCard: View {
-    var summaries: [DaySummary]
-    var points: [DayPoint]
-    var calendar: Calendar
-    var days: Int
-    @AppStorage(SettingsKey.statsCustomMetric) private var metricRaw = StatsExtras.CustomMetric.allFluid.rawValue
-
-    private var metric: StatsExtras.CustomMetric { StatsExtras.CustomMetric(rawValue: metricRaw) ?? .allFluid }
-
-    private func name(_ metric: StatsExtras.CustomMetric) -> String {
-        switch metric {
-        case .water: String(localized: "Counts toward the goal")
-        case .allFluid: String(localized: "All fluid")
-        case .caffeine: String(localized: "Caffeine")
-        case .alcohol: String(localized: "Standard drinks")
-        case .sugar: String(localized: "Sugar")
-        case .drinks: String(localized: "Number of drinks")
-        }
-    }
-
-    private func label(_ value: Double) -> String {
-        switch metric {
-        case .water, .allFluid: Format.volume(value)
-        case .caffeine: Format.mg(value)
-        case .alcohol: Format.standardDrinks(value)
-        case .sugar: Format.amount(value, unit: "g")
-        case .drinks: value.formatted()
-        }
-    }
-
-    var body: some View {
-        let byDay = Dictionary(summaries.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
-        let values = points.map { ($0.day, byDay[$0.day].map(metric.value) ?? 0) }
-        VStack(alignment: .leading, spacing: 6) {
-            Picker("Value", selection: $metricRaw) {
-                ForEach(StatsExtras.CustomMetric.allCases) { Text(name($0)).tag($0.rawValue) }
-            }
-            .pickerStyle(.menu)
-            .accessibilityIdentifier("statsCustomMetric")
-            Chart(values, id: \.0) { day, value in
-                BarMark(x: .value("Day", day, unit: .day), y: .value(name(metric), value))
-                    .foregroundStyle(Color.accentColor.gradient)
-                    .cornerRadius(3)
-            }
-            .chartXAxis {
-                AxisMarks(values: .stride(by: .day, count: days > 7 ? 7 : 1)) { _ in
-                    AxisValueLabel(format: days > 7 ? .dateTime.day().month(.defaultDigits) : .dateTime.weekday(.narrow))
-                }
-            }
-            .chartYAxis {
-                AxisMarks { value in
-                    AxisGridLine()
-                    AxisValueLabel { if let v = value.as(Double.self) { Text(label(v)) } }
-                }
-            }
-            .frame(height: 150)
-        }
-        .padding(.vertical, 4)
     }
 }
 

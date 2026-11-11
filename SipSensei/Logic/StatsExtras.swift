@@ -28,7 +28,7 @@ nonisolated enum StatsExtras {
 
     /// Clock minutes after the logical day's midnight; past 24:00 when the day ends after
     /// midnight. By the clock, not elapsed time, so a daylight-saving day doesn't shift it.
-    private static func minutes(of entry: DrinkEntry, boundary: DayBoundary) -> Double {
+    static func minutes(of entry: DrinkEntry, boundary: DayBoundary) -> Double {
         let calendar = boundary.calendar
         let clock = calendar.dateComponents([.hour, .minute], from: entry.timestamp)
         let extraDays = calendar.dateComponents([.day], from: boundary.logicalDay(for: entry.timestamp),

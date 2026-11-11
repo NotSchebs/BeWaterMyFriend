@@ -450,7 +450,7 @@
 				INFOPLIST_FILE = "SipSensei-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = SipSensei;
 				INFOPLIST_KEY_NSCameraUsageDescription = "SipSensei uses the camera only while you scan a drink's barcode.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "SipSensei can read your weight and workouts from Apple Health to suggest a water goal.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "SipSensei can read your weight and workouts from Apple Health to suggest a water goal, and your sleep to compare it with what you drink, if you turn that on.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "SipSensei writes the drinks you log to Apple Health: water, caffeine, alcohol and known nutrients.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SipSensei uses your approximate location to get today's temperature, so hot or cold days can adjust your suggested water goal.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -486,7 +486,7 @@
 				INFOPLIST_FILE = "SipSensei-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = SipSensei;
 				INFOPLIST_KEY_NSCameraUsageDescription = "SipSensei uses the camera only while you scan a drink's barcode.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "SipSensei can read your weight and workouts from Apple Health to suggest a water goal.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "SipSensei can read your weight and workouts from Apple Health to suggest a water goal, and your sleep to compare it with what you drink, if you turn that on.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "SipSensei writes the drinks you log to Apple Health: water, caffeine, alcohol and known nutrients.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SipSensei uses your approximate location to get today's temperature, so hot or cold days can adjust your suggested water goal.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

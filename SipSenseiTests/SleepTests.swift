@@ -20,6 +20,17 @@ final class SleepTests: XCTestCase {
         XCTAssertEqual(nights[0].asleepHours, 7.25, accuracy: 0.001, "the 5 minutes awake don't count")
     }
 
+    /// Watch and iPhone can both record the same night: overlaps count once.
+    func testOverlappingSourcesAreNotCountedTwice() {
+        let nights = Sleep.nights(from: [
+            DateInterval(start: date(2026, 11, 10, 23), end: date(2026, 11, 11, 7)),
+            DateInterval(start: date(2026, 11, 10, 23, 30), end: date(2026, 11, 11, 6)),
+            DateInterval(start: date(2026, 11, 11, 6, 30), end: date(2026, 11, 11, 7, 30)),
+        ])
+        XCTAssertEqual(nights.count, 1)
+        XCTAssertEqual(nights[0].asleepHours, 8.5, accuracy: 0.001)
+    }
+
     func testANightBelongsToTheDayBeforeIt() {
         let night = Sleep.Night(start: date(2026, 11, 11, 0, 30), end: date(2026, 11, 11, 7), asleepHours: 6.5)
         XCTAssertEqual(Sleep.day(before: night, calendar: zurich), date(2026, 11, 10), "after midnight still follows 10 Nov")

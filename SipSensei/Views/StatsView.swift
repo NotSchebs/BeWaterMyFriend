@@ -68,7 +68,13 @@ struct StatsView: View {
         var days: Int { self == .week ? 7 : 30 }
     }
 
-    @AppStorage(SettingsKey.dojoArchive) private var archiveData = Data()
+    /// Month view: the calendar month so far instead of the last 30 days (11 Nov 2026).
+    @AppStorage(SettingsKey.statsCalendarMonth) private var calendarMonth = false
+    @AppStorage(SettingsKey.caffeineSpeed) private var caffeineSpeed: String?
+    /// The card data is built only when drinks, goals or settings change, not on every
+    /// scroll step (that rebuilt ~35 ms of maths ~20 times per short scroll on the iPhone 12).
+    private final class DataCache { var key: [AnyHashable] = []; var data: StatsCardData? }
+    @State private var cache = DataCache()
     /// A card being shared as an image.
     @State private var sharing: SharedCard?
     @Environment(\.displayScale) private var displayScale
@@ -90,10 +96,7 @@ struct StatsView: View {
             let boundary = DayBoundary(dayEndMinutes: dayEndMinutes, calendar: WeekStart.calendar(raw: weekStartRaw))
             let today = boundary.logicalDay(for: .now)
             let goals = DayGoals.make(rows: dayGoals, todayGoal: goalML, today: today, calendar: boundary.calendar)
-            let data = cardData(boundary: boundary, today: today, goals: goals)
-            let weeks = layout.visible.contains(.weekly) && period == .month
-                ? StatsCalculator.weeks(entries: entries, weeks: 8, goals: data.goals, today: data.today, boundary: data.boundary)
-                : []
+            let data = cachedData(boundary: boundary, today: today, goals: goals)
             let chart = activeCard.flatMap { data.hasContent($0) ? $0.dropChart : nil }
             // Computed here once per update, so the room for his bubble stays put.
             let currentInsight = editLayout == nil
@@ -101,15 +104,25 @@ struct StatsView: View {
                 : nil
             let spot = editLayout == nil
                 ? chart.flatMap { StatsCompanion.cardSpot(chart: $0, pin: pin, report: data.report, weekdays: data.weekdays,
-                                                          weeks: weeks, entries: entries, calendar: boundary.calendar,
+                                                          weeks: [], entries: entries, calendar: boundary.calendar,
                                                           today: today, taps: taps) }
                 : nil
             List {
                 Section {
-                    Picker("Period", selection: $period) {
-                        ForEach(Period.allCases) { Text($0 == .week ? "Week" : "Month").tag($0) }
+                    VStack(spacing: 8) {
+                        Picker("Period", selection: $period) {
+                            ForEach(Period.allCases) { Text($0 == .week ? "Week" : "Month").tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        if period == .month {
+                            Picker("Month", selection: $calendarMonth) {
+                                Text("Last 30 days").tag(false)
+                                Text(today.formatted(.dateTime.month(.wide))).tag(true)
+                            }
+                            .pickerStyle(.segmented)
+                            .controlSize(.small)
+                        }
                     }
-                    .pickerStyle(.segmented)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 }
@@ -117,14 +130,15 @@ struct StatsView: View {
                 Section {
                     StatTileRow {
                         StatTile(title: "Avg / day", value: data.report.averageML.map { Format.volume($0) } ?? "–", symbol: "drop.fill")
-                        StatTile(title: "Goal days", value: "\(data.report.goalDays)/\(period.days)", symbol: "checkmark.seal.fill")
-                        StatTile(title: "Trend", value: trendText(data.report.averageChangePercent),
-                                 symbol: trendSymbol(data.report.averageChangePercent))
+                        let change = StatsExtras.changePercent(now: data.report.averageML ?? 0, before: data.previous.averageML)
+                        StatTile(title: "Goal days", value: "\(data.report.goalDays)/\(data.days)", symbol: "checkmark.seal.fill")
+                        StatTile(title: "Trend", value: trendText(data.report.averageML == nil ? nil : change),
+                                 symbol: trendSymbol(data.report.averageML == nil ? nil : change))
                     }
                     .padding(.vertical, 4)
                 } header: {
-                    InfoHeader(period == .week ? "Last 7 days" : "Last 30 days",
-                               info: Text(period == .week ? "Trend compares the average with the week before. Days without entries are left out, not counted as zero." : "Trend compares the average with the 30 days before. Days without entries are left out, not counted as zero."))
+                    InfoHeader(LocalizedStringKey(data.nowName),
+                               info: Text("Trend compares the average with \(data.previousName). Days without entries are left out, not counted as zero."))
                 }
 
                 if let editLayout {
@@ -143,13 +157,13 @@ struct StatsView: View {
                     } header: {
                         Text("Add cards")
                     } footer: {
-                        Text("🔒 = Premium later. Free for now while the app is being tested.")
+                        Text("🔒 = Premium. Free for now while the app is being tested.")
                     }
                 } else {
                     ForEach(layout.visible) { card in
-                        if !(card.isMonthOnly && period == .week) {
+                        Group {
                             Section {
-                                cardWithDrop(card, data: data, spot: spot, weeks: weeks)
+                                cardWithDrop(card, data: data, spot: spot)
                                     .onScrollVisibilityChange(threshold: 0.9) { visible in
                                         if visible { inView.insert(card) } else { inView.remove(card) }
                                         updateActiveCard()
@@ -158,7 +172,7 @@ struct StatsView: View {
                                         Button("Edit cards", systemImage: "slider.horizontal.3") { toggleEditing() }
                                         Button { share(card, data: data) } label: {
                                             Label("Share as image", systemImage: "square.and.arrow.up")
-                                            Text("Premium later")
+                                            Text("Premium")
                                         }
                                     }
                             } header: {
@@ -186,7 +200,7 @@ struct StatsView: View {
                         .fontWeight(editLayout == nil ? .regular : .semibold)
                 }
             }
-            .onChange(of: period) {
+            .onChange(of: [period == .month, calendarMonth]) {
                 finishEditing()
                 pin = nil
                 donutTint = nil
@@ -205,31 +219,51 @@ struct StatsView: View {
 
     // MARK: Cards
 
+    private var statsPeriod: StatsPeriod {
+        period == .week ? .days(7) : calendarMonth ? .calendarMonth : .days(30)
+    }
+
+    /// Reuses the last card data while nothing it depends on changed.
+    /// shortcut: drinks are compared by count, newest time and last edit; an edit that
+    /// changes none of these (impossible from the editor, which sets modifiedAt) would be missed.
+    private func cachedData(boundary: DayBoundary, today: Date, goals: DayGoals) -> StatsCardData {
+        let key: [AnyHashable] = [entries.count, entries.last?.timestamp, entries.compactMap(\.modifiedAt).max(),
+                                  dayGoals.map(\.goalML), statsPeriod == .calendarMonth, period, goalML, dayEndMinutes,
+                                  weekStartRaw, today, UnitStore.shared.unit.rawValue]
+        if key == cache.key, let data = cache.data { return data }
+        let data = cardData(boundary: boundary, today: today, goals: goals)
+        cache.key = key
+        cache.data = data
+        return data
+    }
+
     private func cardData(boundary: DayBoundary, today: Date, goals: DayGoals) -> StatsCardData {
         let calendar = boundary.calendar
-        let report = StatsCalculator.report(entries: entries, days: period.days, goals: goals, today: today, boundary: boundary)
-        let previousEnd = calendar.date(byAdding: .day, value: -period.days, to: today) ?? today
-        let previous = StatsCalculator.report(entries: entries, days: period.days, goals: goals, today: previousEnd, boundary: boundary)
-        let start = boundary.interval(forLogicalDay: report.points.first?.day ?? today).start
-        let inPeriod = entries.filter { $0.timestamp >= start }
+        let days = StatsPeriods.days(statsPeriod, today: today, calendar: calendar)
+        let before = StatsPeriods.previousDays(statsPeriod, today: today, calendar: calendar)
+        let report = StatsCalculator.report(entries: entries, days: days.count, goals: goals, today: today, boundary: boundary)
+        let previous = StatsCalculator.report(entries: entries, days: before.count, goals: goals,
+                                              today: before.last ?? today, boundary: boundary)
         let allSummaries = Summaries.daily(entries: entries, boundary: boundary)
-        let archive = (try? JSONDecoder().decode(DojoArchive.self, from: archiveData)) ?? DojoArchive()
-        let dojo = DojoProgress.stats(recentDays: allSummaries, archive: archive, goals: goals, today: today, calendar: calendar)
+        let inDays = { (set: Set<Date>) in entries.filter { set.contains(boundary.logicalDay(for: $0.timestamp)) } }
         let factors = Dictionary(dayGoals.map {
             ($0.dayKey, StatsExtras.DayFactors(goalML: $0.goalML, workoutMinutes: $0.workoutMinutes, workoutML: $0.workoutML,
                                               maxTempC: $0.maxTempC, heatML: $0.heatML, coldML: $0.coldML))
         }, uniquingKeysWith: { a, _ in a })
+        let (nowName, previousName): (String, String) = switch statsPeriod {
+        case .days(7): (String(localized: "This week"), String(localized: "the week before"))
+        case .calendarMonth: (String(localized: "\(today.formatted(.dateTime.month(.wide))) so far"),
+                              String(localized: "the same days last month"))
+        default: (String(localized: "These 30 days"), String(localized: "the 30 days before"))
+        }
         return StatsCardData(
             report: report, previous: previous,
             weekdays: StatsCalculator.weekdays(report.points, calendar: calendar),
-            entries: inPeriod, allEntries: entries,
-            summaries: allSummaries.filter { $0.day >= (report.points.first?.day ?? today) },
-            previousSummaries: allSummaries.filter {
-                $0.day >= (previous.points.first?.day ?? today) && $0.day < (report.points.first?.day ?? today)
-            },
-            factors: factors, dojo: dojo,
-            rankGoalDays: DojoProgress.rankGoalDays(bestTotal: bestGoalDays, currentTotal: dojo.goalDays, prestigeBase: prestigeBase),
-            goals: goals, boundary: boundary, today: today, days: period.days)
+            entries: inDays(Set(days)), previousEntries: inDays(Set(before)), allEntries: entries,
+            summaries: allSummaries.filter { Set(days).contains($0.day) },
+            previousSummaries: allSummaries.filter { Set(before).contains($0.day) },
+            factors: factors, goals: goals, boundary: boundary, today: today,
+            periodDays: days, previousDays: before, nowName: nowName, previousName: previousName)
     }
 
     private func toggleEditing() {
@@ -263,7 +297,7 @@ struct StatsView: View {
                 if showsPose {
                     StatsCardDrop(pose: StatsCompanion.pose(for: card, hasContent: hasContent),
                                   belt: Belt.belt(forGoalDays: max(bestGoalDays - prestigeBase, 0)),
-                                  progress: card == .waterShare ? (StatsExtras.waterShare(entries: data.entries) ?? 0) : 0.7,
+                                  progress: 0.7,
                                   reaction: reduceMotion ? 0 : cardTaps)
                         .offset(y: 8)
                         .allowsHitTesting(false)
@@ -275,51 +309,76 @@ struct StatsView: View {
     @ViewBuilder
     private func cardTitle(_ card: StatsCard) -> some View {
         switch card {
-        case .daily: StatsCardTitle(card: card, info: Text("The red mark is that day's own goal."))
-        case .weekly: StatsCardTitle(card: card, info: Text("The red band shows how far your goal moved that week, from lowest to highest."))
         case .weekday: StatsCardTitle(card: card, info: Text(period == .week ? "The red mark is that day's own goal."
                                                              : "The red band shows your lowest to highest goal on that weekday."))
-        case .alcohol: StatsCardTitle(card: card, info: Text("1 standard drink = 10 g of pure alcohol."))
-        default: StatsCardTitle(card: card, info: StatsCardViews.info(card))
+        default: StatsCardTitle(card: card, info: StatsCardViews.info(card, halfLifeHours: Int(CaffeineSpeed.stored(caffeineSpeed).halfLifeHours)))
         }
     }
 
     /// One card's contents as a single row, so edit mode can drag it as one piece.
     @ViewBuilder
-    private func cardContent(_ card: StatsCard, data: StatsCardData, spot: StatsCompanion.Spot?,
-                             weeks: [WeekPoint] = []) -> some View {
+    private func cardContent(_ card: StatsCard, data: StatsCardData, spot: StatsCompanion.Spot?) -> some View {
         let calendar = data.calendar
-        switch card {
-        case .daily:
-            dailyChart(data.report, spot: spot, calendar: calendar)
-        case .weekly:
-            weeklyChart(weeks.isEmpty ? StatsCalculator.weeks(entries: entries, weeks: 8, goals: data.goals, today: data.today,
-                                                              boundary: data.boundary) : weeks,
-                        spot: spot, calendar: calendar)
-        case .weekday:
-            weekdayChart(data.weekdays, spot: spot, calendar: calendar)
-        case .drinkTypes:
-            drinkTypeChart(data.report.tintTotals)
-        case .caffeine:
-            VStack(alignment: .leading, spacing: 8) {
-                perDayChart(data.report.points.map { ($0.day, $0.caffeineMg) }, kind: .caffeine, spot: spot,
-                            calendar: calendar, color: DrinkTint.coffee.color, unit: "mg", trend: data.report.caffeineTrend)
-                trendCaption(data.report.caffeineTrend)
-                StackedValue("In total", value: Format.mg(data.report.totalCaffeineMg))
-                StackedValue("Per day with caffeine", value: Format.mg(average(data.report.points.map(\.caffeineMg))))
+        if card.isPremium && !PremiumAccess.isUnlocked(.stats) {
+            Label("Part of Premium", systemImage: "lock.fill")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        } else {
+            switch card {
+            case .daily:
+                dailyChart(data, spot: spot, calendar: calendar)
+            case .weekday:
+                VStack(alignment: .leading, spacing: 8) {
+                    weekdayChart(data.weekdays, spot: spot, calendar: calendar)
+                    let split = StatsExtras.weekendSplit(points: data.report.points, calendar: calendar)
+                    if let weekday = split.weekday, let weekend = split.weekend,
+                       let change = StatsExtras.changePercent(now: weekend, before: weekday) {
+                        Text(change >= 0 ? "Weekends: \(Int(change.rounded())) % more than weekdays"
+                                         : "Weekends: \(Int((-change).rounded())) % less than weekdays")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            case .drinkTypes:
+                VStack(alignment: .leading, spacing: 8) {
+                    drinkTypeChart(data.report.tintTotals)
+                    if let share = StatsExtras.waterShare(entries: data.entries) {
+                        StackedValue("Plain or sparkling water", value: Format.percent(share))
+                    }
+                    if let count = StatsExtras.drinkCount(entries: data.entries, loggedDays: data.report.loggedDays) {
+                        StackedValue("Drinks per day · typical glass",
+                                     value: "\(count.perDay.formatted(.number.precision(.fractionLength(0...1)))) · \(Format.volume(count.typicalML))")
+                    }
+                }
+            case .caffeine:
+                VStack(alignment: .leading, spacing: 8) {
+                    perDayChart(data.report.points.map { ($0.day, $0.caffeineMg) }, kind: .caffeine, spot: spot,
+                                calendar: calendar, color: DrinkTint.coffee.color, unit: "mg", trend: data.report.caffeineTrend,
+                                reference: 400, data: data)
+                    if let change = StatsCardViews.change(StatsExtras.changePercent(now: data.report.totalCaffeineMg,
+                                                                                    before: data.previous.totalCaffeineMg)) {
+                        StackedValue("Compared with \(data.previousName)", value: change)
+                    }
+                    StackedValue("Per day with caffeine", value: Format.mg(average(data.report.points.map(\.caffeineMg))))
+                    if let last = StatsExtras.lastCaffeine(entries: data.entries, boundary: data.boundary) {
+                        StackedValue("Last caffeine, usually", value: StatsCardViews.clock(last, on: data.today))
+                    }
+                }
+            case .alcohol:
+                VStack(alignment: .leading, spacing: 8) {
+                    perDayChart(data.report.points.map { ($0.day, $0.standardDrinks) }, kind: .alcohol, spot: spot,
+                                calendar: calendar, color: DrinkTint.beer.color, unit: String(localized: "std. drinks"),
+                                trend: data.report.alcoholTrend, data: data)
+                    trendCaption(data.report.alcoholTrend, days: data.days)
+                    StackedValue("Standard drinks in total", value: Format.standardDrinks(data.report.totalStandardDrinks))
+                    StackedValue("Alcohol-free days",
+                                 value: String(localized: "\(data.loggedPoints.filter { $0.standardDrinks == 0 }.count) of \(data.loggedPoints.count) logged"))
+                    StackedValue("Longest alcohol-free run",
+                                 value: String(localized: "\(StatsExtras.alcoholFree(points: data.report.points).best) days"))
+                }
+            default:
+                StatsCardViews.content(card, data: data)
             }
-        case .alcohol:
-            VStack(alignment: .leading, spacing: 8) {
-                perDayChart(data.report.points.map { ($0.day, $0.standardDrinks) }, kind: .alcohol, spot: spot,
-                            calendar: calendar, color: DrinkTint.beer.color, unit: String(localized: "std. drinks"),
-                            trend: data.report.alcoholTrend)
-                trendCaption(data.report.alcoholTrend)
-                StackedValue("Standard drinks in total", value: Format.standardDrinks(data.report.totalStandardDrinks))
-                StackedValue("Days with alcohol",
-                             value: String(localized: "\(data.report.points.filter { $0.standardDrinks > 0 }.count) of \(period.days)"))
-            }
-        default:
-            StatsCardViews.content(card, data: data, periodName: period == .week ? String(localized: "Week") : String(localized: "Month"))
         }
     }
 
@@ -341,14 +400,9 @@ struct StatsView: View {
                     Text(card.title).font(.headline)
                     if card.isPremium { PremiumLock() }
                 }
-                if card.isMonthOnly {
-                    Text("Month only").font(.caption).foregroundStyle(.secondary)
-                }
             }
             Group {
-                if card.isMonthOnly && period == .week {
-                    EmptyView()
-                } else if data.hasContent(card) {
+                if data.hasContent(card) {
                     cardContent(card, data: data, spot: nil)
                 } else {
                     Text("Not enough data yet")
@@ -382,7 +436,13 @@ struct StatsView: View {
 
     // MARK: Charts
 
-    private func dailyChart(_ report: StatsReport, spot: StatsCompanion.Spot?, calendar: Calendar) -> some View {
+    private func dailyChart(_ data: StatsCardData, spot: StatsCompanion.Spot?, calendar: Calendar) -> some View {
+        let report = data.report
+        // Month view: the 7-day average (the same tested maths as caffeine and alcohol).
+        let summaries = Dictionary((data.summaries + data.previousSummaries).map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
+        let trend = data.days >= StatsCalculator.minimumTrendDays
+            ? StatsCalculator.intakeTrend(days: data.periodDays, previous: data.previousDays, summaries: summaries, value: \.goalFluidML)
+            : IntakeTrend()
         // Days with drinks and today have a goal to show; other days are "no data".
         let withGoal = report.points.filter { $0.ml != nil || $0.id == report.points.last?.id }
         let top = max(report.points.compactMap(\.ml).max() ?? 0, withGoal.map(\.goalML).max() ?? 0)
@@ -396,9 +456,15 @@ struct StatsView: View {
                 RectangleMark(x: .value("Day", point.day, unit: .day), y: .value("Goal", point.goalML), height: 2.5)
                     .foregroundStyle(Dojo.seal)
             }
+            ForEach(trend.line) { point in
+                LineMark(x: .value("Day", calendar.date(byAdding: .hour, value: 12, to: point.day) ?? point.day),
+                         y: .value("7-day average", point.value))
+                    .foregroundStyle(Color.primary)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            }
         }
         .chartXAxis {
-            if period == .week {
+            if data.days <= 7 {
                 AxisMarks(values: .stride(by: .day)) { _ in AxisValueLabel(format: .dateTime.weekday(.narrow)) }
             } else {
                 AxisMarks(values: .stride(by: .day, count: 7)) { _ in AxisValueLabel(format: .dateTime.day().month(.defaultDigits)) }
@@ -414,59 +480,6 @@ struct StatsView: View {
         .padding(.vertical, 6)
         .padding(.top, hasBubble(.daily, spot: spot) ? bubbleSpace : 0)
         .accessibilityLabel("Daily amounts against each day's own goal")
-    }
-
-    private func weeklyChart(_ weeks: [WeekPoint], spot: StatsCompanion.Spot?, calendar: Calendar) -> some View {
-        let top = weeks.flatMap { [$0.averageML ?? 0, $0.goalRange?.upperBound ?? 0] }.max() ?? 0
-        return Chart {
-            ForEach(weeks) { week in
-                if let range = week.goalRange {
-                    // At least a thin mark: a week with one goal has no height of its own.
-                    RectangleMark(x: .value("Week", week.weekStart, unit: .weekOfYear),
-                                  yStart: .value("Lowest goal", range.lowerBound),
-                                  yEnd: .value("Highest goal", range.upperBound), width: .ratio(0.9))
-                        .foregroundStyle(Dojo.seal.opacity(0.2))
-                    if range.lowerBound == range.upperBound {
-                        RectangleMark(x: .value("Week", week.weekStart, unit: .weekOfYear),
-                                      y: .value("Goal", range.lowerBound), width: .ratio(0.9), height: 2.5)
-                            .foregroundStyle(Dojo.seal.opacity(0.5))
-                    }
-                }
-                if let avg = week.averageML {
-                    BarMark(x: .value("Week", week.weekStart, unit: .weekOfYear), y: .value("ml", avg), width: .ratio(0.5))
-                        .foregroundStyle(week.goalRange.map { avg >= $0.lowerBound } == true ? Color.accentColor : Color.accentColor.opacity(0.45))
-                        .cornerRadius(4)
-                        .annotation(position: .top) {
-                            Text("\(week.goalDays)✓").font(.system(size: 9)).foregroundStyle(.secondary)
-                        }
-                }
-            }
-        }
-        .chartXAxis {
-            AxisMarks(values: .stride(by: .weekOfYear, count: 2)) { _ in AxisValueLabel(format: .dateTime.day().month(.abbreviated)) }
-        }
-        .chartYScale(domain: 0...(max(top, 1) * 1.35))
-        .volumeYAxis(top: max(top, 1) * 1.35)
-        .chartOverlay { proxy in
-            GeometryReader { geo in
-                let plot = proxy.plotFrame.map { geo[$0] } ?? CGRect(origin: .zero, size: geo.size)
-                Rectangle().fill(.clear).contentShape(.rect)
-                    .onTapGesture { location in
-                        guard let date = proxy.value(atX: location.x - plot.minX, as: Date.self),
-                              let week = weeks.last(where: { $0.weekStart <= date }) else { return }
-                        tapped(StatsCompanion.Pin(chart: .weekly, day: week.weekStart))
-                    }
-                if let spot, spot.chart == .weekly, let day = spot.day,
-                   let week = weeks.first(where: { calendar.isDate($0.weekStart, inSameDayAs: day) }),
-                   let px = proxy.position(forX: calendar.date(byAdding: .hour, value: 84, to: day) ?? day),
-                   let py = proxy.position(forY: week.averageML ?? 0) {
-                    dropAndBubble(spot, x: plot.minX + px, y: plot.minY + py - 12, width: geo.size.width)
-                }
-            }
-        }
-        .frame(height: 180)
-        .padding(.vertical, 6)
-        .padding(.top, hasBubble(.weekly, spot: spot) ? bubbleSpace : 0)
     }
 
     private func weekdayChart(_ points: [WeekdayPoint], spot: StatsCompanion.Spot?, calendar: Calendar) -> some View {
@@ -571,8 +584,10 @@ struct StatsView: View {
 
     /// Small bar chart per day (caffeine, alcohol).
     private func perDayChart(_ values: [(Date, Double)], kind: StatsCompanion.Chart, spot: StatsCompanion.Spot?, calendar: Calendar,
-                             color: Color, unit: String, trend: IntakeTrend) -> some View {
-        let top = max(values.map(\.1).max() ?? 0, kind == .alcohol ? 1 : 50)
+                             color: Color, unit: String, trend: IntakeTrend, reference: Double? = nil,
+                             data: StatsCardData) -> some View {
+        // With a reference line (400 mg caffeine) the scale always shows it.
+        let top = max(values.map(\.1).max() ?? 0, kind == .alcohol ? 1 : 50, (reference ?? 0) / 1.5)
         return Chart {
             ForEach(values, id: \.0) { day, value in
                 BarMark(x: .value("Day", day, unit: .day), y: .value(unit, value))
@@ -585,6 +600,14 @@ struct StatsView: View {
                          y: .value("7-day average", point.value))
                     .foregroundStyle(Color.primary)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            }
+            if let reference {
+                RuleMark(y: .value("Reference", reference))
+                    .foregroundStyle(.secondary)
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                    .annotation(position: .top, alignment: .trailing) {
+                        Text("\(Int(reference)) \(unit)").font(.caption2).foregroundStyle(.secondary)
+                    }
             }
         }
         .chartXAxis(.hidden)
@@ -600,8 +623,8 @@ struct StatsView: View {
     }
 
     @ViewBuilder
-    private func trendCaption(_ trend: IntakeTrend) -> some View {
-        if let text = trend.caption(days: period.days) {
+    private func trendCaption(_ trend: IntakeTrend, days: Int) -> some View {
+        if let text = trend.caption(days: days) {
             Text(text)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -693,12 +716,11 @@ struct StatsView: View {
     /// The card's contents with the drop: on a bar (charts), in the donut, or in a
     /// pose at the card's top corner. Empty cards say so, and he sleeps on them.
     @ViewBuilder
-    private func cardWithDrop(_ card: StatsCard, data: StatsCardData, spot: StatsCompanion.Spot?,
-                              weeks: [WeekPoint]) -> some View {
+    private func cardWithDrop(_ card: StatsCard, data: StatsCardData, spot: StatsCompanion.Spot?) -> some View {
         let hasContent = data.hasContent(card)
         Group {
             if hasContent {
-                cardContent(card, data: data, spot: spot, weeks: weeks)
+                cardContent(card, data: data, spot: spot)
             } else {
                 Text("Not enough data yet")
                     .font(.subheadline)

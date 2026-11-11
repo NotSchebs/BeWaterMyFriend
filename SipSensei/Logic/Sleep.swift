@@ -12,13 +12,15 @@ enum Sleep {
     }
 
     /// Asleep samples less than 2 h apart are one night; under 3 h asleep is a nap and left out.
-    /// Durations are real time, so the night the clocks change counts its true length.
+    /// Overlaps (Watch and iPhone recording the same night) count once. Durations are
+    /// real time, so the night the clocks change counts its true length.
     static func nights(from asleep: [DateInterval]) -> [Night] {
         var nights: [Night] = []
         for sample in asleep.sorted(by: { $0.start < $1.start }) {
             if let last = nights.last, sample.start.timeIntervalSince(last.end) < 2 * 3600 {
+                let new = sample.end.timeIntervalSince(max(sample.start, last.end))
                 nights[nights.count - 1].end = max(last.end, sample.end)
-                nights[nights.count - 1].asleepHours += sample.duration / 3600
+                nights[nights.count - 1].asleepHours += max(0, new) / 3600
             } else {
                 nights.append(Night(start: sample.start, end: sample.end, asleepHours: sample.duration / 3600))
             }

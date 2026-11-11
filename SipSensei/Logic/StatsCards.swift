@@ -3,31 +3,33 @@ import Foundation
 /// The cards on the Stats screen below the summary row (which always stays).
 /// Raw values are stored: never rename them.
 enum StatsCard: String, CaseIterable, Identifiable {
-    case daily, weekly, weekday, drinkTypes, caffeine, alcohol, bestDay
-    // Free, 6 Nov 2026.
-    case streak, timeOfDay, firstLast, waterShare, calendar, pace, weekend, drinkCount, lastCaffeine, belt
-    // Premium later (6 Nov 2026): all usable for now, marked with a lock (`isPremium`)
-    // so testers see which ones will need Premium.
-    case year, workouts, temperature, caffeineLeft, alcoholFree, nutrients, goalChanges, compare, custom
+    // The overhaul (11 Nov 2026): 12 cards, at most 15. Kept raw values got new
+    // titles: timeOfDay = Routine, caffeineLeft = Caffeine today, workouts = Training & weather.
+    case daily, weekday, drinkTypes, caffeine, alcohol, habits, timeOfDay, caffeineLeft
+    // Premium: marked with a lock, unlocked through `PremiumAccess`.
+    case workouts, compare, money, sleep
 
     var id: String { rawValue }
 
-    /// Will need Premium once it exists. Nothing is locked yet.
     var isPremium: Bool {
         switch self {
-        case .year, .workouts, .temperature, .caffeineLeft, .alcoholFree, .nutrients, .goalChanges, .compare, .custom: true
+        case .workouts, .compare, .money, .sleep: true
         default: false
         }
     }
 
-    /// Only drawn in Month view (a week is too short).
-    var isMonthOnly: Bool { self == .weekly }
+    /// Cards merged into another one on 11 Nov 2026 (old raw value → new home).
+    /// Removed cards (streak, bestDay, belt, calendar, year, weekly) aren't listed: they're dropped.
+    static let mergedInto: [String: StatsCard] = [
+        "firstLast": .timeOfDay, "pace": .timeOfDay, "alcoholFree": .alcohol, "lastCaffeine": .caffeine,
+        "waterShare": .drinkTypes, "drinkCount": .drinkTypes, "weekend": .weekday,
+        "custom": .compare, "nutrients": .compare, "temperature": .workouts, "goalChanges": .workouts,
+    ]
 
     /// The drop's chart for this card, if it can stand on it.
     var dropChart: StatsCompanion.Chart? {
         switch self {
         case .daily: .daily
-        case .weekly: .weekly
         case .weekday: .weekday
         case .caffeine: .caffeine
         case .alcohol: .alcohol
@@ -43,8 +45,8 @@ struct StatsLayout: Equatable {
     private(set) var order: [StatsCard]
     private(set) var hidden: Set<StatsCard>
 
-    /// Simple start: only Daily amount, By weekday and What you drank.
-    static let defaultHidden = Set(StatsCard.allCases).subtracting([.daily, .weekday, .drinkTypes])
+    /// New users start with Daily amount, What you drank, Caffeine and Habits.
+    static let defaultHidden = Set(StatsCard.allCases).subtracting([.daily, .drinkTypes, .caffeine, .habits])
 
     /// Reads the stored text. Empty → the default. Unknown keys (from another
     /// version) are dropped; cards missing from the text are added hidden.
@@ -58,8 +60,13 @@ struct StatsLayout: Equatable {
         var hidden: Set<StatsCard> = []
         for part in stored.split(separator: ",") {
             let isHidden = part.hasPrefix("-")
-            guard let card = StatsCard(rawValue: String(isHidden ? part.dropFirst() : part)),
-                  !order.contains(card) else { continue }
+            let key = String(isHidden ? part.dropFirst() : part)
+            guard let card = StatsCard(rawValue: key) ?? StatsCard.mergedInto[key] else { continue }
+            if order.contains(card) {
+                // A merged card: any shown old card shows its new home.
+                if !isHidden && StatsCard(rawValue: key) == nil { hidden.remove(card) }
+                continue
+            }
             order.append(card)
             if isHidden { hidden.insert(card) }
         }
@@ -76,8 +83,6 @@ struct StatsLayout: Equatable {
     }
 
     var visible: [StatsCard] { order.filter { !hidden.contains($0) } }
-
-    func isVisible(_ card: StatsCard) -> Bool { !hidden.contains(card) }
 
     mutating func toggle(_ card: StatsCard) {
         if hidden.contains(card) { show(card) } else { hide(card) }

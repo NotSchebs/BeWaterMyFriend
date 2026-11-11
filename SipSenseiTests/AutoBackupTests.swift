@@ -130,5 +130,14 @@ final class AutoBackupTests: XCTestCase {
                     SettingsKey.autoBackupError, SettingsKey.autoBackupFolderName] {
             XCTAssertFalse(Backup.settingKeys.contains(key), "\(key) only makes sense on this phone")
         }
+        XCTAssertFalse(Backup.settingKeys.contains(SettingsKey.useHealthSleep), "Health permission belongs to the phone")
+    }
+
+    /// The Stats overhaul's settings (11 Nov 2026) move with the backup.
+    func testStatsSettingsAreBackedUp() {
+        for key in [SettingsKey.statsCards, SettingsKey.statsCalendarMonth, SettingsKey.habits, SettingsKey.caffeineSpeed,
+                    SettingsKey.bedtimeMinutes, SettingsKey.currencyCode, SettingsKey.usualWeeklySpend] {
+            XCTAssertTrue(Backup.settingKeys.contains(key), key)
+        }
     }
 }

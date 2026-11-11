@@ -79,6 +79,8 @@ enum Backup {
         SettingsKey.heatThresholdC, SettingsKey.heatExtraML, SettingsKey.heatMaxExtraML,
         SettingsKey.coldThresholdC, SettingsKey.coldExtraML, SettingsKey.temperatureUnit, SettingsKey.volumeUnit, SettingsKey.paceNotes,
         SettingsKey.weekStart, SettingsKey.hapticsEnabled,
+        SettingsKey.statsCards, SettingsKey.statsCalendarMonth, SettingsKey.habits, SettingsKey.caffeineSpeed,
+        SettingsKey.bedtimeMinutes, SettingsKey.currencyCode, SettingsKey.usualWeeklySpend,
     ]
 
     @MainActor

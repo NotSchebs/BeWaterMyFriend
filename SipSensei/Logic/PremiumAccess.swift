@@ -6,6 +6,8 @@ import Foundation
 nonisolated enum PremiumAccess {
     enum Feature: Sendable {
         case csvExport
+        /// Premium Stats cards, the Habits trend and prices on drinks (11 Nov 2026).
+        case stats
     }
 
     /// Flip to `false` (or check the purchase) to lock Premium features.

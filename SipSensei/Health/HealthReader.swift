@@ -10,6 +10,10 @@ import HealthKit
 /// - https://developer.apple.com/documentation/healthkit/hkobjecttype/workouttype()
 /// - https://developer.apple.com/documentation/healthkit/hksamplequerydescriptor
 /// - https://developer.apple.com/documentation/healthkit/hkquery/predicateforsamples(withstart:end:options:)
+/// Sleep (11 Nov 2026, only when the user turns on "Use sleep from Health"):
+/// - https://developer.apple.com/documentation/healthkit/hkcategorytypeidentifier/sleepanalysis
+/// - https://developer.apple.com/documentation/healthkit/hkcategoryvaluesleepanalysis/allasleepvalues
+/// - https://developer.apple.com/documentation/healthkit/hksamplequerydescriptor/predicate/categorysample(type:predicate:)
 @MainActor
 final class HealthReader {
     static let shared = HealthReader()
@@ -17,6 +21,7 @@ final class HealthReader {
     private let store = HKHealthStore()
     private let bodyMass = HKQuantityType(.bodyMass)
     private let workouts = HKObjectType.workoutType()
+    private let sleep = HKCategoryType(.sleepAnalysis)
 
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
@@ -27,6 +32,24 @@ final class HealthReader {
         if readWorkouts { types.insert(workouts) }
         guard !types.isEmpty else { return }
         try? await store.requestAuthorization(toShare: [], read: types)
+    }
+
+    func requestSleepAccess() async {
+        guard isAvailable else { return }
+        try? await store.requestAuthorization(toShare: [], read: [sleep])
+    }
+
+    /// Times asleep (any stage, every source) in the interval; `Sleep.nights` merges
+    /// them. Empty when not allowed or nothing recorded.
+    func asleepIntervals(in interval: DateInterval) async -> [DateInterval] {
+        guard isAvailable else { return [] }
+        let asleep = HKCategoryValueSleepAnalysis.allAsleepValues.map(\.rawValue)
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.categorySample(type: sleep, predicate: HKQuery.predicateForSamples(withStart: interval.start, end: interval.end))],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        )
+        let found = (try? await descriptor.result(for: store)) ?? []
+        return found.filter { asleep.contains($0.value) }.map { DateInterval(start: $0.startDate, end: $0.endDate) }
     }
 
     /// The most recent weight in kg, or nil.

@@ -67,16 +67,15 @@ enum StatsCompanion {
     static func pose(for card: StatsCard, hasContent: Bool) -> Pose {
         guard hasContent else { return .asleep }
         switch card {
-        case .daily, .weekly, .weekday, .waterShare: return .calm
-        case .caffeine, .lastCaffeine, .caffeineLeft: return .jittery
+        case .daily, .weekday: return .calm
+        case .caffeine, .caffeineLeft: return .jittery
         case .alcohol: return .concerned
-        case .drinkTypes, .drinkCount: return .peekWithCup
-        case .bestDay, .streak, .belt, .alcoholFree: return .proud
-        case .timeOfDay, .firstLast, .calendar, .year, .nutrients, .goalChanges, .compare, .custom: return .studying
+        case .drinkTypes: return .peekWithCup
+        case .habits, .money: return .proud
+        case .timeOfDay: return .sprinting
+        case .compare: return .studying
         case .workouts: return .flexing
-        case .temperature: return .sweating
-        case .weekend: return .relaxed
-        case .pace: return .sprinting
+        case .sleep: return .relaxed
         }
     }
 

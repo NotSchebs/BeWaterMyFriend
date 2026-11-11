@@ -16,6 +16,8 @@ struct DrinkDraft {
     var nutrientsPer100ml = Nutrients()
     var source: EntrySource = .manual
     var barcode: String?
+    /// What it costs (Premium money tracker); kept as paid when an entry is edited.
+    var price: Double?
     /// For scans: what the database said, shown as a hint while reviewing.
     var scanNote: String?
     /// True when the values came from Open Food Facts (the editor credits it with a link).
@@ -39,6 +41,7 @@ struct DrinkDraft {
         hydrationPercent = entry.hydrationPercent
         powderGrams = entry.powderGrams
         nutrientsPer100ml = entry.nutrientsPer100ml
+        price = entry.price
     }
 
     /// Pre-filled from a scan, for the user to review before saving.
@@ -100,6 +103,7 @@ struct DrinkDraft {
         powderGrams = preset.powderGrams
         nutrientsPer100ml = preset.nutrientsPer100ml
         barcode = preset.barcode
+        price = preset.price
     }
 
     var automaticHydrationPercent: Double {
@@ -134,6 +138,7 @@ struct DrinkDraft {
         entry.hydrationPercent = hydrationPercent
         entry.powderGrams = effectivePowderGrams
         entry.nutrientsPer100ml = nutrientsPer100ml
+        entry.price = price
         entry.modifiedAt = .now  // restarts the Apple Health write delay
     }
 
@@ -145,11 +150,12 @@ struct DrinkDraft {
         preset.hydrationPercent = hydrationPercent
         preset.powderGrams = effectivePowderGrams
         preset.nutrientsPer100ml = nutrientsPer100ml
+        preset.price = price
         if let barcode { preset.barcode = barcode }
     }
 
     func makeEntry() -> DrinkEntry {
-        DrinkEntry(
+        let entry = DrinkEntry(
             timestamp: timestamp,
             name: trimmedName,
             category: category,
@@ -161,10 +167,12 @@ struct DrinkDraft {
             source: source,
             barcode: barcode
         )
+        entry.price = price
+        return entry
     }
 
     func makePreset(sortOrder: Int) -> DrinkPreset {
-        DrinkPreset(
+        let preset = DrinkPreset(
             name: trimmedName,
             category: category,
             volumeML: volumeML,
@@ -175,5 +183,7 @@ struct DrinkDraft {
             sortOrder: sortOrder,
             barcode: barcode
         )
+        preset.price = price
+        return preset
     }
 }

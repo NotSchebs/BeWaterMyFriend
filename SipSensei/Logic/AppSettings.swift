@@ -54,8 +54,20 @@ enum SettingsKey {
     static let customPalettes = "customPalettes"
     /// Stats cards: order and hidden ones (`StatsLayout`).
     static let statsCards = "statsCards"
-    /// The custom Stats card's value (`StatsExtras.CustomMetric`).
-    static let statsCustomMetric = "statsCustomMetric"
+    /// Stats Month view: true = the calendar month so far, false = the last 30 days.
+    static let statsCalendarMonth = "statsCalendarMonth"
+    /// `HabitRules` as JSON text (Habits card).
+    static let habits = "habits"
+    /// `CaffeineSpeed` raw value. Missing = average (5 h).
+    static let caffeineSpeed = "caffeineSpeed"
+    /// Bedtime in minutes after midnight, for the caffeine curve. Missing = 23:00.
+    static let bedtimeMinutes = "bedtimeMinutes"
+    /// Read sleep from Apple Health (asks for permission when turned on). Not in backups.
+    static let useHealthSleep = "useHealthSleep"
+    /// ISO currency code for prices. Missing = the region's currency.
+    static let currencyCode = "currencyCode"
+    /// Usual spend on drinks per week, for "saved vs. your usual". 0 = not set.
+    static let usualWeeklySpend = "usualWeeklySpend"
     /// The intro screens were shown (or skipped). Settings › About shows them again.
     static let tutorialSeen = "tutorialSeen"
     /// `WeekStart` raw value. Missing = the region's first day of the week.

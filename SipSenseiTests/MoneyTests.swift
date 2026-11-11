@@ -109,4 +109,26 @@ final class MoneyTests: XCTestCase {
         XCTAssertNil(Money.savedVsUsual(spent: 24, usualPerWeek: 0, days: 7))
         XCTAssertEqual(Money.skipOneAWeekPerMonth(averagePrice: 3), 13, "3 × 52 ÷ 12")
     }
+
+    // MARK: Price through the editor
+
+    func testEditorKeepsThePrice() {
+        let cola = DrinkPreset(name: "Cola", category: .softDrink, volumeML: 500)
+        cola.price = 3.5
+        let entry = DrinkDraft(preset: cola).makeEntry()
+        XCTAssertEqual(entry.price, 3.5, "picked from the list: the preset's price")
+
+        var edit = DrinkDraft(entry: entry)
+        edit.volumeML = 330
+        edit.apply(to: entry)
+        XCTAssertEqual(entry.price, 3.5, "a smaller amount keeps the price paid")
+
+        var draft = DrinkDraft()
+        draft.name = "Iced tea"
+        draft.price = 2.9
+        XCTAssertEqual(draft.makePreset(sortOrder: 0).price, 2.9)
+        let preset = DrinkPreset(name: "Iced tea", category: .tea, volumeML: 500)
+        draft.apply(to: preset)
+        XCTAssertEqual(preset.price, 2.9)
+    }
 }

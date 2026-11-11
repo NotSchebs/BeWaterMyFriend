@@ -21,12 +21,12 @@ final class StatsDropTests: XCTestCase {
         // No jumping back and forth while scrolling: only when his card leaves does he move.
         XCTAssertEqual(StatsCompanion.activeCard(current: .weekday, inView: [.daily, .weekday], tapped: nil), .weekday)
         XCTAssertEqual(StatsCompanion.activeCard(current: .weekday, inView: [.drinkTypes, .caffeine], tapped: nil), .drinkTypes)
-        XCTAssertEqual(StatsCompanion.activeCard(current: nil, inView: [.streak, .belt], tapped: nil), .streak)
+        XCTAssertEqual(StatsCompanion.activeCard(current: nil, inView: [.habits, .money], tapped: nil), .habits)
         XCTAssertNil(StatsCompanion.activeCard(current: .daily, inView: [], tapped: nil))
     }
 
     func testATappedCardScrolledAwayLetsGo() {
-        XCTAssertEqual(StatsCompanion.activeCard(current: .belt, inView: [.year], tapped: .belt), .year)
+        XCTAssertEqual(StatsCompanion.activeCard(current: .money, inView: [.sleep], tapped: .money), .sleep)
     }
 
     // MARK: Poses
@@ -35,8 +35,8 @@ final class StatsDropTests: XCTestCase {
         XCTAssertEqual(StatsCompanion.pose(for: .caffeine, hasContent: true), .jittery)
         XCTAssertEqual(StatsCompanion.pose(for: .alcohol, hasContent: true), .concerned)
         XCTAssertEqual(StatsCompanion.pose(for: .drinkTypes, hasContent: true), .peekWithCup)
-        XCTAssertEqual(StatsCompanion.pose(for: .streak, hasContent: true), .proud)
-        XCTAssertEqual(StatsCompanion.pose(for: .belt, hasContent: true), .proud)
+        XCTAssertEqual(StatsCompanion.pose(for: .habits, hasContent: true), .proud)
+        XCTAssertEqual(StatsCompanion.pose(for: .caffeineLeft, hasContent: true), .jittery)
         XCTAssertEqual(StatsCompanion.pose(for: .workouts, hasContent: true), .flexing)
         for card in StatsCard.allCases {
             XCTAssertEqual(StatsCompanion.pose(for: card, hasContent: false), .asleep, "\(card) without data")
@@ -45,7 +45,7 @@ final class StatsDropTests: XCTestCase {
 
     func testOnlyChartsLetHimStandOnABar() {
         let charts = StatsCard.allCases.filter { $0.dropChart != nil }
-        XCTAssertEqual(Set(charts), [.daily, .weekly, .weekday, .caffeine, .alcohol])
+        XCTAssertEqual(Set(charts), [.daily, .weekday, .caffeine, .alcohol])
     }
 
     // MARK: Where he stands without a tap
