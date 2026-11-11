@@ -83,4 +83,14 @@ final class SleepTests: XCTestCase {
         let groups = Sleep.compare(nights: nights, entries: [], goals: .constant(2000), rules: HabitRules(), boundary: boundary)
         XCTAssertTrue(groups.allSatisfy { $0.count == 0 && $0.otherNights == nil }, "no data is not 'other nights'")
     }
+
+    /// A bedtime after midnight belongs to the coming night, not this morning.
+    func testBedtimeAfterMidnightIsTonight() {
+        let today = date(2026, 11, 10)
+        XCTAssertEqual(Sleep.bedtime(23 * 60, on: today, boundary: boundary), date(2026, 11, 10, 23))
+        XCTAssertEqual(Sleep.bedtime(30, on: today, boundary: boundary), date(2026, 11, 11, 0, 30))
+        let late = DayBoundary(dayEndMinutes: 180, calendar: zurich)
+        XCTAssertEqual(Sleep.bedtime(30, on: today, boundary: late), date(2026, 11, 11, 0, 30))
+        XCTAssertEqual(Sleep.bedtime(22 * 60, on: today, boundary: late), date(2026, 11, 10, 22))
+    }
 }

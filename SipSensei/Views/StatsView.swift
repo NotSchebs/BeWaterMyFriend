@@ -71,6 +71,7 @@ struct StatsView: View {
     /// Month view: the calendar month so far instead of the last 30 days (11 Nov 2026).
     @AppStorage(SettingsKey.statsCalendarMonth) private var calendarMonth = false
     @AppStorage(SettingsKey.caffeineSpeed) private var caffeineSpeed: String?
+    @AppStorage(SettingsKey.habits) private var habitsStored = ""
     /// The card data is built only when drinks, goals or settings change, not on every
     /// scroll step (that rebuilt ~35 ms of maths ~20 times per short scroll on the iPhone 12).
     private final class DataCache { var key: [AnyHashable] = []; var data: StatsCardData? }
@@ -229,7 +230,7 @@ struct StatsView: View {
     private func cachedData(boundary: DayBoundary, today: Date, goals: DayGoals) -> StatsCardData {
         let key: [AnyHashable] = [entries.count, entries.last?.timestamp, entries.compactMap(\.modifiedAt).max(),
                                   dayGoals.map(\.goalML), statsPeriod == .calendarMonth, period, goalML, dayEndMinutes,
-                                  weekStartRaw, today, UnitStore.shared.unit.rawValue]
+                                  weekStartRaw, today, UnitStore.shared.unit.rawValue, habitsStored]
         if key == cache.key, let data = cache.data { return data }
         let data = cardData(boundary: boundary, today: today, goals: goals)
         cache.key = key
@@ -256,14 +257,18 @@ struct StatsView: View {
                               String(localized: "the same days last month"))
         default: (String(localized: "These 30 days"), String(localized: "the 30 days before"))
         }
-        return StatsCardData(
+        var data = StatsCardData(
             report: report, previous: previous,
             weekdays: StatsCalculator.weekdays(report.points, calendar: calendar),
             entries: inDays(Set(days)), previousEntries: inDays(Set(before)), allEntries: entries,
             summaries: allSummaries.filter { Set(days).contains($0.day) },
             previousSummaries: allSummaries.filter { Set(before).contains($0.day) },
             factors: factors, goals: goals, boundary: boundary, today: today,
-            periodDays: days, previousDays: before, nowName: nowName, previousName: previousName)
+            periodDays: days, previousDays: before, nowName: nowName, previousName: previousName,
+            habitRules: HabitRules(stored: habitsStored), habitResults: [:], habitTrend: [],
+            moneyNow: Money.Spend(), moneyBefore: Money.Spend(), moneyTrend: [])
+        data.computeHabitsAndMoney()
+        return data
     }
 
     private func toggleEditing() {
@@ -440,7 +445,7 @@ struct StatsView: View {
         let report = data.report
         // Month view: the 7-day average (the same tested maths as caffeine and alcohol).
         let summaries = Dictionary((data.summaries + data.previousSummaries).map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })
-        let trend = data.days >= StatsCalculator.minimumTrendDays
+        let trend = period == .month
             ? StatsCalculator.intakeTrend(days: data.periodDays, previous: data.previousDays, summaries: summaries, value: \.goalFluidML)
             : IntakeTrend()
         // Days with drinks and today have a goal to show; other days are "no data".

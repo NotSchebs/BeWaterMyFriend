@@ -26,6 +26,33 @@ struct StatsCardData {
     /// "This week" / "These 30 days" / "November so far", and the period before.
     var nowName: String
     var previousName: String
+    /// Worked out once per data change (not on every scroll step): the cards only draw them.
+    var habitRules: HabitRules
+    var habitResults: [Habit: [HabitResult]]
+    var habitTrend: [(week: Date, score: Double)]
+    var moneyNow: Money.Spend
+    var moneyBefore: Money.Spend
+    var moneyTrend: [(week: Date, total: Double)]
+
+    /// The cached numbers above, from the drinks and goals in this data.
+    mutating func computeHabitsAndMoney() {
+        let byDay = Dictionary(grouping: allEntries) { boundary.logicalDay(for: $0.timestamp) }
+        let (rules, goals, boundary) = (habitRules, self.goals, self.boundary)
+        let result = { (habit: Habit, day: Date) in
+            Habits.result(habit, day: day, entries: byDay[day] ?? [], goalML: goals.goal(for: day), rules: rules, boundary: boundary)
+        }
+        let habits = Habit.allCases.filter(rules.enabled.contains)
+        let weeks = StatsPeriods.trend(.days(7), count: 8, today: today, calendar: calendar)
+        habitResults = Dictionary(uniqueKeysWithValues: habits.map { habit in (habit, periodDays.map { result(habit, $0) }) })
+        habitTrend = weeks.compactMap { days in
+            guard let start = days.first,
+                  let score = Habits.score(habits.flatMap { habit in days.map { result(habit, $0) } }) else { return nil }
+            return (start, score)
+        }
+        moneyNow = Money.spend(entries: allEntries, days: periodDays, boundary: boundary)
+        moneyBefore = Money.spend(entries: allEntries, days: previousDays, boundary: boundary)
+        moneyTrend = weeks.compactMap { days in days.first.map { ($0, Money.spend(entries: allEntries, days: days, boundary: boundary).total) } }
+    }
 
     var days: Int { periodDays.count }
     var calendar: Calendar { boundary.calendar }
@@ -43,9 +70,7 @@ struct StatsCardData {
         case .workouts:
             StatsExtras.workoutSplit(points: report.points, factors: factors, calendar: calendar).workoutDays > 0
                 || StatsExtras.temperaturePoints(points: report.points, factors: factors, calendar: calendar).count >= 2
-        case .money:
-            Money.spend(entries: allEntries, days: periodDays, boundary: boundary).hasData
-                || Money.spend(entries: allEntries, days: previousDays, boundary: boundary).hasData
+        case .money: moneyNow.hasData || moneyBefore.hasData
         }
     }
 }
@@ -193,16 +218,10 @@ enum StatsCardViews {
 /// The weekly trend is Premium.
 private struct HabitsCard: View {
     var data: StatsCardData
-    @AppStorage(SettingsKey.habits) private var stored = ""
 
     var body: some View {
-        let rules = HabitRules(stored: stored)
+        let rules = data.habitRules
         let habits = Habit.allCases.filter(rules.enabled.contains)
-        let byDay = Dictionary(grouping: data.allEntries) { data.boundary.logicalDay(for: $0.timestamp) }
-        let result = { (habit: Habit, day: Date) in
-            Habits.result(habit, day: day, entries: byDay[day] ?? [], goalML: data.goals.goal(for: day),
-                          rules: rules, boundary: data.boundary)
-        }
         VStack(alignment: .leading, spacing: 12) {
             if habits.isEmpty {
                 Text("No habits turned on. Choose them in Settings › Stats.")
@@ -210,7 +229,7 @@ private struct HabitsCard: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(habits, id: \.self) { habit in
-                let results = data.periodDays.map { result(habit, $0) }
+                let results = data.habitResults[habit] ?? []
                 let name = StatsCardViews.habitName(habit, rules: rules, data: data)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(name).font(.subheadline)
@@ -240,7 +259,7 @@ private struct HabitsCard: View {
             }
             if !habits.isEmpty {
                 if PremiumAccess.isUnlocked(.stats) {
-                    trend(habits: habits, result: result)
+                    trend
                 } else {
                     Label("Premium: how your habits change over 8 weeks", systemImage: "lock.fill")
                         .font(.caption)
@@ -262,13 +281,8 @@ private struct HabitsCard: View {
     }
 
     /// All habits together, per week, the last 8 weeks.
-    private func trend(habits: [Habit], result: (Habit, Date) -> HabitResult) -> some View {
-        let weeks = StatsPeriods.trend(.days(7), count: 8, today: data.today, calendar: data.calendar)
-        let scores: [(Date, Double)] = weeks.compactMap { days in
-            guard let start = days.first,
-                  let score = Habits.score(habits.flatMap { habit in days.map { result(habit, $0) } }) else { return nil }
-            return (start, score)
-        }
+    private var trend: some View {
+        let scores = data.habitTrend
         return VStack(alignment: .leading, spacing: 4) {
             Text("Kept per week, last 8 weeks").font(.caption).foregroundStyle(.secondary)
             Chart(scores, id: \.0) { week, score in
@@ -355,7 +369,7 @@ private struct CaffeineTodayCard: View {
     var body: some View {
         let speed = CaffeineSpeed.stored(speedRaw)
         let dayStart = data.boundary.interval(forLogicalDay: data.today).start
-        let bedtime = Habits.time(healthBedtime ?? bedtimeSetting, on: data.today, boundary: data.boundary)
+        let bedtime = Sleep.bedtime(healthBedtime ?? bedtimeSetting, on: data.today, boundary: data.boundary)
         let end = max(bedtime, .now).addingTimeInterval(3600)
         let recent = data.allEntries.filter { $0.timestamp >= dayStart.addingTimeInterval(-24 * 3600) && $0.caffeineMg > 0 }
         let curve = StatsExtras.caffeineCurve(entries: recent, from: dayStart, to: end, speed: speed)
@@ -417,11 +431,8 @@ private struct MoneyCard: View {
     @State private var skipped: String?
 
     var body: some View {
-        let now = Money.spend(entries: data.allEntries, days: data.periodDays, boundary: data.boundary)
-        let before = Money.spend(entries: data.allEntries, days: data.previousDays, boundary: data.boundary)
+        let now = data.moneyNow, before = data.moneyBefore, trend = data.moneyTrend
         let saved = Money.saved(spent: now.total, before: before.total)
-        let weeks = StatsPeriods.trend(.days(7), count: 8, today: data.today, calendar: data.calendar)
-        let trend = weeks.compactMap { days in days.first.map { ($0, Money.spend(entries: data.allEntries, days: days, boundary: data.boundary).total) } }
         VStack(alignment: .leading, spacing: 8) {
             Text(money(now.total))
                 .font(.title2.bold())

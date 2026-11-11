@@ -45,6 +45,15 @@ enum Sleep {
         return (fromNoon[fromNoon.count / 2] + 12 * 60) % (24 * 60)
     }
 
+    /// Tonight's bedtime on a logical day: a time in the first 12 hours of the
+    /// day (00:30) belongs to the coming night, not to this morning.
+    static func bedtime(_ minutes: Int, on day: Date, boundary: DayBoundary) -> Date {
+        let time = Habits.time(minutes, on: day, boundary: boundary)
+        let dayStart = boundary.interval(forLogicalDay: day).start
+        guard time.timeIntervalSince(dayStart) < 12 * 3600 else { return time }
+        return boundary.calendar.date(byAdding: .day, value: 1, to: time) ?? time
+    }
+
     enum Group: CaseIterable, Sendable {
         /// Caffeine at or after the "no caffeine after" habit time.
         case lateCaffeine
