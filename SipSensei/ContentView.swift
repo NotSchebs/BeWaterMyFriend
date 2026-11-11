@@ -22,7 +22,7 @@ struct ContentView: View {
                 HistoryView()
             }
             Tab("Stats", systemImage: "chart.bar.fill", value: AppTab.stats) {
-                StatsView()
+                StatsView(isActive: selectedTab == .stats)
             }
             Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
                 SettingsView()
@@ -99,10 +99,11 @@ struct ContentView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in
             guard !AppEnvironment.isUITest else { return }
-            // Several saves in a row (e.g. a sync writing many drinks) trigger one run.
+            // Several saves in a row (fast Quick log taps, a sync writing many drinks)
+            // trigger one run, 2 s after the last one: the run briefly blocks the screen.
             saveWork?.cancel()
             saveWork = Task {
-                try? await Task.sleep(for: .milliseconds(800))
+                try? await Task.sleep(for: .seconds(2))
                 guard !Task.isCancelled else { return }
                 await BackgroundJobs.afterSave(context: context)
             }

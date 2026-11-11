@@ -10,7 +10,13 @@ struct StatsView: View {
     @Query private var entries: [DrinkEntry]
     @Query private var dayGoals: [DayGoal]
 
-    init() {
+    /// False while another tab is shown: then nothing is drawn, so each drink
+    /// logged on Today doesn't redraw every card (~100 ms per drink on the
+    /// iPhone 12, 11 Nov). Coming back starts at the top.
+    let isActive: Bool
+
+    init(isActive: Bool = true) {
+        self.isActive = isActive
         let cutoff = Calendar.current.date(byAdding: .day, value: -70, to: .now) ?? .now
         let cutoffKey = DayGoals.key(for: cutoff, calendar: .current)
         _dayGoals = Query(filter: #Predicate<DayGoal> { $0.dayKey >= cutoffKey })
@@ -68,6 +74,10 @@ struct StatsView: View {
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
+        if isActive { stats } else { Color.clear }
+    }
+
+    private var stats: some View {
         NavigationStack {
             let boundary = DayBoundary(dayEndMinutes: dayEndMinutes, calendar: WeekStart.calendar(raw: weekStartRaw))
             let today = boundary.logicalDay(for: .now)
