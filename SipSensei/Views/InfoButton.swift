@@ -6,6 +6,9 @@ struct InfoButton: View {
     let text: Text
     var accessibilityLabel: LocalizedStringKey = "More information"
     @State private var isShown = false
+    // Only top or bottom: left alone, iOS put bubbles near the left edge beside the ⓘ and cut their text.
+    @State private var opensBelow = true
+    @State private var spot = Spot()
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(_ text: Text, accessibilityLabel: LocalizedStringKey = "More information") {
@@ -15,13 +18,17 @@ struct InfoButton: View {
 
     var body: some View {
         Button {
+            // Upper half of the screen → below, else above. (`.scrollView` bounds are nil inside a List.)
+            let screenHeight = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.height ?? 0
+            opensBelow = spot.midY < screenHeight / 2
             isShown = true
         } label: {
             Image(systemName: "info.circle")
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(accessibilityLabel)
-        .popover(isPresented: $isShown) {
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midY } action: { spot.midY = $0 }
+        .popover(isPresented: $isShown, arrowEdge: opensBelow ? .top : .bottom) {
             if typeSize.isAccessibilitySize {
                 // Very large text doesn't fit a popover: a scrollable sheet instead.
                 ScrollView {
@@ -44,6 +51,11 @@ struct InfoButton: View {
             }
         }
     }
+}
+
+/// Where the ⓘ is. Not observed, so scrolling never redraws it.
+private final class Spot {
+    var midY: CGFloat = 0
 }
 
 /// A section heading with an ⓘ right after it.
