@@ -20,6 +20,9 @@ nonisolated struct WidgetDrink: Codable, Equatable, Sendable {
     var timestamp: Date
     /// Its star (1–3) for the widget buttons; nil for recent drinks.
     var starNumber: Int?
+    /// The preset's price (database version 3). Optional, so notes and snapshots
+    /// saved before prices existed still decode.
+    var price: Double?
 
     var category: DrinkCategory { DrinkCategory(rawValue: categoryRaw) ?? .other }
 }
@@ -29,21 +32,23 @@ extension WidgetDrink {
         self.init(name: entry.name, categoryRaw: entry.categoryRaw, volumeML: entry.volumeML,
                   alcoholPercent: entry.alcoholPercent, hydrationPercent: entry.hydrationPercent,
                   powderGrams: entry.powderGrams, nutrients: entry.nutrientsPer100ml,
-                  barcode: entry.barcode, timestamp: entry.timestamp)
+                  barcode: entry.barcode, timestamp: entry.timestamp, price: entry.price)
     }
 
     init(preset: DrinkPreset, now: Date) {
         self.init(name: preset.name, categoryRaw: preset.categoryRaw, volumeML: preset.volumeML,
                   alcoholPercent: preset.alcoholPercent, hydrationPercent: preset.hydrationPercent,
                   powderGrams: preset.powderGrams, nutrients: preset.nutrientsPer100ml,
-                  barcode: preset.barcode, timestamp: now)
+                  barcode: preset.barcode, timestamp: now, price: preset.price)
     }
 
     /// A real drink, like tapping the preset in the Quick log.
     func makeEntry() -> DrinkEntry {
-        DrinkEntry(timestamp: timestamp, name: name, category: category, volumeML: volumeML,
-                   alcoholPercent: alcoholPercent, hydrationPercent: hydrationPercent, powderGrams: powderGrams,
-                   nutrientsPer100ml: nutrients, source: barcode == nil ? .preset : .scan, barcode: barcode)
+        let entry = DrinkEntry(timestamp: timestamp, name: name, category: category, volumeML: volumeML,
+                               alcoholPercent: alcoholPercent, hydrationPercent: hydrationPercent, powderGrams: powderGrams,
+                               nutrientsPer100ml: nutrients, source: barcode == nil ? .preset : .scan, barcode: barcode)
+        entry.price = price
+        return entry
     }
 }
 

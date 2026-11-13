@@ -113,6 +113,24 @@ final class WidgetDataTests: XCTestCase {
     }
 
     /// The widgets' App Group must never move the drink database.
+    /// Database version 3 (11 Nov): a star tapped on a widget keeps its preset's
+    /// price, like a tap in the Quick log, so the Money card counts it (13 Nov).
+    func testAWidgetTapKeepsThePresetsPrice() {
+        let coffee = DrinkPreset(name: "Coffee to go", category: .coffee, volumeML: 300)
+        coffee.price = 4.5
+        let tapped = WidgetDrink(preset: coffee, now: date(2026, 11, 13, 9))
+        XCTAssertEqual(tapped.makeEntry().price, 4.5)
+        XCTAssertEqual(WidgetDrink(entry: tapped.makeEntry()).price, 4.5, "kept in the snapshot too")
+    }
+
+    /// Notes and snapshots written before prices existed still open.
+    func testOldWidgetNotesWithoutAPriceStillDecode() throws {
+        let old = #"{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","name":"Water","categoryRaw":"water","volumeML":250,"nutrients":{},"timestamp":0}"#
+        let drink = try JSONDecoder().decode(WidgetDrink.self, from: Data(old.utf8))
+        XCTAssertNil(drink.price)
+        XCTAssertNil(drink.makeEntry().price)
+    }
+
     func testDatabaseStaysInTheAppsOwnFolder() {
         let url = DrinkDatabase.storeConfiguration.url
         XCTAssertEqual(url.lastPathComponent, "default.store")
