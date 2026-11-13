@@ -24,12 +24,39 @@ struct SettingsPage<Content: View>: View {
 // MARK: Goal
 
 struct GoalSettingsPage: View {
-    @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
-    @AppStorage(SettingsKey.weekStart) private var weekStartRaw = WeekStart.regionDefault().rawValue
-
     var body: some View {
         SettingsPage("Goal") {
             GoalSection()
+        }
+    }
+}
+
+// MARK: Units & day (13 Nov; becomes "Language & region" once the Language link joins after the hand-in)
+
+struct UnitsDaySettingsPage: View {
+    @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
+    @AppStorage(SettingsKey.weekStart) private var weekStartRaw = WeekStart.regionDefault().rawValue
+    @AppStorage(SettingsKey.temperatureUnit) private var temperatureRaw = TemperatureUnit.celsius.rawValue
+
+    var body: some View {
+        SettingsPage("Units & day") {
+            Section {
+                Picker("Volume", selection: Binding(get: { UnitStore.shared.unit },
+                                                    set: { UnitStore.shared.select($0) })) {
+                    Text("ml").tag(VolumeUnit.ml)
+                    Text("fl oz (US)").tag(VolumeUnit.usFluidOunce)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("volumeUnitPicker")
+                Picker("Temperature", selection: $temperatureRaw) {
+                    ForEach(TemperatureUnit.allCases) { Text($0.symbol).tag($0.rawValue) }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("temperatureUnitPicker")
+            } header: {
+                InfoHeader("Units", info: "Only changes what you see. Drinks are saved in ml, so switching back and forth never changes an amount. Apple Health shows its own unit.")
+            }
+
             Section {
                 Picker("Day ends at", selection: $dayEndMinutes) {
                     ForEach(Array(stride(from: 0, through: 6 * 60, by: 30)), id: \.self) { minutes in
@@ -45,18 +72,6 @@ struct GoalSettingsPage: View {
             } header: {
                 InfoHeader("Day", info: "Drinks before this time count for the previous day. Useful if you go to bed after midnight. The start of the week is used by Stats and the History calendar.")
             }
-
-            Section {
-                Picker("Volume", selection: Binding(get: { UnitStore.shared.unit },
-                                                    set: { UnitStore.shared.select($0) })) {
-                    Text("ml").tag(VolumeUnit.ml)
-                    Text("fl oz (US)").tag(VolumeUnit.usFluidOunce)
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("volumeUnitPicker")
-            } header: {
-                InfoHeader("Units", info: "Only changes what you see. Drinks are saved in ml, so switching back and forth never changes an amount. Apple Health shows its own unit.")
-            }
         }
     }
 
@@ -65,6 +80,16 @@ struct GoalSettingsPage: View {
         let date = Calendar.current.date(from: comps) ?? .now
         let label = date.formatted(date: .omitted, time: .shortened)
         return minutes == 0 ? String(localized: "\(label) (midnight)") : label
+    }
+}
+
+/// "Open iPhone Settings": the app's own page there (permissions, language).
+struct OpenIPhoneSettingsLink: View {
+    var body: some View {
+        if let url = URL(string: UIApplication.openSettingsURLString) {
+            Link("Open iPhone Settings", destination: url)
+                .font(.footnote)
+        }
     }
 }
 
@@ -98,6 +123,7 @@ struct RemindersSettingsPage: View {
                     Text("Notifications are turned off for SipSensei. You can allow them in the iPhone's Settings app.")
                         .font(.footnote)
                         .foregroundStyle(.orange)
+                    OpenIPhoneSettingsLink()
                 }
                 if remindersEnabled {
                     DatePicker("From", selection: timeBinding($reminderStart), displayedComponents: .hourAndMinute)
@@ -157,6 +183,15 @@ struct StatsSettingsPage: View {
     var body: some View {
         let rules = HabitRules(stored: habitsStored)
         SettingsPage("Stats") {
+            Section {
+                Button("Cards on the Stats screen", systemImage: "rectangle.stack") {
+                    AppRouter.shared.editStatsCards = true
+                }
+                .accessibilityIdentifier("statsCardsLink")
+            } footer: {
+                Text("Opens Stats to show, hide and arrange the cards.")
+            }
+
             Section {
                 habitToggle(.waterEarly, "Water in the morning")
                 if rules.enabled.contains(.waterEarly) {
@@ -238,6 +273,10 @@ struct DataHealthSettingsPage: View {
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
     @AppStorage(SettingsKey.healthSyncEnabled) private var healthEnabled = false
     @AppStorage(SettingsKey.healthWriteDelay) private var delayRaw = HealthWriteDelay.oneHour.rawValue
+    @AppStorage(SettingsKey.goalMode) private var goalMode = "manual"
+    @AppStorage(SettingsKey.weightFromHealth) private var weightFromHealth = true
+    @AppStorage(SettingsKey.useWorkouts) private var useWorkouts = true
+    @AppStorage(SettingsKey.useHealthSleep) private var useHealthSleep = false
     @Environment(\.modelContext) private var context
     @Query(HealthSync.candidates(now: .now)) private var allEntries: [DrinkEntry]
     private var health = HealthSync.shared
@@ -247,6 +286,7 @@ struct DataHealthSettingsPage: View {
     var body: some View {
         SettingsPage("Data & Health") {
             healthSection
+            if health.isAvailable { healthReadsSection }
             BackupSection()
             CSVExportSection()
             DeleteAllDataSection()
@@ -310,6 +350,30 @@ struct DataHealthSettingsPage: View {
         } header: {
             InfoHeader("Apple Health", info: "Writes water (with each drink's percentage), caffeine, alcohol and known nutrients. Waiting gives you time to fix mistakes before they reach Health; drinks keep their original time. Edits and deletes are updated in Health too. Writing happens while the app is open.")
         }
+    }
+
+    /// What the app reads from Health, and where each one is switched (13 Nov).
+    private var healthReadsSection: some View {
+        let suggested = goalMode == "suggested"
+        return Section {
+            NavigationLink { GoalSettingsPage() } label: {
+                LabeledContent("Weight", value: onOff(suggested && weightFromHealth))
+            }
+            NavigationLink { GoalSettingsPage() } label: {
+                LabeledContent("Workouts", value: onOff(suggested && useWorkouts))
+            }
+            NavigationLink { StatsSettingsPage() } label: {
+                LabeledContent("Sleep", value: onOff(useHealthSleep))
+            }
+        } header: {
+            Text("Reads from Apple Health")
+        } footer: {
+            Text("Weight and workouts shape the suggested goal; sleep is for Stats.")
+        }
+    }
+
+    private func onOff(_ on: Bool) -> String {
+        on ? String(localized: "On") : String(localized: "Off")
     }
 
     /// How many drinks are still waiting, and when the next one is due.

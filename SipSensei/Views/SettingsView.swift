@@ -31,12 +31,16 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    NavigationLink { UnitsDaySettingsPage() } label: {
+                        SettingsRow("Units & day", symbol: "globe", color: .indigo)
+                    }
+                    .accessibilityIdentifier("settingsUnits")
                     NavigationLink { AppearanceSettingsPage() } label: {
                         SettingsRow("Appearance", symbol: "paintbrush.fill", color: .purple)
                     }
                     .accessibilityIdentifier("settingsAppearance")
                     NavigationLink { PresetListView() } label: {
-                        SettingsRow("Drink presets", symbol: "square.grid.2x2.fill", color: .teal)
+                        SettingsRow("Quick log & presets", symbol: "square.grid.2x2.fill", color: .teal)
                     }
                     .accessibilityIdentifier("settingsPresets")
                 }

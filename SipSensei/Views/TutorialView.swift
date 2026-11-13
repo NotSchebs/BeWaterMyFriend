@@ -321,6 +321,7 @@ private struct HelpersStep: View {
                 Text("Notifications are turned off for SipSensei. You can allow them in the iPhone's Settings app.")
                     .font(.footnote)
                     .foregroundStyle(.orange)
+                OpenIPhoneSettingsLink()
             }
         }
         Text("You'll find both in Settings later.")

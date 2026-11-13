@@ -201,6 +201,12 @@ struct StatsView: View {
                         .fontWeight(editLayout == nil ? .regular : .semibold)
                 }
             }
+            // Arrived from Settings › Stats › "Cards on the Stats screen".
+            .onAppear {
+                guard AppRouter.shared.editStatsCards else { return }
+                AppRouter.shared.editStatsCards = false
+                withAnimation { editLayout = layout }
+            }
             .onChange(of: [period == .month, calendarMonth]) {
                 finishEditing()
                 pin = nil

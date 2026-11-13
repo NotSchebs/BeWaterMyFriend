@@ -323,7 +323,7 @@ final class SmokeTests: XCTestCase {
 
     /// Switching to fl oz changes what's shown everywhere, and back to ml shows the same amounts again.
     func testFluidOunces() {
-        openSettings("settingsGoal")
+        openSettings("settingsUnits")
         let picker = app.segmentedControls["volumeUnitPicker"]
         for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
         picker.buttons["fl oz (US)"].tap()
@@ -348,7 +348,7 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(water.waitForExistence(timeout: 5), "Quick log tiles in fl oz")
         attachScreenshot("oz-today")
 
-        openSettings("settingsGoal")
+        openSettings("settingsUnits")
         for _ in 0..<5 where !picker.isHittable { app.swipeUp() }
         picker.buttons["ml"].tap()
         tab("Today")

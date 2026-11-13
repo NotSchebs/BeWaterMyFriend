@@ -19,6 +19,8 @@ final class AppRouter {
     var pendingAction: QuickAction?
     /// The Quick log edit mode. Here because its Done button floats above everything.
     var editingQuickLog = false
+    /// Settings › Stats › "Cards on the Stats screen": open Stats in its edit mode.
+    var editStatsCards = false
     /// A held tile with very large text: the page stops scrolling so the tile can move.
     var holdingQuickLogTile = false
     /// The drink just logged from the Quick log, shown with Undo at the bottom of the screen.

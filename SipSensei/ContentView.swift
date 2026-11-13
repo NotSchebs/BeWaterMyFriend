@@ -43,6 +43,7 @@ struct ContentView: View {
         }
         // Leaving the tab ends Quick log editing, like Done (the order is already saved).
         .onChange(of: selectedTab) { router.editingQuickLog = false }
+        .onChange(of: router.editStatsCards) { _, open in if open { selectedTab = .stats } }
         // "Logged … · Undo" pinned to the bottom of the screen, whatever is scrolled
         // where. It sits above the whole TabView, so no list can catch its taps.
         .overlay(alignment: .bottom) {

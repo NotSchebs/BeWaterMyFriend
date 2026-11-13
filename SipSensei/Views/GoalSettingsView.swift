@@ -141,6 +141,7 @@ struct GoalInputsSections: View {
                 Text("Location is turned off for SipSensei. You can allow it in the iPhone's Settings app.")
                     .font(.footnote)
                     .foregroundStyle(.orange)
+                OpenIPhoneSettingsLink()
             }
             if useWeather {
                 if let b, let temp = b.maxTempC {
@@ -154,6 +155,12 @@ struct GoalInputsSections: View {
             }
         } header: {
             Text("Weather")
+        }
+
+        Section {
+            NavigationLink("Adjust the formula") { GoalRulesView() }
+        } footer: {
+            Text("Water per kg, extras per workout hour and per degree.")
         }
         .onChange(of: useWeather) { _, on in
             locationDenied = on && WeatherService.shared.isDenied
@@ -250,10 +257,6 @@ struct GoalRulesView: View {
             }
 
             Section {
-                Picker("Unit", selection: $unitRaw) {
-                    ForEach(TemperatureUnit.allCases) { Text($0.symbol).tag($0.rawValue) }
-                }
-                .pickerStyle(.segmented)
                 Stepper(value: temperature($heatThreshold), in: unit.fromCelsius(20)...unit.fromCelsius(40), step: 1) {
                     StackedValue("Hot from", value: unit.format(heatThreshold))
                 }
