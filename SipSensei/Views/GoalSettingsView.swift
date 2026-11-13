@@ -10,6 +10,13 @@ struct GoalSection: View {
     private var service = GoalService.shared
 
     var body: some View {
+        goalSection
+        if goalMode == "suggested" {
+            GoalInputsSections()
+        }
+    }
+
+    private var goalSection: some View {
         Section {
             Picker("Goal", selection: $goalMode) {
                 Text("Manual").tag("manual")
@@ -67,6 +74,100 @@ struct GoalSection: View {
     }
 }
 
+/// What today's suggested goal is built from, on the Goal page itself (13 Nov):
+/// weight, workouts and weather with today's values. The fine-tuning stays in
+/// `GoalRulesView`.
+struct GoalInputsSections: View {
+    @AppStorage(SettingsKey.weightFromHealth) private var weightFromHealth = true
+    @AppStorage(SettingsKey.manualWeightKg) private var manualWeight = 70.0
+    @AppStorage(SettingsKey.useWorkouts) private var useWorkouts = true
+    @AppStorage(SettingsKey.useWeather) private var useWeather = false
+    @AppStorage(SettingsKey.temperatureUnit) private var unitRaw = TemperatureUnit.celsius.rawValue
+    @State private var locationDenied = false
+    @FocusState private var typingWeight: Bool
+    private var service = GoalService.shared
+
+    private var unit: TemperatureUnit { TemperatureUnit(rawValue: unitRaw) ?? .celsius }
+
+    var body: some View {
+        let b = service.breakdown
+        Section {
+            Toggle("Weight from Apple Health", isOn: $weightFromHealth)
+            if weightFromHealth && service.weightIsFromHealth, let b {
+                LabeledContent("Body weight", value: Format.amount(b.weightKg, unit: "kg"))
+            } else {
+                LabeledContent("Body weight") {
+                    HStack(spacing: 4) {
+                        // Typed values are kept between 30 and 200 kg, like the old stepper.
+                        TextField("kg", value: Binding(get: { manualWeight },
+                                                       set: { manualWeight = min(max($0, 30), 200) }),
+                                  format: .number.precision(.fractionLength(0...1)))
+                            .keyboardType(.decimalPad)
+                            .focused($typingWeight)
+                            // The number pad has no return key, and this page may not scroll.
+                            .toolbar {
+                                ToolbarItemGroup(placement: .keyboard) {
+                                    Spacer()
+                                    Button("Done") { typingWeight = false }
+                                }
+                            }
+                            .multilineTextAlignment(.trailing)
+                            .frame(maxWidth: 80)
+                            .accessibilityLabel("Body weight in kg")
+                        Text(verbatim: "kg").foregroundStyle(.secondary)
+                    }
+                }
+            }
+        } header: {
+            Text("Body weight")
+        } footer: {
+            if weightFromHealth && !service.weightIsFromHealth {
+                Text("No weight in Apple Health yet, so this one is used.")
+            }
+        }
+
+        Section {
+            Toggle("Add workouts from Apple Health", isOn: $useWorkouts)
+            if useWorkouts, let b {
+                StackedValue("Today (\(Int(b.workoutMinutes.rounded())) min)", value: "+ \(Format.volume(b.workoutML))")
+            }
+        } header: {
+            Text("Workouts")
+        }
+
+        Section {
+            Toggle("Adjust for weather", isOn: $useWeather)
+            if locationDenied {
+                Text("Location is turned off for SipSensei. You can allow it in the iPhone's Settings app.")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+            }
+            if useWeather {
+                if let b, let temp = b.maxTempC {
+                    StackedValue("Today (max \(unit.format(temp)))", value: "+ \(Format.volume(b.heatML + b.coldML))")
+                    WeatherCredit()
+                } else {
+                    Text("No temperature yet. It's loaded when you're online.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("Weather")
+        }
+        .onChange(of: useWeather) { _, on in
+            locationDenied = on && WeatherService.shared.isDenied
+            Task { await GoalService.shared.refresh(refreshWeather: true) }
+        }
+        .onChange(of: [weightFromHealth, useWorkouts]) {
+            Task { await GoalService.shared.refresh() }
+        }
+        .onChange(of: manualWeight) {
+            Task { await GoalService.shared.refresh() }
+        }
+    }
+}
+
 /// The calculation, one line per part.
 struct GoalBreakdownRows: View {
     var breakdown: GoalBreakdown
@@ -117,28 +218,19 @@ struct GoalRulesView: View {
     @AppStorage(SettingsKey.weightFromHealth) private var weightFromHealth = true
     @AppStorage(SettingsKey.manualWeightKg) private var manualWeight = 70.0
     @AppStorage(SettingsKey.goalMlPerKg) private var mlPerKg = GoalRules().mlPerKg
-    @AppStorage(SettingsKey.useWorkouts) private var useWorkouts = true
     @AppStorage(SettingsKey.workoutMlPerHour) private var workoutMlPerHour = GoalRules().workoutMLPerHour
-    @AppStorage(SettingsKey.useWeather) private var useWeather = false
     @AppStorage(SettingsKey.heatThresholdC) private var heatThreshold = GoalRules().heatThresholdC
     @AppStorage(SettingsKey.heatExtraML) private var heatExtra = GoalRules().heatExtraML
     @AppStorage(SettingsKey.heatMaxExtraML) private var heatMaxExtra = GoalRules().heatMaxExtraML
     @AppStorage(SettingsKey.coldThresholdC) private var coldThreshold = GoalRules().coldThresholdC
     @AppStorage(SettingsKey.coldExtraML) private var coldExtra = GoalRules().coldExtraML
     @AppStorage(SettingsKey.temperatureUnit) private var unitRaw = TemperatureUnit.celsius.rawValue
-    @State private var locationDenied = false
 
     private var unit: TemperatureUnit { TemperatureUnit(rawValue: unitRaw) ?? .celsius }
 
     var body: some View {
         Form {
             Section {
-                Toggle("Weight from Apple Health", isOn: $weightFromHealth)
-                if !weightFromHealth {
-                    Stepper(value: $manualWeight, in: 30...200, step: 1) {
-                        StackedValue("My weight", value: Format.amount(manualWeight, unit: "kg"))
-                    }
-                }
                 Stepper(value: $mlPerKg, in: 25...50, step: 1) {
                     StackedValue("Water per kg", value: "\(Int(mlPerKg)) ml")
                 }
@@ -149,43 +241,32 @@ struct GoalRulesView: View {
             }
 
             Section {
-                Toggle("Add workouts from Apple Health", isOn: $useWorkouts)
-                if useWorkouts {
-                    Stepper(value: volumeBinding($workoutMlPerHour, mlStep: 250), in: volumeStepperRange(250...1000), step: UnitStore.shared.unit.step(forML: 250)) {
-                        StackedValue("Extra for the 1st hour", value: Format.volume(workoutMlPerHour))
-                    }
+                Stepper(value: volumeBinding($workoutMlPerHour, mlStep: 250), in: volumeStepperRange(250...1000), step: UnitStore.shared.unit.step(forML: 250)) {
+                    StackedValue("Extra for the 1st hour", value: Format.volume(workoutMlPerHour))
                 }
             } header: {
                 InfoHeader("Workouts", info: "People typically sweat \(Format.volume(500)) to \(Format.volume(2000)) per hour of exercise, more in heat. Long sessions count less per hour (75 % for hours 2–3, then 50 %) and add at most \(Format.volume(GoalRules().workoutCapML)): meals bring back part of the loss, and drinking far more than you sweat isn't healthy.")
             }
 
             Section {
-                Toggle("Adjust for weather", isOn: $useWeather)
-                if locationDenied {
-                    Text("Location is turned off for SipSensei. You can allow it in the iPhone's Settings app.")
-                        .font(.footnote)
-                        .foregroundStyle(.orange)
+                Picker("Unit", selection: $unitRaw) {
+                    ForEach(TemperatureUnit.allCases) { Text($0.symbol).tag($0.rawValue) }
                 }
-                if useWeather {
-                    Picker("Unit", selection: $unitRaw) {
-                        ForEach(TemperatureUnit.allCases) { Text($0.symbol).tag($0.rawValue) }
-                    }
-                    .pickerStyle(.segmented)
-                    Stepper(value: temperature($heatThreshold), in: unit.fromCelsius(20)...unit.fromCelsius(40), step: 1) {
-                        StackedValue("Hot from", value: unit.format(heatThreshold))
-                    }
-                    Stepper(value: volumeBinding($heatExtra, mlStep: 50), in: volumeStepperRange(0...1500), step: UnitStore.shared.unit.step(forML: 50)) {
-                        StackedValue("Extra from \(unit.format(heatThreshold))", value: Format.volume(heatExtra))
-                    }
-                    Stepper(value: volumeBinding($heatMaxExtra, mlStep: 50), in: volumeStepperRange(0...2000), step: UnitStore.shared.unit.step(forML: 50)) {
-                        StackedValue("Extra at \(unit.format(GoalRules().heatMaxC))+", value: Format.volume(heatMaxExtra))
-                    }
-                    Stepper(value: temperature($coldThreshold), in: unit.fromCelsius(-15)...unit.fromCelsius(10), step: 1) {
-                        StackedValue("Cold up to", value: unit.format(coldThreshold))
-                    }
-                    Stepper(value: volumeBinding($coldExtra, mlStep: 250), in: volumeStepperRange(0...1000), step: UnitStore.shared.unit.step(forML: 250)) {
-                        StackedValue("Extra on cold days", value: Format.volume(coldExtra))
-                    }
+                .pickerStyle(.segmented)
+                Stepper(value: temperature($heatThreshold), in: unit.fromCelsius(20)...unit.fromCelsius(40), step: 1) {
+                    StackedValue("Hot from", value: unit.format(heatThreshold))
+                }
+                Stepper(value: volumeBinding($heatExtra, mlStep: 50), in: volumeStepperRange(0...1500), step: UnitStore.shared.unit.step(forML: 50)) {
+                    StackedValue("Extra from \(unit.format(heatThreshold))", value: Format.volume(heatExtra))
+                }
+                Stepper(value: volumeBinding($heatMaxExtra, mlStep: 50), in: volumeStepperRange(0...2000), step: UnitStore.shared.unit.step(forML: 50)) {
+                    StackedValue("Extra at \(unit.format(GoalRules().heatMaxC))+", value: Format.volume(heatMaxExtra))
+                }
+                Stepper(value: temperature($coldThreshold), in: unit.fromCelsius(-15)...unit.fromCelsius(10), step: 1) {
+                    StackedValue("Cold up to", value: unit.format(coldThreshold))
+                }
+                Stepper(value: volumeBinding($coldExtra, mlStep: 250), in: volumeStepperRange(0...1000), step: UnitStore.shared.unit.step(forML: 250)) {
+                    StackedValue("Extra on cold days", value: Format.volume(coldExtra))
                 }
             } header: {
                 InfoHeader("Weather", info: "Uses today's highest temperature where you are (approximate location, from Open-Meteo). On hot days the extra rises evenly with the temperature, up to \(unit.format(GoalRules().heatMaxC)). With a workout on a hot day, the larger extra counts fully and the smaller one half. Cold also counts: the body makes more urine and you feel less thirsty.")
@@ -203,14 +284,7 @@ struct GoalRulesView: View {
         .dojoBackground()
         .navigationTitle("Goal formula")
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: useWeather) { _, on in
-            locationDenied = on && WeatherService.shared.isDenied
-            Task { await GoalService.shared.refresh(refreshWeather: true) }
-        }
-        .onChange(of: [mlPerKg, manualWeight, workoutMlPerHour, heatThreshold, heatExtra, heatMaxExtra, coldThreshold, coldExtra]) {
-            Task { await GoalService.shared.refresh() }
-        }
-        .onChange(of: [weightFromHealth, useWorkouts]) {
+        .onChange(of: [mlPerKg, workoutMlPerHour, heatThreshold, heatExtra, heatMaxExtra, coldThreshold, coldExtra]) {
             Task { await GoalService.shared.refresh() }
         }
     }
