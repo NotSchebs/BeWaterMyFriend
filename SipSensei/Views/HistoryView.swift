@@ -367,7 +367,7 @@ struct DayReplayView: View {
         let playing = step != nil
 
         HStack(alignment: .center, spacing: 10) {
-            Button(action: { play(steps) }) {
+            Button(action: { HitchLog.mark("day replay"); play(steps) }) {
                 NinjaDrop(progress: playing ? (current?.progress ?? 0) : (steps.last?.progress ?? 0),
                           belt: belt,
                           layers: playing ? (current?.layers ?? []) : CompanionLogic.fillLayers(entries: entries, goalML: goalML),

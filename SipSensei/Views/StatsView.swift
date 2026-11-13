@@ -278,6 +278,7 @@ struct StatsView: View {
     }
 
     private func toggleEditing() {
+        HitchLog.mark(editLayout == nil ? "Stats edit on" : "Stats edit off")
         if editLayout != nil { finishEditing() } else { withAnimation { editLayout = layout } }
     }
 
