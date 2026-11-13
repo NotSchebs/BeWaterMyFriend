@@ -116,7 +116,7 @@ extension StatsCard {
 /// A card's heading: its name, a lock for Premium cards, and an ⓘ when it has one.
 struct StatsCardTitle: View {
     var card: StatsCard
-    var info: Text?
+    var info: LocalizedStringResource?
 
     var body: some View {
         HStack(spacing: 6) {
@@ -197,18 +197,18 @@ enum StatsCardViews {
     }
 
     /// The ⓘ text of a card, or nil.
-    static func info(_ card: StatsCard, halfLifeHours: Int) -> Text? {
+    static func info(_ card: StatsCard, halfLifeHours: Int) -> LocalizedStringResource? {
         switch card {
-        case .daily: Text("The red mark is that day's own goal. In Month view the line is the 7-day average.")
-        case .caffeine: Text("The dashed line is 400 mg a day, the most EFSA considers safe for healthy adults. Not medical advice.")
-        case .alcohol: Text("1 standard drink = 10 g of pure alcohol. Days without any entries are skipped, not counted as alcohol-free.")
-        case .habits: Text("A day without drinks counts as no data, not as missed. Choose habits and times in Settings › Stats.")
-        case .timeOfDay: Text("Times are averages over the days you logged; after midnight counts for the day before if your day ends later. On pace means half your goal by 15:00.")
-        case .caffeineLeft: Text("A rough estimate, not medical advice: caffeine is taken up over about 45 minutes, then halves every \(halfLifeHours) hours. People differ a lot (about 3 to 7 hours); change it in Settings › Stats.")
-        case .workouts: Text("From the suggested goal: workouts from Apple Health, temperature from the weather. With a manual goal there's nothing to show.")
-        case .compare: Text("This period against the one before. Only days with data count.")
-        case .money: Text("Only drinks with a price count, from the day you set it on a drink preset. Water is left out.")
-        case .sleep: Text("From Apple Health, if you allow it in Settings › Stats. Nights after these days against the other nights. A pattern, not proof, and not medical advice.")
+        case .daily: "The red mark is that day's own goal. In Month view the line is the 7-day average."
+        case .caffeine: "The dashed line is 400 mg a day, the most EFSA considers safe for healthy adults. Not medical advice."
+        case .alcohol: "1 standard drink = 10 g of pure alcohol. Days without any entries are skipped, not counted as alcohol-free."
+        case .habits: "A day without drinks counts as no data, not as missed. Choose habits and times in Settings › Stats."
+        case .timeOfDay: "Times are averages over the days you logged; after midnight counts for the day before if your day ends later. On pace means half your goal by 15:00."
+        case .caffeineLeft: "A rough estimate, not medical advice: caffeine is taken up over about 45 minutes, then halves every \(halfLifeHours) hours. People differ a lot (about 3 to 7 hours); change it in Settings › Stats."
+        case .workouts: "From the suggested goal: workouts from Apple Health, temperature from the weather. With a manual goal there's nothing to show."
+        case .compare: "This period against the one before. Only days with data count."
+        case .money: "Only drinks with a price count, from the day you set it on a drink preset. Water is left out."
+        case .sleep: "From Apple Health, if you allow it in Settings › Stats. Nights after these days against the other nights. A pattern, not proof, and not medical advice."
         default: nil
         }
     }

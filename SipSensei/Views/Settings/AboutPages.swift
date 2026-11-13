@@ -58,9 +58,9 @@ struct AboutStoryView: View {
     var body: some View {
         SettingsPage("The story") {
             Section {
-                Text("SipSensei started as a university project in which we were asked to build an app with the help of AI. It turned into the answer to a problem I actually had: I wanted a free water tracker where I choose the features I like, and no paywall stands between me and what I want.")
-                Text("The first spark was Bruce Lee's famous “be water” idea. For legal reasons the quote isn't in the app, but the dojo stayed. As a Brazilian Jiu-Jitsu practitioner, I used the belt system for progression.")
-                Text("And as a data science student, I love tracking my health, my training and what I drink: water, but also caffeine and alcohol. Clear graphs and honest health data matter to me, and that's what SipSensei is built around.")
+                Text(tidy: "SipSensei started as a university project in which we were asked to build an app with the help of AI. It turned into the answer to a problem I actually had: I wanted a free water tracker where I choose the features I like, and no paywall stands between me and what I want.")
+                Text(tidy: "The first spark was Bruce Lee's famous “be water” idea. For legal reasons the quote isn't in the app, but the dojo stayed. As a Brazilian Jiu-Jitsu practitioner, I used the belt system for progression.")
+                Text(tidy: "And as a data science student, I love tracking my health, my training and what I drink: water, but also caffeine and alcohol. Clear graphs and honest health data matter to me, and that's what SipSensei is built around.")
             }
         }
     }
@@ -74,11 +74,11 @@ struct AboutGoalView: View {
     var body: some View {
         SettingsPage("How your goal works") {
             Section {
-                Text("Adults take in about \(Int(rules.mlPerKg)) ml of water per kg of body weight a day, from food and drinks together. About a fifth comes from food, so the app takes that part off.")
-                Text("Workouts add \(Format.volume(rules.workoutMLPerHour)) for the first hour and less for each hour after. Hot days add \(Format.volume(rules.heatExtraML)) to \(Format.volume(rules.heatMaxExtraML)), cold days \(Format.volume(rules.coldExtraML)).")
-                Text("The extras stop at \(Format.volume(rules.extrasCapML)) and the goal at \(Format.volume(GoalCalculator.maximumSuggestedML)). On long or hot days, drink to thirst and add a little salt.")
+                Text(tidy: "Adults take in about \(Int(rules.mlPerKg)) ml of water per kg of body weight a day, from food and drinks together. About a fifth comes from food, so the app takes that part off.")
+                Text(tidy: "Workouts add \(Format.volume(rules.workoutMLPerHour)) for the first hour and less for each hour after. Hot days add \(Format.volume(rules.heatExtraML)) to \(Format.volume(rules.heatMaxExtraML)), cold days \(Format.volume(rules.coldExtraML)).")
+                Text(tidy: "The extras stop at \(Format.volume(rules.extrasCapML)) and the goal at \(Format.volume(GoalCalculator.maximumSuggestedML)). On long or hot days, drink to thirst and add a little salt.")
             } footer: {
-                Text("Your own numbers: Settings › Goal › How today's goal is calculated. A manual goal skips all of this.")
+                Text(tidy: "Your own numbers: Settings › Goal › How today's goal is calculated. A manual goal skips all of this.")
             }
             Section("Sources") {
                 source("EFSA Panel on Dietetic Products, Nutrition and Allergies (2010). Scientific Opinion on Dietary Reference Values for water. EFSA Journal 8(3):1459.")
@@ -109,7 +109,7 @@ struct AboutPrivacyView: View {
                 Label("No tracking, no ads, no analytics.", systemImage: "eye.slash")
                 Label("Apple Health, the weather and barcode scans are off until you turn them on.", systemImage: "switch.2")
             } footer: {
-                Text("To look things up, only a barcode (for scanning) and a location rounded to about 1 km (for the weather) leave your iPhone. Backups go only where you save them.")
+                Text(tidy: "To look things up, only a barcode (for scanning) and a location rounded to about 1 km (for the weather) leave your iPhone. Backups go only where you save them.")
             }
         }
     }
@@ -121,14 +121,14 @@ struct AboutCreditsView: View {
     var body: some View {
         SettingsPage("Credits") {
             Section {
-                Text("Barcode scans use Open Food Facts, a free database made by volunteers.")
+                Text(tidy: "Barcode scans use Open Food Facts, a free database made by volunteers.")
                 Link(destination: AboutInfo.openFoodFacts) { Text(verbatim: "openfoodfacts.org") }
                 Link(destination: AboutInfo.odbl) { Text(verbatim: "Open Database License (ODbL)") }
                 Link(destination: AboutInfo.dbcl) { Text(verbatim: "Database Contents License (DbCL)") }
             } header: {
                 Text(verbatim: "Open Food Facts")
             } footer: {
-                Text("Product data © Open Food Facts contributors, available under the ODbL; individual contents under the DbCL.")
+                Text(tidy: "Product data © Open Food Facts contributors, available under the ODbL; individual contents under the DbCL.")
             }
             Section {
                 WeatherCredit(font: .body)
@@ -136,7 +136,7 @@ struct AboutCreditsView: View {
             } header: {
                 Text(verbatim: "Open-Meteo")
             } footer: {
-                Text("The app uses only today's highest temperature from the forecast.")
+                Text(tidy: "The app uses only today's highest temperature from the forecast.")
             }
             Section("Lao Tzu, Tao Te Ching, chapter 8") {
                 Text("English translation by Stephen Mitchell (1988).")
@@ -149,7 +149,7 @@ struct AboutCreditsView: View {
 // MARK: What's new
 
 struct AboutWhatsNewView: View {
-    private let items: [LocalizedStringKey] = [
+    private let items: [LocalizedStringResource] = [
         "Stats: 26 cards to choose from. Long-press to arrange them.",
         "A short tutorial for new installs, with a suggested goal.",
         "Settings: delete all data, export as CSV, start of week, haptics.",
@@ -162,7 +162,7 @@ struct AboutWhatsNewView: View {
         SettingsPage("What's new") {
             Section {
                 ForEach(items.indices, id: \.self) { index in
-                    Label(items[index], systemImage: "sparkle")
+                    Label { Text(tidy: items[index]) } icon: { Image(systemName: "sparkle") }
                 }
             } header: {
                 Text("Version \(AboutInfo.version)")

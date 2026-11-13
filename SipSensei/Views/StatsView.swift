@@ -139,7 +139,7 @@ struct StatsView: View {
                     .padding(.vertical, 4)
                 } header: {
                     InfoHeader(LocalizedStringKey(data.nowName),
-                               info: Text("Trend compares the average with \(data.previousName). Days without entries are left out, not counted as zero."))
+                               info: "Trend compares the average with \(data.previousName). Days without entries are left out, not counted as zero.")
                 }
 
                 if let editLayout {
@@ -314,8 +314,8 @@ struct StatsView: View {
     @ViewBuilder
     private func cardTitle(_ card: StatsCard) -> some View {
         switch card {
-        case .weekday: StatsCardTitle(card: card, info: Text(period == .week ? "The red mark is that day's own goal."
-                                                             : "The red band shows your lowest to highest goal on that weekday."))
+        case .weekday: StatsCardTitle(card: card, info: period == .week ? "The red mark is that day's own goal."
+                                                             : "The red band shows your lowest to highest goal on that weekday.")
         default: StatsCardTitle(card: card, info: StatsCardViews.info(card, halfLifeHours: Int(CaffeineSpeed.stored(caffeineSpeed).halfLifeHours)))
         }
     }

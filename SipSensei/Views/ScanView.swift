@@ -70,7 +70,7 @@ struct ScanView: View {
                             .font(.footnote.weight(.semibold))
                         HStack(spacing: 6) {
                             Text("Point the camera at a barcode.")
-                            InfoButton(Text("Product data comes from Open Food Facts. Drinks you saved before also work offline."))
+                            InfoButton("Product data comes from Open Food Facts. Drinks you saved before also work offline.")
                         }
                         .font(.footnote)
                         .foregroundStyle(.secondary)

@@ -29,7 +29,7 @@ struct CompanionView: View {
                     .padding(.leading, 6)
                     .padding(.trailing, 18)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(message)
+                    Text(Typesetting.tidy(message))
                         .font(.callout)
                     if let reason {
                         Text(until.map { String(localized: "\(reason) · until \($0.formatted(date: .omitted, time: .shortened))") } ?? reason)

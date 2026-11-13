@@ -3,7 +3,7 @@ import SwiftUI
 /// A small ⓘ that shows a longer explanation in a popover, so screens can
 /// stay short. Nothing on the screen moves when it opens.
 struct InfoButton: View {
-    let text: Text
+    let text: LocalizedStringResource
     var accessibilityLabel: LocalizedStringKey = "More information"
     @State private var isShown = false
     // Only top or bottom: left alone, iOS put bubbles near the left edge beside the ⓘ and cut their text.
@@ -11,7 +11,7 @@ struct InfoButton: View {
     @State private var spot = Spot()
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(_ text: Text, accessibilityLabel: LocalizedStringKey = "More information") {
+    init(_ text: LocalizedStringResource, accessibilityLabel: LocalizedStringKey = "More information") {
         self.text = text
         self.accessibilityLabel = accessibilityLabel
     }
@@ -32,7 +32,7 @@ struct InfoButton: View {
             if typeSize.isAccessibilitySize {
                 // Very large text doesn't fit a popover: a scrollable sheet instead.
                 ScrollView {
-                    text
+                    Text(tidy: text)
                         .font(.footnote)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
@@ -41,7 +41,7 @@ struct InfoButton: View {
                 .presentationDragIndicator(.visible)
                 .presentationCompactAdaptation(.sheet)
             } else {
-                text
+                Text(tidy: text)
                     .font(.footnote)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -61,14 +61,14 @@ private final class Spot {
 /// A section heading with an ⓘ right after it.
 struct InfoHeader: View {
     let title: Text
-    let info: Text
+    let info: LocalizedStringResource
 
-    init(_ title: LocalizedStringKey, info: Text) {
+    init(_ title: LocalizedStringKey, info: LocalizedStringResource) {
         self.title = Text(title)
         self.info = info
     }
 
-    init(verbatimTitle title: Text, info: Text) {
+    init(verbatimTitle title: Text, info: LocalizedStringResource) {
         self.title = title
         self.info = info
     }
@@ -103,5 +103,13 @@ struct StackedValue: View {
         } else {
             LabeledContent(title, value: value)
         }
+    }
+}
+
+extension Text {
+    /// Localized running text with tidier line breaks (`Typesetting`): no line
+    /// ending in "I", no lonely last word.
+    init(tidy text: LocalizedStringResource) {
+        self.init(verbatim: Typesetting.tidy(String(localized: text)))
     }
 }

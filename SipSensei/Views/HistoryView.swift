@@ -35,7 +35,7 @@ struct HistoryView: View {
                     Section {
                         MonthSummaryRow(month: monthSummary)
                     } header: {
-                        InfoHeader("This month", info: Text("Average over the \(monthSummary.loggedDays) days with entries. Days without entries count as no data, not zero."))
+                        InfoHeader("This month", info: "Average over the \(monthSummary.loggedDays) days with entries. Days without entries count as no data, not zero.")
                     }
                 }
                 Section("Days") {
@@ -200,7 +200,7 @@ struct CalendarMonthView: View {
         // On the ring's top-right edge.
         .offset(x: 18, y: -10)
         .popover(isPresented: $showBestLine) {
-            Text(line)
+            Text(Typesetting.tidy(line))
                 .font(.footnote)
                 .padding(12)
                 .presentationCompactAdaptation(.popover)
@@ -332,7 +332,7 @@ struct DayDetailView: View {
                                        value: Format.amount(summary.nutrientTotals[nutrient] ?? 0, unit: nutrient.unit))
                     }
                 } header: {
-                    InfoHeader("Nutrients", info: Text("Only from drinks with nutrient data. Drinks without data are not counted as zero."))
+                    InfoHeader("Nutrients", info: "Only from drinks with nutrient data. Drinks without data are not counted as zero.")
                 }
             }
         }

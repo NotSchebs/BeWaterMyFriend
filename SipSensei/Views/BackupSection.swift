@@ -44,7 +44,7 @@ struct BackupSection: View {
                 showImporter = true
             }
         } header: {
-            InfoHeader("Backup", info: Text("Export a backup (e.g. to Files or iCloud Drive) to move to a new phone or restore after reinstalling. Importing adds what's missing and never deletes anything. Automatic backups are written when you open the app, once a week, and the newest \(AutoBackup.keep) are kept."))
+            InfoHeader("Backup", info: "Export a backup (e.g. to Files or iCloud Drive) to move to a new phone or restore after reinstalling. Importing adds what's missing and never deletes anything. Automatic backups are written when you open the app, once a week, and the newest \(AutoBackup.keep) are kept.")
         } footer: {
             Text("Your drinks live only on this phone.")
         }
@@ -118,7 +118,7 @@ struct AutoBackupRows: View {
         layout {
             HStack(spacing: 6) {
                 Text("Automatic backup")
-                InfoButton(Text("Choose a folder in iCloud Drive or another cloud service in Files. A folder \"On My iPhone\" is lost together with the phone, and the app's own folder is deleted when you delete the app."),
+                InfoButton("Choose a folder in iCloud Drive or another cloud service in Files. A folder \"On My iPhone\" is lost together with the phone, and the app's own folder is deleted when you delete the app.",
                            accessibilityLabel: "About automatic backups")
             }
             if !typeSize.isAccessibilitySize { Spacer() }

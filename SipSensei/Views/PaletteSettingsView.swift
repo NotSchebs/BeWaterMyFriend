@@ -56,7 +56,7 @@ struct PaletteSettingsView: View {
                 }
             } header: {
                 InfoHeader(verbatimTitle: Text("Colours in \(store.active.name)"),
-                           info: Text("Each drink is also named in the legend, and tapping the Stats donut names a slice."))
+                           info: "Each drink is also named in the legend, and tapping the Stats donut names a slice.")
             } footer: {
                 footerText
             }

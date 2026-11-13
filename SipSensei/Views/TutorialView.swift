@@ -71,7 +71,7 @@ private struct TutorialPage<Content: View>: View {
 
 private struct StepText: View {
     var title: LocalizedStringKey
-    var text: LocalizedStringKey
+    var text: LocalizedStringResource
 
     var body: some View {
         VStack(spacing: 10) {
@@ -79,7 +79,7 @@ private struct StepText: View {
                 .font(.title.bold())
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-            Text(text)
+            Text(tidy: text)
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -329,7 +329,7 @@ private struct HelpersStep: View {
     }
 
     private func helper(isOn: Binding<Bool>, title: LocalizedStringKey, symbol: String, color: Color,
-                        reason: LocalizedStringKey) -> some View {
+                        reason: LocalizedStringResource) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Toggle(isOn: isOn) {
                 Label {
@@ -338,7 +338,7 @@ private struct HelpersStep: View {
                     Image(systemName: symbol).foregroundStyle(color)
                 }
             }
-            Text(reason)
+            Text(tidy: reason)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

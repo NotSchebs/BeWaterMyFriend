@@ -53,7 +53,7 @@ struct GoalSection: View {
             Toggle("Drinking pace notes", isOn: $paceNotes)
                 .accessibilityIdentifier("paceNotesToggle")
         } header: {
-            InfoHeader("Daily water goal", info: Text("Pace notes: the drop mentions it calmly when you drink more than \(Format.volume(HydrationPace.fastLimitML)) within an hour, or far past your goal."))
+            InfoHeader("Daily water goal", info: "Pace notes: the drop mentions it calmly when you drink more than \(Format.volume(HydrationPace.fastLimitML)) within an hour, or far past your goal.")
         } footer: {
             Text("Estimate, change it any time.")
         }
@@ -144,8 +144,8 @@ struct GoalRulesView: View {
                 }
             } header: {
                 InfoHeader("Body weight", info: weightFromHealth
-                    ? Text("Uses your latest weight in Apple Health, so the goal follows your weight. If there is none, \(Format.amount(manualWeight, unit: "kg")) is used. About 20 % of water comes from food, so the app takes that part off.")
-                    : Text("About 20 % of water comes from food, so the app takes that part off."))
+                    ? "Uses your latest weight in Apple Health, so the goal follows your weight. If there is none, \(Format.amount(manualWeight, unit: "kg")) is used. About 20 % of water comes from food, so the app takes that part off."
+                    : "About 20 % of water comes from food, so the app takes that part off.")
             }
 
             Section {
@@ -156,7 +156,7 @@ struct GoalRulesView: View {
                     }
                 }
             } header: {
-                InfoHeader("Workouts", info: Text("People typically sweat \(Format.volume(500)) to \(Format.volume(2000)) per hour of exercise, more in heat. Long sessions count less per hour (75 % for hours 2–3, then 50 %) and add at most \(Format.volume(GoalRules().workoutCapML)): meals bring back part of the loss, and drinking far more than you sweat isn't healthy."))
+                InfoHeader("Workouts", info: "People typically sweat \(Format.volume(500)) to \(Format.volume(2000)) per hour of exercise, more in heat. Long sessions count less per hour (75 % for hours 2–3, then 50 %) and add at most \(Format.volume(GoalRules().workoutCapML)): meals bring back part of the loss, and drinking far more than you sweat isn't healthy.")
             }
 
             Section {
@@ -188,7 +188,7 @@ struct GoalRulesView: View {
                     }
                 }
             } header: {
-                InfoHeader("Weather", info: Text("Uses today's highest temperature where you are (approximate location, from Open-Meteo). On hot days the extra rises evenly with the temperature, up to \(unit.format(GoalRules().heatMaxC)). With a workout on a hot day, the larger extra counts fully and the smaller one half. Cold also counts: the body makes more urine and you feel less thirsty."))
+                InfoHeader("Weather", info: "Uses today's highest temperature where you are (approximate location, from Open-Meteo). On hot days the extra rises evenly with the temperature, up to \(unit.format(GoalRules().heatMaxC)). With a workout on a hot day, the larger extra counts fully and the smaller one half. Cold also counts: the body makes more urine and you feel less thirsty.")
             }
 
             Section("Sources") {

@@ -43,7 +43,7 @@ struct GoalSettingsPage: View {
                 }
                 .accessibilityIdentifier("weekStartPicker")
             } header: {
-                InfoHeader("Day", info: Text("Drinks before this time count for the previous day. Useful if you go to bed after midnight. The start of the week is used by Stats and the History calendar."))
+                InfoHeader("Day", info: "Drinks before this time count for the previous day. Useful if you go to bed after midnight. The start of the week is used by Stats and the History calendar.")
             }
 
             Section {
@@ -55,7 +55,7 @@ struct GoalSettingsPage: View {
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("volumeUnitPicker")
             } header: {
-                InfoHeader("Units", info: Text("Only changes what you see. Drinks are saved in ml, so switching back and forth never changes an amount. Apple Health shows its own unit."))
+                InfoHeader("Units", info: "Only changes what you see. Drinks are saved in ml, so switching back and forth never changes an amount. Apple Health shows its own unit.")
             }
         }
     }
@@ -115,9 +115,9 @@ struct RemindersSettingsPage: View {
                     }
                 }
             } header: {
-                InfoHeader("Reminders", info: Text(reminderSmart
+                InfoHeader("Reminders", info: reminderSmart
                      ? "Smart: a reminder at a random moment within each interval, so it doesn't feel robotic. \"Skip when I'm on track\" leaves out reminders while you're ahead of an even pace. Long-press a reminder to log your last drink again, add a new one, or scan."
-                     : "Reminders come exactly every interval, starting at the \"From\" time. Long-press a reminder to log your last drink again, add a new one, or scan."))
+                     : "Reminders come exactly every interval, starting at the \"From\" time. Long-press a reminder to log your last drink again, add a new one, or scan.")
             }
             .onChange(of: [reminderStart, reminderEnd, reminderInterval]) {
                 Task { await ReminderScheduler.shared.reschedule(context: context) }
@@ -176,7 +176,7 @@ struct StatsSettingsPage: View {
                     }
                 }
             } header: {
-                InfoHeader("Habits", info: Text("Shown on the Habits card in Stats. A day without drinks counts as no data, never as missed."))
+                InfoHeader("Habits", info: "Shown on the Habits card in Stats. A day without drinks counts as no data, never as missed.")
             }
 
             Section {
@@ -188,7 +188,7 @@ struct StatsSettingsPage: View {
                 DatePicker("Bedtime", selection: timeBinding($bedtime), displayedComponents: .hourAndMinute)
                 Toggle("Use sleep from Apple Health", isOn: $useHealthSleep)
             } header: {
-                InfoHeader("Caffeine and sleep", info: Text("How fast caffeine halves differs from person to person. With sleep from Apple Health, Caffeine today uses your usual bedtime, and Sleep & drinking compares your nights. A rough estimate, not medical advice."))
+                InfoHeader("Caffeine and sleep", info: "How fast caffeine halves differs from person to person. With sleep from Apple Health, Caffeine today uses your usual bedtime, and Sleep & drinking compares your nights. A rough estimate, not medical advice.")
             }
             .onChange(of: useHealthSleep) { _, on in
                 if on { Task { await HealthReader.shared.requestSleepAccess() } }
@@ -207,7 +207,7 @@ struct StatsSettingsPage: View {
                             .multilineTextAlignment(.trailing)
                     }
                 } header: {
-                    InfoHeader("Money", info: Text("Set prices on your drink presets. \"Usual spend\" lets the Money card show what you saved against it. Leave it at 0 to skip."))
+                    InfoHeader("Money", info: "Set prices on your drink presets. \"Usual spend\" lets the Money card show what you saved against it. Leave it at 0 to skip.")
                 }
             }
         }
@@ -308,7 +308,7 @@ struct DataHealthSettingsPage: View {
                     .foregroundStyle(.secondary)
             }
         } header: {
-            InfoHeader("Apple Health", info: Text("Writes water (with each drink's percentage), caffeine, alcohol and known nutrients. Waiting gives you time to fix mistakes before they reach Health; drinks keep their original time. Edits and deletes are updated in Health too. Writing happens while the app is open."))
+            InfoHeader("Apple Health", info: "Writes water (with each drink's percentage), caffeine, alcohol and known nutrients. Waiting gives you time to fix mistakes before they reach Health; drinks keep their original time. Edits and deletes are updated in Health too. Writing happens while the app is open.")
         }
     }
 

@@ -10,7 +10,7 @@ struct SpeechBubble: View {
     var tailX: CGFloat? = nil
 
     var body: some View {
-        Text(text)
+        Text(Typesetting.tidy(text))
             .font(.footnote)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)

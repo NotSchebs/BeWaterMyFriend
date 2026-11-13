@@ -34,12 +34,12 @@ struct FAQView: View {
         List {
             ForEach(FAQ.items, id: \.question) { item in
                 DisclosureGroup {
-                    Text(item.answer)
+                    Text(Typesetting.tidy(item.answer))
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .padding(.vertical, 4)
                 } label: {
-                    Text(item.question)
+                    Text(Typesetting.tidy(item.question))
                 }
             }
         }
