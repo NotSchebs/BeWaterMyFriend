@@ -281,6 +281,7 @@ struct DataHealthSettingsPage: View {
     @Query(HealthSync.candidates(now: .now)) private var allEntries: [DrinkEntry]
     private var health = HealthSync.shared
     @State private var isWritingNow = false
+    @State private var writeDenied = false
     @State private var showResult = false
 
     var body: some View {
@@ -303,9 +304,19 @@ struct DataHealthSettingsPage: View {
                         guard isOn else { return }
                         Task {
                             try? await health.requestAuthorization()
+                            // Refused: the switch goes back off and says why, like reminders.
+                            writeDenied = health.writeDenied
+                            if writeDenied { healthEnabled = false; return }
                             await syncNow(ignoreDelay: false)
                         }
                     }
+                // Also when access was taken away later in iPhone Settings.
+                if writeDenied || (healthEnabled && health.writeDenied) {
+                    Text("Apple Health doesn't allow SipSensei to write. You can allow it in iPhone Settings › Apps › SipSensei › Health.")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                    OpenIPhoneSettingsLink()
+                }
                 if healthEnabled {
                     Picker("When", selection: $delayRaw) {
                         ForEach(HealthWriteDelay.allCases) { delay in
@@ -313,6 +324,8 @@ struct DataHealthSettingsPage: View {
                         }
                     }
                     // Status with a refresh button: writes waiting drinks right away.
+                    // Hidden while writing is refused: "All drinks are in Apple Health" can't be true then.
+                    if !health.writeDenied {
                     HStack {
                         pendingStatus
                         Spacer()
@@ -328,6 +341,7 @@ struct DataHealthSettingsPage: View {
                         .buttonStyle(.borderless)
                         .disabled(isWritingNow)
                         .accessibilityLabel("Write waiting drinks to Apple Health now")
+                    }
                     }
                     if showResult, let result = health.lastResult {
                         Label(result, systemImage: "checkmark.circle.fill")

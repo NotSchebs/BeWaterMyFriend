@@ -10,6 +10,15 @@ final class HealthPlanTests: XCTestCase {
         samples.first { $0.quantity == quantity }?.value
     }
 
+    /// 13 Nov bug: with writing refused, drinks were marked as written although
+    /// nothing reached Health, so they were never written after allowing it later.
+    func testADrinkCountsAsWrittenOnlyIfSomethingIsAllowed() {
+        let beer = HealthPlan.samples(for: DrinkEntry(name: "Beer", category: .beer, volumeML: 330, alcoholPercent: 5))
+        XCTAssertFalse(HealthPlan.isWritable(beer, allowed: { _ in false }), "everything refused: stays waiting")
+        XCTAssertTrue(HealthPlan.isWritable(beer, allowed: { $0 == .water }), "water allowed is enough")
+        XCTAssertTrue(HealthPlan.isWritable([], allowed: { _ in false }), "nothing to write (0 % drink) counts as done")
+    }
+
     func testWaterOnlyForPlainWater() {
         let samples = HealthPlan.samples(for: DrinkEntry(name: "Water", category: .water, volumeML: 250))
         XCTAssertEqual(samples, [PlannedSample(quantity: .water, value: 250)])

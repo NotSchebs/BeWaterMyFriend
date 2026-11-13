@@ -48,6 +48,13 @@ nonisolated enum HealthQuantity: Hashable, Sendable {
 
 enum HealthPlan {
     /// The samples for one entry. Unknown and zero values are skipped.
+    /// A drink counts as written only if Health allows at least one of its
+    /// samples (or it has none). Otherwise it stays waiting, so allowing Health
+    /// later still writes it (bug found 13 Nov).
+    static func isWritable(_ planned: [PlannedSample], allowed: (HealthQuantity) -> Bool) -> Bool {
+        planned.isEmpty || planned.contains { allowed($0.quantity) }
+    }
+
     static func samples(for entry: DrinkEntry) -> [PlannedSample] {
         var result: [PlannedSample] = []
         if entry.hydrationML > 0 {

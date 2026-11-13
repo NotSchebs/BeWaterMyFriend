@@ -39,6 +39,13 @@ final class HealthSync {
 
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
+    /// True when the user said no to writing water. Unlike reading, iOS tells
+    /// an app whether it may write.
+    /// https://developer.apple.com/documentation/healthkit/hkhealthstore/authorizationstatus(for:)
+    var writeDenied: Bool {
+        isAvailable && store.authorizationStatus(for: Self.sampleType(.water)) == .sharingDenied
+    }
+
     /// Asks for permission to write every type this app can write.
     func requestAuthorization() async throws {
         guard isAvailable else { return }
@@ -154,6 +161,9 @@ final class HealthSync {
     private func write(_ entry: DrinkEntry) async throws -> Bool {
         let planned = HealthPlan.samples(for: entry)
         if planned.contains(where: { store.authorizationStatus(for: Self.sampleType($0.quantity)) == .notDetermined }) {
+            return false
+        }
+        guard HealthPlan.isWritable(planned, allowed: { store.authorizationStatus(for: Self.sampleType($0)) == .sharingAuthorized }) else {
             return false
         }
 

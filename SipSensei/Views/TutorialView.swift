@@ -357,6 +357,7 @@ private struct HelpersStep: View {
     @Environment(\.modelContext) private var context
     @State private var notificationsDenied = false
     @State private var choosingFolder = false
+    @State private var healthDenied = false
     @State private var folderKind: AutoBackup.FolderKind?
     private var health = HealthSync.shared
 
@@ -368,8 +369,18 @@ private struct HelpersStep: View {
                        reason: "Your drinks show up in Apple Health too.")
                     .onChange(of: healthEnabled) { _, isOn in
                         guard isOn else { return }
-                        Task { try? await health.requestAuthorization() }
+                        Task {
+                            try? await health.requestAuthorization()
+                            healthDenied = health.writeDenied
+                            if healthDenied { healthEnabled = false }
+                        }
                     }
+                if healthDenied {
+                    Text("Apple Health doesn't allow SipSensei to write. You can allow it in iPhone Settings › Apps › SipSensei › Health.")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                    OpenIPhoneSettingsLink()
+                }
             }
             helper(isOn: $remindersEnabled, title: "Reminders", symbol: "bell.fill", color: .red,
                    reason: "A gentle nudge if you forget, only between the times you choose.")

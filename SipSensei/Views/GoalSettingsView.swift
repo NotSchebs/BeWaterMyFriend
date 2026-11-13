@@ -147,7 +147,7 @@ struct GoalInputsSections: View {
                 if let b, let temp = b.maxTempC {
                     StackedValue("Today (max \(unit.format(temp)))", value: "+ \(Format.volume(b.heatML + b.coldML))")
                     WeatherCredit()
-                } else {
+                } else if !locationDenied {
                     Text("No temperature yet. It's loaded when you're online.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -163,9 +163,13 @@ struct GoalInputsSections: View {
             Text("Water per kg, extras per workout hour and per degree.")
         }
         .onChange(of: useWeather) { _, on in
-            locationDenied = on && WeatherService.shared.isDenied
-            Task { await GoalService.shared.refresh(refreshWeather: true) }
+            Task {
+                await GoalService.shared.refresh(refreshWeather: true)
+                // After the refresh: it waits for the answer to the location question.
+                locationDenied = on && WeatherService.shared.isDenied
+            }
         }
+        .onAppear { locationDenied = useWeather && WeatherService.shared.isDenied }
         .onChange(of: [weightFromHealth, useWorkouts]) {
             Task { await GoalService.shared.refresh() }
         }
