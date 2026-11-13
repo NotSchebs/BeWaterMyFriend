@@ -162,8 +162,9 @@ struct GoalInputsSections: View {
         .onChange(of: [weightFromHealth, useWorkouts]) {
             Task { await GoalService.shared.refresh() }
         }
-        .onChange(of: manualWeight) {
-            Task { await GoalService.shared.refresh() }
+        // Once typing ends, not per digit: "82" would first save 8 (raised to 30).
+        .onChange(of: typingWeight) { _, typing in
+            if !typing { Task { await GoalService.shared.refresh() } }
         }
     }
 }
