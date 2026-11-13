@@ -55,7 +55,7 @@ struct BackupSection: View {
         .fileImporter(isPresented: $showImporter,
                       allowedContentTypes: importTarget == .folder ? [.folder] : [.json]) { result in
             if importTarget == .folder {
-                chooseFolder(result)
+                AutoBackup.useFolder(result, context: context)
                 return
             }
             guard case .success(let url) = result else { return }
@@ -74,25 +74,6 @@ struct BackupSection: View {
             } catch {
                 message = String(localized: "That file isn't a SipSensei backup.")
             }
-        }
-    }
-
-    private func chooseFolder(_ result: Result<URL, Error>) {
-        let defaults = UserDefaults.standard
-        guard case .success(let url) = result else {
-            // Cancelled without a folder: the switch goes back off.
-            if defaults.string(forKey: SettingsKey.autoBackupFolderName)?.isEmpty ?? true {
-                defaults.set(false, forKey: SettingsKey.autoBackupEnabled)
-            }
-            return
-        }
-        do {
-            defaults.set(try AutoBackup.bookmark(for: url), forKey: SettingsKey.autoBackupBookmark)
-            defaults.set(url.lastPathComponent, forKey: SettingsKey.autoBackupFolderName)
-            // Write one right away, so a folder without write access shows up now.
-            AutoBackup.runIfDue(context: context, defaults: defaults, force: true)
-        } catch {
-            defaults.set(String(localized: "Couldn't use that folder. Try another one."), forKey: SettingsKey.autoBackupError)
         }
     }
 }
@@ -225,3 +206,25 @@ struct DojoTestSection: View {
     }
 }
 #endif
+
+extension AutoBackup {
+    /// The folder picked for automatic backups (Settings and the tutorial).
+    static func useFolder(_ result: Result<URL, Error>, context: ModelContext) {
+        let defaults = UserDefaults.standard
+        guard case .success(let url) = result else {
+            // Cancelled without a folder: the switch goes back off.
+            if defaults.string(forKey: SettingsKey.autoBackupFolderName)?.isEmpty ?? true {
+                defaults.set(false, forKey: SettingsKey.autoBackupEnabled)
+            }
+            return
+        }
+        do {
+            defaults.set(try AutoBackup.bookmark(for: url), forKey: SettingsKey.autoBackupBookmark)
+            defaults.set(url.lastPathComponent, forKey: SettingsKey.autoBackupFolderName)
+            // Write one right away, so a folder without write access shows up now.
+            AutoBackup.runIfDue(context: context, defaults: defaults, force: true)
+        } catch {
+            defaults.set(String(localized: "Couldn't use that folder. Try another one."), forKey: SettingsKey.autoBackupError)
+        }
+    }
+}

@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Version B of the first-launch tutorial (picked 6 Nov 2026): four intro screens
 /// before the app, guided by the drop. Shown once on a new install and again from
@@ -96,6 +97,9 @@ private struct WelcomeStep: View {
             .accessibilityHidden(true)
         StepText(title: "Oss! I'm your Sip Sensei.",
                  text: "SipSensei tracks water, coffee, tea and everything else you drink.")
+        Label { Text(tidy: "Reach your goal to earn belts, from white to black.") } icon: { Image(systemName: "figure.martial.arts") }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
         Label("Estimates, not medical advice.", systemImage: "info.circle")
             .font(.footnote)
             .foregroundStyle(.secondary)
@@ -145,6 +149,9 @@ private struct GoalStep: View {
     @State private var suggestion: GoalSetup.Suggestion?
     @State private var choice = Choice.suggested
     @State private var manualML = SettingsDefault.dailyGoalML
+    @State private var workoutMinutes = 0.0
+    @State private var typedWeight: Double?
+    @FocusState private var typingWeight: Bool
 
     private let reader = HealthReader.shared
     private var defaults: UserDefaults { AppEnvironment.isUITest ? AppEnvironment.testDefaults : .standard }
@@ -194,6 +201,7 @@ private struct GoalStep: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
         return Group {
             StepText(title: "Your goal", text: "Pick one. You can change it any time in Settings › Goal.")
+            if suggestion?.weightFromHealth != true { weightField }
             layout {
                 card(.suggested) {
                     Text("Recommended")
@@ -202,11 +210,12 @@ private struct GoalStep: View {
                         .background(Color.accentColor.opacity(0.18), in: .capsule)
                         .foregroundStyle(Color.accentColor)
                     Text("Suggested").font(.headline)
-                    Text(Format.volume(suggestion?.breakdown.goalML ?? goalML))
+                    Text(suggestion.map { Format.volume($0.breakdown.goalML) } ?? "–")
                         .font(.title2.bold().monospacedDigit())
-                    Text(suggestion?.usesHealth == true
-                         ? "From your weight and workouts in Apple Health. Updates by itself."
-                         : "A basic estimate for an average adult. It gets more accurate with Apple Health connected.")
+                    Text(suggestion == nil ? "Enter your weight above for a suggestion."
+                         : suggestion?.weightFromHealth == true ? "From your weight and workouts in Apple Health. Updates by itself."
+                         : suggestion?.usesHealth == true ? "From your weight and your workouts in Apple Health."
+                         : "From your weight. Connect Apple Health later to add workouts.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -226,9 +235,48 @@ private struct GoalStep: View {
                 }
                 .accessibilityIdentifier("tutorialGoal")
             }
+            Picker("Volume", selection: Binding(get: { UnitStore.shared.unit },
+                                                set: { UnitStore.shared.select($0) })) {
+                Text("ml").tag(VolumeUnit.ml)
+                Text("fl oz (US)").tag(VolumeUnit.usFluidOunce)
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("tutorialUnitPicker")
             Label("Estimates, not medical advice.", systemImage: "info.circle")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    /// No weight from Health: ask for it instead of guessing (decided 13 Nov).
+    /// Outside the cards, so the card's tap doesn't catch the field.
+    private var weightField: some View {
+        LabeledContent("Your weight") {
+            HStack(spacing: 4) {
+                TextField("Enter", value: $typedWeight, format: .number.precision(.fractionLength(0...1)))
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: 80)
+                    .focused($typingWeight)
+                    .accessibilityLabel("Your weight in kg")
+                    .accessibilityIdentifier("tutorialWeight")
+                Text(verbatim: "kg").foregroundStyle(.secondary)
+            }
+        }
+        .padding()
+        .background(.background.secondary, in: .rect(cornerRadius: 14))
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { typingWeight = false }
+            }
+        }
+        .onChange(of: typingWeight) { _, typing in
+            guard !typing, let typedWeight else { return }
+            GoalSetup.enterWeight(typedWeight, defaults: defaults)
+            self.typedWeight = defaults.double(forKey: SettingsKey.manualWeightKg)
+            suggestion = GoalSetup.suggestion(healthWeightKg: nil, workoutMinutes: workoutMinutes, defaults: defaults)
+            choose(.suggested)
         }
     }
 
@@ -267,9 +315,11 @@ private struct GoalStep: View {
                 let boundary = DayBoundary.current(defaults: defaults)
                 minutes = await reader.workoutMinutes(in: boundary.interval(forLogicalDay: boundary.logicalDay(for: .now)))
             }
+            workoutMinutes = minutes
+            typedWeight = defaults.object(forKey: SettingsKey.manualWeightKg) as? Double
             suggestion = GoalSetup.suggestion(healthWeightKg: weight, workoutMinutes: minutes, defaults: defaults)
             stage = .choose
-            choose(.suggested)
+            choose(suggestion == nil ? .manual : .suggested)
         }
     }
 
@@ -290,12 +340,15 @@ private struct GoalStep: View {
 private struct HelpersStep: View {
     @AppStorage(SettingsKey.healthSyncEnabled) private var healthEnabled = false
     @AppStorage(SettingsKey.remindersEnabled) private var remindersEnabled = false
+    @AppStorage(SettingsKey.autoBackupEnabled) private var backupEnabled = false
+    @AppStorage(SettingsKey.autoBackupFolderName) private var backupFolder = ""
     @Environment(\.modelContext) private var context
     @State private var notificationsDenied = false
+    @State private var choosingFolder = false
     private var health = HealthSync.shared
 
     var body: some View {
-        StepText(title: "Two optional helpers", text: "Both stay off unless you turn them on.")
+        StepText(title: "Three optional helpers", text: "All stay off unless you turn them on.")
         VStack(spacing: 12) {
             if health.isAvailable {
                 helper(isOn: $healthEnabled, title: "Apple Health", symbol: "heart.fill", color: .pink,
@@ -323,10 +376,19 @@ private struct HelpersStep: View {
                     .foregroundStyle(.orange)
                 OpenIPhoneSettingsLink()
             }
+            helper(isOn: $backupEnabled, title: "Automatic backup", symbol: "externaldrive.fill", color: .blue,
+                   reason: "Your drinks live only on this phone. A weekly copy goes to a folder you choose, like iCloud Drive.")
+                .onChange(of: backupEnabled) { _, on in
+                    if on && backupFolder.isEmpty { choosingFolder = true }
+                }
+                .fileImporter(isPresented: $choosingFolder, allowedContentTypes: [.folder]) { result in
+                    AutoBackup.useFolder(result, context: context)
+                }
         }
-        Text("You'll find both in Settings later.")
+        Text(tidy: "You'll find all three in Settings later. In Stats, choose which cards you see with Customise at the bottom.")
             .font(.footnote)
             .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
     }
 
     private func helper(isOn: Binding<Bool>, title: LocalizedStringKey, symbol: String, color: Color,
