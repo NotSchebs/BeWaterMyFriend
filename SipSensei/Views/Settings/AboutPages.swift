@@ -149,23 +149,44 @@ struct AboutCreditsView: View {
 // MARK: What's new
 
 struct AboutWhatsNewView: View {
-    private let items: [LocalizedStringResource] = [
-        "Stats: 26 cards to choose from. Long-press to arrange them.",
-        "A short tutorial for new installs, with a suggested goal.",
-        "Settings: delete all data, export as CSV, start of week, haptics.",
-        "Automatic backups to a folder you choose.",
-        "Widgets on the Home Screen and Lock Screen.",
-        "Now in German, Swiss German, French and Spanish.",
+    /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
+    private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("0.2", [
+            "Stats rebuilt: 12 cards, including Habits, Routine, Caffeine today and Sleep & drinking.",
+            "Month view: the last 30 days or the calendar month.",
+            "Caffeine: choose how fast it wears off, and set your bedtime or use sleep from Apple Health.",
+            "Prices on drinks and a Money card (Premium).",
+            "Electrolytes: powder or tablet, and ready-to-drink sports drinks.",
+            "The Goal page shows your weight, workouts and weather at a glance.",
+            "New Units & day page, now with °C or °F.",
+            "Info bubbles and longer texts read more cleanly.",
+            "The tutorial asks for your weight if Apple Health has none, and offers automatic backups.",
+            "Faster logging, even with many drinks.",
+        ]),
+        ("0.1", [
+            "Stats: 26 cards to choose from. Long-press to arrange them.",
+            "A short tutorial for new installs, with a suggested goal.",
+            "Settings: delete all data, export as CSV, start of week, haptics.",
+            "Automatic backups to a folder you choose.",
+            "Widgets on the Home Screen and Lock Screen.",
+            "Now in German, Swiss German, French and Spanish.",
+        ]),
     ]
 
     var body: some View {
         SettingsPage("What's new") {
-            Section {
-                ForEach(items.indices, id: \.self) { index in
-                    Label { Text(tidy: items[index]) } icon: { Image(systemName: "sparkle") }
+            ForEach(versions, id: \.number) { version in
+                Section {
+                    ForEach(version.items.indices, id: \.self) { index in
+                        Label { Text(tidy: version.items[index]) } icon: { Image(systemName: "sparkle") }
+                    }
+                } header: {
+                    Text("Version \(version.number)")
+                } footer: {
+                    if version.number == versions.first?.number {
+                        Text("This app: \(AboutInfo.version)")
+                    }
                 }
-            } header: {
-                Text("Version \(AboutInfo.version)")
             }
         }
     }

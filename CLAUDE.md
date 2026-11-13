@@ -8,6 +8,7 @@ SipSensei: SwiftUI + SwiftData hydration tracker for iPhone, later with HealthKi
 - Claude may write SwiftUI views and boilerplate freely.
 - Every HealthKit snippet must cite the Apple documentation it relies on, so it can be checked.
 - Small steps, one feature at a time. After each step, suggest a one-line diary entry (what was done, the decision, and whether it worked).
+- At the end of every batch, like the diary: add the batch's user-visible changes to What's new (`AboutWhatsNewView` in `Views/Settings/AboutPages.swift`, a new version section on top, short plain sentences, English only until translations are reviewed) and bump the version in all targets (`MARKETING_VERSION` +0.1, `CURRENT_PROJECT_VERSION` +1 in `project.pbxproj`; app and widget must match).
 
 ## Design principles
 

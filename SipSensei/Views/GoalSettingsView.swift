@@ -98,9 +98,9 @@ struct GoalInputsSections: View {
             } else {
                 LabeledContent("Body weight") {
                     HStack(spacing: 4) {
-                        // Typed values are kept between 30 and 200 kg, like the old stepper.
+                        // Kept within GoalSetup.weightRange, like the tutorial's field.
                         TextField("kg", value: Binding(get: { manualWeight },
-                                                       set: { manualWeight = min(max($0, 30), 200) }),
+                                                       set: { GoalSetup.enterWeight($0) }),
                                   format: .number.precision(.fractionLength(0...1)))
                             .keyboardType(.decimalPad)
                             .focused($typingWeight)
