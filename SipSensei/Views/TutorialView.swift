@@ -8,6 +8,8 @@ import UniformTypeIdentifiers
 struct TutorialView: View {
     @AppStorage(SettingsKey.tutorialSeen) private var tutorialSeen = false
     @State private var page = 0
+    @State private var goalAsksHealth = false
+    @State private var goalNotNow = 0
     private let lastPage = 3
 
     var body: some View {
@@ -25,7 +27,7 @@ struct TutorialView: View {
             TabView(selection: $page) {
                 TutorialPage { WelcomeStep() }.tag(0)
                 TutorialPage { LoggingStep() }.tag(1)
-                TutorialPage { GoalStep() }.tag(2)
+                TutorialPage { GoalStep(asksHealth: $goalAsksHealth, notNowRequests: goalNotNow) }.tag(2)
                 // Later: a Premium step goes here, before the last one (launch only).
                 TutorialPage { HelpersStep() }.tag(3)
             }
@@ -33,7 +35,9 @@ struct TutorialView: View {
             .indexViewStyle(.page(backgroundDisplayMode: .always))
 
             Button {
-                if page < lastPage { withAnimation { page += 1 } } else { finish() }
+                // On the Health question, Next means "Not now": skipping it silently kept 2'000 ml (13 Nov).
+                if page == 2 && goalAsksHealth { goalNotNow += 1 }
+                else if page < lastPage { withAnimation { page += 1 } } else { finish() }
             } label: {
                 Text(page < lastPage ? "Next" : "Start")
                     .font(.headline)
@@ -146,6 +150,8 @@ private struct GoalStep: View {
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var stage: Stage
+    @Binding var asksHealth: Bool
+    var notNowRequests: Int
     @State private var suggestion: GoalSetup.Suggestion?
     @State private var choice = Choice.suggested
     @State private var manualML = SettingsDefault.dailyGoalML
@@ -156,18 +162,24 @@ private struct GoalStep: View {
     private let reader = HealthReader.shared
     private var defaults: UserDefaults { AppEnvironment.isUITest ? AppEnvironment.testDefaults : .standard }
 
-    init() {
+    init(asksHealth: Binding<Bool>, notNowRequests: Int) {
         // UI tests never touch Health; neither do devices without it.
         let canAsk = HealthReader.shared.isAvailable && !AppEnvironment.isUITest
         _stage = State(initialValue: canAsk ? .askHealth : .choose)
+        _asksHealth = asksHealth
+        self.notNowRequests = notNowRequests
     }
 
     var body: some View {
-        switch stage {
-        case .askHealth: healthQuestion
-        case .loading: ProgressView().frame(maxWidth: .infinity, minHeight: 200)
-        case .choose: options.onAppear { if suggestion == nil { load(withHealth: false) } }
+        Group {
+            switch stage {
+            case .askHealth: healthQuestion
+            case .loading: ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+            case .choose: options.onAppear { if suggestion == nil { load(withHealth: false) } }
+            }
         }
+        .onChange(of: stage, initial: true) { asksHealth = stage == .askHealth }
+        .onChange(of: notNowRequests) { if stage == .askHealth { load(withHealth: false) } }
     }
 
     private var healthQuestion: some View {
@@ -345,6 +357,7 @@ private struct HelpersStep: View {
     @Environment(\.modelContext) private var context
     @State private var notificationsDenied = false
     @State private var choosingFolder = false
+    @State private var folderKind: AutoBackup.FolderKind?
     private var health = HealthSync.shared
 
     var body: some View {
@@ -384,6 +397,20 @@ private struct HelpersStep: View {
                 .fileImporter(isPresented: $choosingFolder, allowedContentTypes: [.folder]) { result in
                     AutoBackup.useFolder(result, context: context)
                 }
+                .task(id: backupFolder) { folderKind = AutoBackup.folderKind() }
+            // The picker opens at "On My iPhone": say which folder it is, and warn like Settings does.
+            if backupEnabled && !backupFolder.isEmpty {
+                Label(AutoBackup.folderLabel(name: backupFolder, kind: folderKind), systemImage: "folder")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                if folderKind == .thisApp {
+                    Label("This folder is deleted with the app. Choose iCloud Drive or another cloud folder.", systemImage: "exclamationmark.triangle")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                    Button("Choose another folder") { choosingFolder = true }
+                        .font(.footnote)
+                }
+            }
         }
         Text(tidy: "You'll find all three in Settings later. In Stats, choose which cards you see with Customise at the bottom.")
             .font(.footnote)

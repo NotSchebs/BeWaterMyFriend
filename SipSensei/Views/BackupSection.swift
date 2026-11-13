@@ -116,9 +116,7 @@ struct AutoBackupRows: View {
                 chooseFolder()
             } label: {
                 LabeledContent(folderName.isEmpty ? "Choose folder" : "Folder") {
-                    // The app's own folder is "Documents" inside, but Files shows it as the app's name.
-                    // The iCloud Drive root's real folder name is "com~apple~CloudDocs".
-                    Text(kind == .thisApp ? String(localized: "SipSensei (on this iPhone)") : folderName == "com~apple~CloudDocs" ? "iCloud Drive" : folderName)
+                    Text(AutoBackup.folderLabel(name: folderName, kind: kind))
                 }
             }
             if kind == .thisApp {
@@ -208,6 +206,12 @@ struct DojoTestSection: View {
 #endif
 
 extension AutoBackup {
+    /// The folder as Files shows it: the app's own folder is "Documents" inside but
+    /// shown with the app's name; the iCloud Drive root is really "com~apple~CloudDocs".
+    static func folderLabel(name: String, kind: FolderKind?) -> String {
+        kind == .thisApp ? String(localized: "SipSensei (on this iPhone)") : name == "com~apple~CloudDocs" ? "iCloud Drive" : name
+    }
+
     /// The folder picked for automatic backups (Settings and the tutorial).
     static func useFolder(_ result: Result<URL, Error>, context: ModelContext) {
         let defaults = UserDefaults.standard

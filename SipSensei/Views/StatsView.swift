@@ -108,6 +108,11 @@ struct StatsView: View {
                                                           entries: entries, calendar: boundary.calendar,
                                                           today: today, taps: taps) }
                 : nil
+            // No drinks yet: only the message. Drawn over the cards it covered their titles (13 Nov).
+            Group { if entries.isEmpty && editLayout == nil {
+                ContentUnavailableView("No stats yet", systemImage: "chart.bar",
+                                       description: Text("Log drinks for a few days to see your trends."))
+            } else {
             List {
                 Section {
                     VStack(spacing: 8) {
@@ -191,6 +196,7 @@ struct StatsView: View {
                     .accessibilityIdentifier("statsEditCards")
                 }
             }
+            } }
             .environment(\.editMode, .constant(editLayout == nil ? .inactive : .active))
             .onChange(of: currentInsight, initial: true) { _, chart in insightChart = chart }
             .dojoBackground()
@@ -211,12 +217,6 @@ struct StatsView: View {
                 finishEditing()
                 pin = nil
                 donutTint = nil
-            }
-            .overlay {
-                if entries.isEmpty && editLayout == nil {
-                    ContentUnavailableView("No stats yet", systemImage: "chart.bar",
-                                           description: Text("Log drinks for a few days to see your trends."))
-                }
             }
             .sheet(item: $sharing) { shared in
                 SharedCardSheet(shared: shared)
