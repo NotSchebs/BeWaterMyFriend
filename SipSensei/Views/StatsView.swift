@@ -149,8 +149,8 @@ struct StatsView: View {
 
                 if let editLayout {
                     Section {
-                        ForEach(Array(editLayout.visible.enumerated()), id: \.element) { index, card in
-                            editCard(card, index: index, data: data, spot: spot)
+                        ForEach(editLayout.visible, id: \.self) { card in
+                            editCard(card, data: data, spot: spot)
                         }
                         .onMove { from, to in self.editLayout?.move(fromOffsets: from, toOffset: to) }
                     } header: {
@@ -395,7 +395,7 @@ struct StatsView: View {
     }
 
     /// Edit mode: the real card, jiggling, with − to hide; the list's own handle drags it.
-    private func editCard(_ card: StatsCard, index: Int, data: StatsCardData, spot: StatsCompanion.Spot?) -> some View {
+    private func editCard(_ card: StatsCard, data: StatsCardData, spot: StatsCompanion.Spot?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Button {
@@ -426,7 +426,6 @@ struct StatsView: View {
             .accessibilityHidden(true)
         }
         .scaleEffect(0.96)
-        .modifier(TileWiggle(isActive: !reduceMotion, clockwise: index.isMultiple(of: 2), degrees: 0.5))
     }
 
     private func share(_ card: StatsCard, data: StatsCardData) {
