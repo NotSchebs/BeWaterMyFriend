@@ -34,4 +34,4 @@
 - ml or US fl oz, °C or °F. Light, dark or system appearance. Large text sizes supported.
 - Backup export and import (JSON), weekly automatic backups to a folder you choose, CSV export, delete all data.
 - A short tutorial, an FAQ and What's new in Settings › About.
-- English, German, Swiss German, French and Spanish.
+- English. German, Swiss German, French and Spanish are translated and switched off until launch.

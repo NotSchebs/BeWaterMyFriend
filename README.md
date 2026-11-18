@@ -17,7 +17,7 @@ A dojo-themed hydration tracker for iPhone, with a ninja-drop companion who earn
 - **History and Stats:** 12 cards to arrange, habits, routine, caffeine left at bedtime
 - **The ninja drop** reacts to what you drink and climbs from white belt to 10th Dan
 - **Apple Health,** Home Screen and Lock Screen widgets, smart reminders, backups
-- **Five languages:** English, German, Swiss German, French and Spanish
+- **Language:** English (German, Swiss German, French and Spanish are translated and ready for launch)
 
 The full list is in [docs/features.md](docs/features.md).
 

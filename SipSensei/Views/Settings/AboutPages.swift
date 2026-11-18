@@ -140,7 +140,7 @@ struct AboutCreditsView: View {
             }
             Section("Lao Tzu, Tao Te Ching, chapter 8") {
                 Text("English translation by Stephen Mitchell (1988).")
-                Text("German translation by Richard Wilhelm (1911).")
+                // English-only hand-in: add back with German: Text("German translation by Richard Wilhelm (1911).")
             }
         }
     }
@@ -169,7 +169,7 @@ struct AboutWhatsNewView: View {
             "Settings: delete all data, export as CSV, start of week, haptics.",
             "Automatic backups to a folder you choose.",
             "Widgets on the Home Screen and Lock Screen.",
-            "Now in German, Swiss German, French and Spanish.",
+            // English-only hand-in: add back with the languages: "Now in German, Swiss German, French and Spanish.",
         ]),
     ]
 
