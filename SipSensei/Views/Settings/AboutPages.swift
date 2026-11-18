@@ -151,6 +151,11 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("0.3", [
+            "Typical alcohol values for beer, wine and spirits.",
+            "Pick a classic cocktail to fill in its glass and alcohol, or a mocktail. Estimates.",
+            "Caffeine today now reaches zero.",
+        ]),
         ("0.2", [
             "Stats rebuilt: 12 cards, including Habits, Routine, Caffeine today and Sleep & drinking.",
             "Month view: the last 30 days or the calendar month.",
