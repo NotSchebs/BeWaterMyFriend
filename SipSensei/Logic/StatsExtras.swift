@@ -104,11 +104,13 @@ nonisolated enum StatsExtras {
     /// daylight-saving night counts its true length. Not medical advice.
     static func caffeineLeft(entries: [DrinkEntry], at time: Date, speed: CaffeineSpeed = .average) -> Double {
         let uptake = 0.75
-        return entries.reduce(0) { total, entry in
+        let left = entries.reduce(0) { total, entry in
             let hours = time.timeIntervalSince(entry.timestamp) / 3600
             guard hours >= 0, entry.caffeineMg > 0 else { return total }
             return total + entry.caffeineMg * min(1, hours / uptake) * pow(0.5, max(0, hours - uptake) / speed.halfLifeHours)
         }
+        // Halving never reaches zero; under 5 mg in total counts as none (18 Nov).
+        return left < 5 ? 0 : left
     }
 
     /// Change in percent; nil when there's nothing to compare with.

@@ -110,6 +110,19 @@ final class StatsExtrasTests: XCTestCase {
         XCTAssertEqual(curve.map(\.mg).max() ?? 0, 100, accuracy: 0.01)
     }
 
+    /// 18 Nov 2026: the halving never reaches zero, so under 5 mg in total counts as none.
+    func testCaffeineUnderFiveMilligramsCountsAsNone() {
+        let coffee = [drink(.coffee, 30, 25, 8, caffeine: 100)]
+        // Taken up at 08:45, then 4 half-lives (20 h) leave 6.25 mg; 22 h leave about 4.7 mg.
+        XCTAssertEqual(StatsExtras.caffeineLeft(entries: coffee, at: date(2026, 10, 26, 4, 45)), 6.25, accuracy: 0.01)
+        XCTAssertEqual(StatsExtras.caffeineLeft(entries: coffee, at: date(2026, 10, 26, 6, 45)), 0, "below the cutoff")
+        let curve = StatsExtras.caffeineCurve(entries: coffee, from: date(2026, 10, 25, 6), to: date(2026, 10, 26, 8))
+        XCTAssertEqual(curve.last?.mg, 0, "the curve reaches zero")
+        // The cutoff is on the total: two small leftovers of about 3 mg still add up to 6 mg.
+        let two = [drink(.coffee, 30, 25, 8, caffeine: 50), drink(.coffee, 30, 25, 8, caffeine: 50)]
+        XCTAssertEqual(StatsExtras.caffeineLeft(entries: two, at: date(2026, 10, 26, 4, 45)), 6.25, accuracy: 0.01)
+    }
+
     /// The night clocks go back (25 Oct 2026, Zurich) has an extra hour: real time counts.
     func testCaffeineUsesRealTimeAcrossTheClockChange() {
         let entries = [drink(.coffee, 30, 25, 0, caffeine: 100)]  // 00:00 summer time
