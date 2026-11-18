@@ -42,11 +42,7 @@ struct ContentView: View {
             if action != nil { selectedTab = .today }
         }
         // Leaving the tab ends Quick log editing, like Done (the order is already saved).
-        .onChange(of: selectedTab) {
-            router.editingQuickLog = false
-            HitchLog.tab("\(selectedTab)")
-        }
-        .onChange(of: router.editingQuickLog) { _, on in HitchLog.mark(on ? "Quick log edit on" : "Quick log edit off") }
+        .onChange(of: selectedTab) { router.editingQuickLog = false }
         .onChange(of: router.editStatsCards) { _, open in if open { selectedTab = .stats } }
         // "Logged … · Undo" pinned to the bottom of the screen, whatever is scrolled
         // where. It sits above the whole TabView, so no list can catch its taps.
@@ -88,8 +84,6 @@ struct ContentView: View {
         // follow its "+"; on leaving, leave them today's numbers.
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .background { router.editingQuickLog = false }
-            if phase == .active { HitchLog.mark("app opened") }
-            HitchLog.setActive(phase == .active)
             guard !AppEnvironment.isUITest else { return }
             if phase == .active {
                 WidgetBridge.drainPending(context: context)

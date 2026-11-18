@@ -413,7 +413,6 @@ struct TodayView: View {
         loggedCount += 1
         // Tile checkmark for a moment; "Logged … · Undo" at the bottom of the screen.
         flashedPreset = preset.persistentModelID
-        HitchLog.mark("logged \(entry.name)")
         withAnimation(.spring(duration: 0.35)) { router.showLogged(entry) }
         let id = preset.persistentModelID
         Task {
