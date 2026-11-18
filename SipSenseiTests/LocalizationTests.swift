@@ -13,6 +13,15 @@ final class LocalizationTests: XCTestCase {
         return try XCTUnwrap(json?["strings"] as? [String: Any])
     }
 
+    /// The hand-in build is English only (18 Nov): the app tests skip until the
+    /// languages are switched back on (tools/README.md, "Languages"). The catalog tests still run.
+    private func requireBuilt(_ langs: String...) throws {
+        for lang in langs {
+            try XCTSkipUnless(Bundle.main.path(forResource: lang, ofType: "lproj") != nil,
+                              "\(lang) is switched off for the English-only hand-in")
+        }
+    }
+
     /// Every value of one language, including plural forms and substitutions.
     private func values(_ entry: [String: Any], _ lang: String) -> [String] {
         guard let loc = (entry["localizations"] as? [String: Any])?[lang] as? [String: Any] else { return [] }
@@ -67,6 +76,7 @@ final class LocalizationTests: XCTestCase {
 
     /// The compiled app really contains German (not just the source file).
     func testAppBundleHasGerman() throws {
+        try requireBuilt("de", "de-CH")
         let path = try XCTUnwrap(Bundle.main.path(forResource: "de", ofType: "lproj"))
         let de = try XCTUnwrap(Bundle(path: path))
         XCTAssertEqual(de.localizedString(forKey: "Settings", value: nil, table: nil), "Einstellungen")
@@ -77,6 +87,7 @@ final class LocalizationTests: XCTestCase {
 
     /// The quote is Richard Wilhelm's public-domain translation (1911), chapter 8.
     func testBlackBeltQuoteInGerman() throws {
+        try requireBuilt("de")
         let path = try XCTUnwrap(Bundle.main.path(forResource: "de", ofType: "lproj"))
         let de = try XCTUnwrap(Bundle(path: path))
         XCTAssertEqual(de.localizedString(forKey: CompanionLines.laoTzuQuote, value: nil, table: nil),
@@ -85,6 +96,7 @@ final class LocalizationTests: XCTestCase {
 
     /// French and Spanish are compiled into the app; the quote stays English there (user's choice, 5 Nov).
     func testAppBundleHasFrenchAndSpanish() throws {
+        try requireBuilt("fr", "es")
         let fr = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: "fr", ofType: "lproj"))))
         let es = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: "es", ofType: "lproj"))))
         XCTAssertEqual(fr.localizedString(forKey: "Settings", value: nil, table: nil), "Réglages")
