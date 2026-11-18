@@ -51,4 +51,17 @@ final class CocktailTests: XCTestCase {
         XCTAssertEqual(draft.volumeML, 250)
         XCTAssertEqual(draft.makeEntry().hydrationML, 250)
     }
+
+    func testMocktailDropsAManualWaterGoalShare() {
+        var draft = DrinkDraft()
+        draft.category = .cocktail
+        draft.hydrationPercent = 60
+        draft.pick(.mocktail)
+        XCTAssertNil(draft.hydrationPercent, "back to automatic: a soft drink counts 100 %")
+    }
+
+    func testGeneralAndMocktailComeLast() {
+        XCTAssertEqual(Cocktail.all.suffix(2), [.general, .mocktail])
+        XCTAssertEqual(Cocktail.all.dropLast(2), Cocktail.named[...])
+    }
 }

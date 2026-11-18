@@ -538,7 +538,7 @@ private struct CocktailPicker: View {
     private var shown: [Cocktail] {
         // "Cocktail (general)" and the mocktail stay visible, for drinks the search doesn't find.
         search.isEmpty ? Cocktail.all
-            : Cocktail.all.dropLast(2).filter { $0.name.localizedStandardContains(search) } + Cocktail.all.suffix(2)
+            : Cocktail.named.filter { $0.name.localizedStandardContains(search) } + [.general, .mocktail]
     }
 
     var body: some View {

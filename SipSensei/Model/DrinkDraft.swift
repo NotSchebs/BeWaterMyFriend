@@ -116,6 +116,7 @@ struct DrinkDraft {
         } else {
             category = .softDrink
             alcoholPercent = nil
+            hydrationPercent = nil
         }
     }
 

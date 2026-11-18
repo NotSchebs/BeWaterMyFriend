@@ -8,7 +8,9 @@ nonisolated struct Cocktail: Hashable, Sendable {
     var volumeML: Double
     var alcoholPercent: Double
 
-    static let all: [Cocktail] = [
+    static let all = named + [general, mocktail]
+
+    static let named: [Cocktail] = [
         .init(name: "Long Island Iced Tea", volumeML: 230, alcoholPercent: 13),
         .init(name: "Whiskey Sour", volumeML: 120, alcoholPercent: 15),
         .init(name: "Mojito", volumeML: 180, alcoholPercent: 10),
@@ -34,9 +36,10 @@ nonisolated struct Cocktail: Hashable, Sendable {
         .init(name: "Paloma", volumeML: 180, alcoholPercent: 11),
         .init(name: "French 75", volumeML: 130, alcoholPercent: 15),
         .init(name: "Pornstar Martini", volumeML: 200, alcoholPercent: 14.5),
-        // For cocktails not on the list.
-        .init(name: String(localized: "Cocktail (general)"), volumeML: 200, alcoholPercent: 10),
-        // 0 %: picking it turns the drink into a soft drink.
-        .init(name: String(localized: "Mocktail (alcohol-free)"), volumeML: 250, alcoholPercent: 0),
     ]
+
+    /// For cocktails not on the list.
+    static let general = Cocktail(name: String(localized: "Cocktail (general)"), volumeML: 200, alcoholPercent: 10)
+    /// 0 %: picking it turns the drink into a soft drink.
+    static let mocktail = Cocktail(name: String(localized: "Mocktail (alcohol-free)"), volumeML: 250, alcoholPercent: 0)
 }

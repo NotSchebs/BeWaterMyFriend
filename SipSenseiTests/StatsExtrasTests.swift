@@ -121,6 +121,9 @@ final class StatsExtrasTests: XCTestCase {
         // The cutoff is on the total: two small leftovers of about 3 mg still add up to 6 mg.
         let two = [drink(.coffee, 30, 25, 8, caffeine: 50), drink(.coffee, 30, 25, 8, caffeine: 50)]
         XCTAssertEqual(StatsExtras.caffeineLeft(entries: two, at: date(2026, 10, 26, 4, 45)), 6.25, accuracy: 0.01)
+        // Only the fading tail is cut: a small drink still being taken up shows what it has so far.
+        let cola = [drink(.softDrink, 330, 25, 8, caffeine: 10)]
+        XCTAssertEqual(StatsExtras.caffeineLeft(entries: cola, at: date(2026, 10, 25, 8, 15)), 3.33, accuracy: 0.01)
     }
 
     /// The night clocks go back (25 Oct 2026, Zurich) has an extra hour: real time counts.

@@ -13,13 +13,13 @@ final class LocalizationTests: XCTestCase {
         return try XCTUnwrap(json?["strings"] as? [String: Any])
     }
 
-    /// The hand-in build is English only (18 Nov): the app tests skip until the
-    /// languages are switched back on (tools/README.md, "Languages"). The catalog tests still run.
+    /// The hand-in build is English only (18 Nov): the app tests skip. Set this to
+    /// false when the languages are switched back on (tools/README.md, "Languages"),
+    /// so a missing language fails instead of skipping. The catalog tests always run.
+    private let englishOnlyHandIn = true
+
     private func requireBuilt(_ langs: String...) throws {
-        for lang in langs {
-            try XCTSkipUnless(Bundle.main.path(forResource: lang, ofType: "lproj") != nil,
-                              "\(lang) is switched off for the English-only hand-in")
-        }
+        try XCTSkipIf(englishOnlyHandIn, "\(langs.joined(separator: ", ")) switched off for the English-only hand-in")
     }
 
     /// Every value of one language, including plural forms and substitutions.
