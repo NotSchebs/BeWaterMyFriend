@@ -49,6 +49,7 @@ struct DrinkEditorView: View {
     private var volumeUnit: VolumeUnit { UnitStore.shared.unit }
     @State private var confirmDelete = false
     @State private var askQuickLog = false
+    @State private var showCocktails = false
     @Query private var presets: [DrinkPreset]
     @AppStorage(SettingsKey.currencyCode) private var currency = Locale.current.currency?.identifier ?? "CHF"
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
@@ -196,6 +197,23 @@ struct DrinkEditorView: View {
                                 Text("%").foregroundStyle(.secondary)
                             }
                         }
+                        if draft.category == .cocktail {
+                            Button("Choose a cocktail (estimates)") { showCocktails = true }
+                                .font(.subheadline)
+                        } else {
+                            // Rough typical strengths (18 Nov): a tap fills the field.
+                            Menu("Typical values (estimates)") {
+                                ForEach(Self.typicalAlcohol, id: \.percent) { drink in
+                                    Button {
+                                        draft.alcoholPercent = drink.percent
+                                    } label: {
+                                        Text(drink.name)
+                                        Text("about \((drink.percent / 100).formatted(.percent.precision(.fractionLength(0...1))))")
+                                    }
+                                }
+                            }
+                            .font(.subheadline)
+                        }
                         let grams = DrinkMath.alcoholGrams(volumeML: draft.volumeML, alcoholPercent: draft.alcoholPercent)
                         if grams > 0 {
                             LabeledContent("Estimated",
@@ -242,6 +260,9 @@ struct DrinkEditorView: View {
                 QuickLogRules.isFull(presets)
                     ? Text("Your Quick log is full (\(QuickLogRules.maxItems) drinks). It will be in search and under All drink presets in the Quick log's edit mode, where you can swap it into the Quick log.")
                     : Text("Then it's one tap next time.")
+            }
+            .sheet(isPresented: $showCocktails) {
+                CocktailPicker { draft.pick($0) }
             }
             .confirmationDialog(mode.isPreset ? "Delete this preset?" : "Delete this drink?",
                                 isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -300,6 +321,10 @@ struct DrinkEditorView: View {
 
     private static let typicalCaffeine: [(name: LocalizedStringKey, mg: Double)] = [
         ("Espresso", 210), ("Filter coffee", 40), ("Black tea", 20), ("Energy drink", 32), ("Cola", 10),
+    ]
+
+    private static let typicalAlcohol: [(name: LocalizedStringKey, percent: Double)] = [
+        ("Beer", 5), ("Strong beer", 8), ("Wine", 12.5), ("Champagne / sparkling wine", 12), ("Spirits", 40),
     ]
 
     private var title: String {
@@ -500,6 +525,54 @@ struct CategoryIcon: View {
             Image(uiImage: image)
         } else {
             Image(systemName: category.symbolName)
+        }
+    }
+}
+
+/// Searchable list of typical cocktails; a tap fills the editor and closes.
+private struct CocktailPicker: View {
+    let onPick: (Cocktail) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var search = ""
+
+    private var shown: [Cocktail] {
+        // "Cocktail (general)" and the mocktail stay visible, for drinks the search doesn't find.
+        search.isEmpty ? Cocktail.all
+            : Cocktail.all.dropLast(2).filter { $0.name.localizedStandardContains(search) } + Cocktail.all.suffix(2)
+    }
+
+    var body: some View {
+        NavigationStack {
+            List(shown, id: \.self) { cocktail in
+                Button {
+                    onPick(cocktail)
+                    dismiss()
+                } label: {
+                    VStack(alignment: .leading) {
+                        Text(cocktail.name)
+                        let grams = DrinkMath.alcoholGrams(volumeML: cocktail.volumeML, alcoholPercent: cocktail.alcoholPercent)
+                        Group {
+                            if grams > 0 {
+                                Text("\(Format.volume(cocktail.volumeML)) · about \(Format.standardDrinks(DrinkMath.standardDrinks(alcoholGrams: grams))) std. drinks")
+                            } else {
+                                Text("\(Format.volume(cocktail.volumeML)) · alcohol-free")
+                            }
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+                }
+                .tint(.primary)
+            }
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search cocktails")
+            .dojoBackground()
+            .navigationTitle("Cocktails (estimates)")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+            }
         }
     }
 }

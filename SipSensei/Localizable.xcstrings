@@ -907,6 +907,62 @@
         }
       }
     },
+    "%@ · about %@ std. drinks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · etwa %2$@ Standardgetränke"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · etwa %2$@ Standardgetränke"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · environ %2$@ verres standard"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · unas %2$@ bebidas estándar"
+          }
+        }
+      }
+    },
+    "%@ · alcohol-free" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · alkoholfrei"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · alkoholfrei"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · sans alcool"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · sin alcohol"
+          }
+        }
+      }
+    },
     "%@ · until %@" : {
       "localizations" : {
         "de" : {
@@ -3873,34 +3929,6 @@
         }
       }
     },
-    "A basic estimate for an average adult. It gets more accurate with Apple Health connected." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine grobe Schätzung für eine durchschnittliche erwachsene Person. Mit Apple Health wird sie genauer."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine grobe Schätzung für eine durchschnittliche erwachsene Person. Mit Apple Health wird sie genauer."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une estimation de base pour un adulte moyen. Elle devient plus précise avec Apple Santé."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una estimación básica para un adulto medio. Es más precisa con Apple Salud conectado."
-          }
-        }
-      }
-    },
     "A day without drinks counts as no data, not as missed. Choose habits and times in Settings › Stats." : {
       "localizations" : {
         "de" : {
@@ -6571,34 +6599,6 @@
         }
       }
     },
-    "Both stay off unless you turn them on." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beide bleiben aus, bis du sie einschaltest."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beide bleiben aus, bis du sie einschaltest."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les deux restent désactivés tant que tu ne les actives pas."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los dos siguen apagados hasta que los actives."
-          }
-        }
-      }
-    },
     "Bottle" : {
       "localizations" : {
         "de" : {
@@ -7187,6 +7187,34 @@
         }
       }
     },
+    "Champagne / sparkling wine" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Champagner / Schaumwein"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Champagner / Schaumwein"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Champagne / vin mousseux"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Champán / vino espumoso"
+          }
+        }
+      }
+    },
     "Changing a colour makes your own copy, the preset stays as it is." : {
       "localizations" : {
         "de" : {
@@ -7267,6 +7295,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colesterol"
+          }
+        }
+      }
+    },
+    "Choose a cocktail (estimates)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocktail wählen (Schätzwerte)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocktail wählen (Schätzwerte)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un cocktail (estimations)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir un cóctel (estimaciones)"
           }
         }
       }
@@ -7491,6 +7547,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cóctel"
+          }
+        }
+      }
+    },
+    "Cocktail (general)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocktail (allgemein)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocktail (allgemein)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocktail (général)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cóctel (general)"
+          }
+        }
+      }
+    },
+    "Cocktails (estimates)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocktails (Schätzwerte)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocktails (Schätzwerte)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocktails (estimations)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cócteles (estimaciones)"
           }
         }
       }
@@ -8835,34 +8947,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bebida no encontrada"
-          }
-        }
-      }
-    },
-    "Drink presets" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Getränkevorlagen"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Getränkevorlagen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Boissons enregistrées"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bebidas guardadas"
           }
         }
       }
@@ -13235,6 +13319,34 @@
         }
       }
     },
+    "Mocktail (alcohol-free)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mocktail (alkoholfrei)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mocktail (alkoholfrei)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mocktail (sans alcool)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mocktail (sin alcohol)"
+          }
+        }
+      }
+    },
     "Molybdenum" : {
       "localizations" : {
         "de" : {
@@ -13651,34 +13763,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¡Mi día favorito de %1$@: %2$@!"
-          }
-        }
-      }
-    },
-    "My weight" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mein Gewicht"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mein Gewicht"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mon poids"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mi peso"
           }
         }
       }
@@ -17575,6 +17659,34 @@
         }
       }
     },
+    "Search cocktails" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocktails suchen"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocktails suchen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chercher un cocktail"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar cócteles"
+          }
+        }
+      }
+    },
     "Search drinks" : {
       "localizations" : {
         "de" : {
@@ -18978,6 +19090,34 @@
         }
       }
     },
+    "Strong beer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starkbier"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starkbier"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bière forte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerveza fuerte"
+          }
+        }
+      }
+    },
     "Sugar" : {
       "localizations" : {
         "de" : {
@@ -19478,34 +19618,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El aspecto original"
-          }
-        }
-      }
-    },
-    "The red band shows your lowest to highest goal on that weekday." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das rote Band zeigt dein tiefstes bis höchstes Ziel an diesem Wochentag."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das rote Band zeigt dein tiefstes bis höchstes Ziel an diesem Wochentag."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La bande rouge montre ton objectif le plus bas et le plus haut ce jour de la semaine."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La banda roja muestra tu meta más baja y más alta ese día de la semana."
           }
         }
       }
@@ -20602,34 +20714,6 @@
         }
       }
     },
-    "Two optional helpers" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zwei freiwillige Helfer"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zwei freiwillige Helfer"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deux aides facultatives"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dos ayudas opcionales"
-          }
-        }
-      }
-    },
     "Type" : {
       "localizations" : {
         "de" : {
@@ -20714,6 +20798,34 @@
         }
       }
     },
+    "Typical values (estimates)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übliche Werte (Schätzwerte)"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übliche Werte (Schätzwerte)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeurs habituelles (estimations)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valores habituales (estimaciones)"
+          }
+        }
+      }
+    },
     "Undo" : {
       "localizations" : {
         "de" : {
@@ -20738,34 +20850,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deshacer"
-          }
-        }
-      }
-    },
-    "Unit" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einheit"
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einheit"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unité"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unidad"
           }
         }
       }
@@ -23020,34 +23104,6 @@
         }
       }
     },
-    "You'll find both in Settings later." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beide findest du später in den Einstellungen."
-          }
-        },
-        "de-CH" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beide findest du später in den Einstellungen."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu retrouveras les deux dans les Réglages."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encontrarás los dos en Ajustes más adelante."
-          }
-        }
-      }
-    },
     "You'll get the prestige seal ★%lld and keep it forever. Your drinks, history and goal days stay; only the ranks start over." : {
       "localizations" : {
         "de" : {
@@ -23576,6 +23632,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zinc"
+          }
+        }
+      }
+    },
+    "about %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwa %@"
+          }
+        },
+        "de-CH" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwa %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "environ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aprox. %@"
           }
         }
       }

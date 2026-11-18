@@ -106,6 +106,19 @@ struct DrinkDraft {
         price = preset.price
     }
 
+    /// A cocktail from the picker: its glass and alcohol, and its name if none is
+    /// typed yet. The alcohol-free one becomes a soft drink.
+    mutating func pick(_ cocktail: Cocktail) {
+        if trimmedName.isEmpty { name = cocktail.name }
+        volumeML = cocktail.volumeML
+        if cocktail.alcoholPercent > 0 {
+            alcoholPercent = cocktail.alcoholPercent
+        } else {
+            category = .softDrink
+            alcoholPercent = nil
+        }
+    }
+
     var automaticHydrationPercent: Double {
         DrinkMath.defaultHydrationPercent(category: category, alcoholPercent: effectiveAlcoholPercent)
     }
