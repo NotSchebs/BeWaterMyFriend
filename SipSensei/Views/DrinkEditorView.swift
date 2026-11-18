@@ -168,7 +168,8 @@ struct DrinkEditorView: View {
                         if !draft.category.isPowderMix {
                             // Rough typical values per 100 ml (11 Nov): a tap fills the field.
                             Menu("Typical values (check the label)") {
-                                ForEach(Self.typicalCaffeine, id: \.mg) { drink in
+                                ForEach(Self.typicalCaffeine.indices, id: \.self) { index in
+                                    let drink = Self.typicalCaffeine[index]
                                     Button {
                                         draft.nutrientsPer100ml[.caffeine] = drink.mg
                                     } label: {
@@ -203,7 +204,8 @@ struct DrinkEditorView: View {
                         } else {
                             // Rough typical strengths (18 Nov): a tap fills the field.
                             Menu("Typical values (estimates)") {
-                                ForEach(Self.typicalAlcohol, id: \.percent) { drink in
+                                ForEach(Self.typicalAlcohol.indices, id: \.self) { index in
+                                    let drink = Self.typicalAlcohol[index]
                                     Button {
                                         draft.alcoholPercent = drink.percent
                                     } label: {
