@@ -10,7 +10,9 @@ struct TutorialView: View {
     @State private var page = 0
     @State private var goalAsksHealth = false
     @State private var goalNotNow = 0
-    private let lastPage = 3
+    /// The Premium page (16 Dec 2026) only appears once Premium is on sale: before that there's nothing to buy.
+    private let showsPremium = PremiumAccess.enforced
+    private var lastPage: Int { showsPremium ? 4 : 3 }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -28,8 +30,10 @@ struct TutorialView: View {
                 TutorialPage { WelcomeStep() }.tag(0)
                 TutorialPage { LoggingStep() }.tag(1)
                 TutorialPage { GoalStep(asksHealth: $goalAsksHealth, notNowRequests: goalNotNow) }.tag(2)
-                // Later: a Premium step goes here, before the last one (launch only).
                 TutorialPage { HelpersStep() }.tag(3)
+                if showsPremium {
+                    TutorialPage { PremiumStep() }.tag(4)
+                }
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
@@ -39,7 +43,7 @@ struct TutorialView: View {
                 if page == 2 && goalAsksHealth { goalNotNow += 1 }
                 else if page < lastPage { withAnimation { page += 1 } } else { finish() }
             } label: {
-                Text(page < lastPage ? "Next" : "Start")
+                Text(page < lastPage ? "Next" : showsPremium ? "Continue for free" : "Start")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
@@ -93,6 +97,33 @@ private struct StepText: View {
 }
 
 // MARK: The four steps
+
+/// The last page, only while Premium is on sale. The big button is "Continue for free";
+/// Premium is a small link, so nobody thinks they need it (user, 16 Dec 2026).
+private struct PremiumStep: View {
+    @State private var showPremium = false
+
+    var body: some View {
+        NinjaDrop(progress: 1, belt: .white, mood: .calm)
+            .frame(width: 90, height: 115)
+            .accessibilityHidden(true)
+        StepText(title: "Everything you need is free.",
+                 text: "Logging, goals, reminders, Apple Health, backups and your belts: free, for good.")
+        Label("Premium adds long-term stats and extras, if you ever want them. One-time purchase, not a subscription.",
+              systemImage: "star")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+        Button("See Premium") { showPremium = true }
+            .font(.subheadline)
+            .accessibilityIdentifier("tutorialSeePremium")
+            .sheet(isPresented: $showPremium) {
+                NavigationStack {
+                    PremiumPage()
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { showPremium = false } } }
+                }
+            }
+    }
+}
 
 private struct WelcomeStep: View {
     var body: some View {
