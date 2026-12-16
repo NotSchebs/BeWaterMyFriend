@@ -15,6 +15,7 @@ import SwiftData
 // 2. Change the live models and add the next version, which lists them.
 // 3. Add the version to `schemas` and a stage to `stages`: `.lightweight` when
 //    nothing needs converting (new optional field or table), else `.custom`.
+//    A rename and a type change are rehearsed in `DatabaseRehearsalTests`: copy that pattern.
 // 4. Save a new sample database for `DatabaseUpgradeTests`, and update the
 //    expected structure there.
 //
