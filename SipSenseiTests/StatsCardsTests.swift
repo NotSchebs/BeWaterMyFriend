@@ -7,7 +7,8 @@ final class StatsCardsTests: XCTestCase {
     func testTheCardSet() {
         XCTAssertEqual(StatsCard.allCases.count, 12)
         XCTAssertLessThanOrEqual(StatsCard.allCases.count, 15)
-        XCTAssertEqual(StatsCard.allCases.filter(\.isPremium), [.workouts, .compare, .money, .sleep])
+        XCTAssertEqual(StatsCard.allCases.filter(\.isPremium), [.compare, .money, .sleep])
+        XCTAssertFalse(StatsCard.workouts.isPremium, "Training & weather is free (user, 16 Dec 2026)")
         XCTAssertFalse(StatsCard.caffeineLeft.isPremium, "the caffeine curve stays free")
     }
 

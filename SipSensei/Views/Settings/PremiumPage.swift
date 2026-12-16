@@ -10,7 +10,6 @@ struct PremiumPage: View {
 
     /// Only what's built: Apple doesn't allow selling features that don't exist yet (guideline 2.3.1).
     private let included: [(symbol: String, text: LocalizedStringResource)] = [
-        ("figure.run", "Training & weather: how workouts and heat change what you drink"),
         ("arrow.left.arrow.right", "Compare: this period against the one before, with nutrients"),
         ("banknote", "Money: prices on drinks, what you spend and save"),
         ("bed.double.fill", "Sleep & drinking: your nights next to caffeine and alcohol"),

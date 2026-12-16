@@ -101,7 +101,8 @@ final class SettingsAdditionsTests: XCTestCase {
         XCTAssertEqual(lines[2], "2026-11-06,08:05,Espresso,Coffee,40,80,0,3.80")
     }
 
-    func testCSVExportIsUnlockedForNow() {
-        XCTAssertTrue(PremiumAccess.isUnlocked(.csvExport), "unlocked during development; lock it in PremiumAccess")
+    func testPremiumIsUnlockedWhileNotOnSale() {
+        XCTAssertFalse(PremiumAccess.onSale, "turn on only after block 3 (docs/roadmap/Roadmap.md)")
+        XCTAssertTrue(PremiumAccess.isUnlocked(.stats))
     }
 }

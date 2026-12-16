@@ -31,7 +31,7 @@ The paid Apple developer account (about CHF 99 a year) is bought only once the p
 - **Premium:** one-time CHF 4.90 (USD/EUR 4.99), Family Sharing on. **Not a subscription**, and every place that offers it says so.
 - **Trial:** 14 days, as a free non-consumable. When it ends nothing is deleted: prices stay saved but hidden, locked cards show a blurred preview.
 - **Premium contents:**
-  - Stats cards Training & weather, Compare, Money (with prices on drinks) and Sleep, and the trend on Habits;
+  - Stats cards Compare, Money (with prices on drinks) and Sleep, and the trend on Habits (Training & weather is free, user 16 Dec);
   - browsing past weeks and months, and the year view (block 3);
   - supporter cosmetics (block 4).
 - **Free again:** the CSV export (it's your own data).

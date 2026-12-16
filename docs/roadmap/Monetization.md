@@ -103,7 +103,7 @@ Health data rule: HealthKit data may never be used for advertising or sold, so a
 - History, the current Stats (week and month), the CSV export.
 
 **Premium (updated 16 Dec 2026; the full plan is in [Roadmap.md](Roadmap.md)):**
-- **Stats cards:** Training & weather, Compare, Money (with prices on drinks) and Sleep, plus the trend on Habits.
+- **Stats cards:** Compare, Money (with prices on drinks) and Sleep, plus the trend on Habits. Training & weather is free.
 - **Past periods:** browsing earlier weeks and months, and a year view.
 - **Supporter cosmetics:** extra palettes, app icons, drop accessories, Today backgrounds, the Golden Dragon.
 - **Free again:** the CSV export. Earned rewards (zodiac backgrounds, belt icons, the easter egg) stay free.

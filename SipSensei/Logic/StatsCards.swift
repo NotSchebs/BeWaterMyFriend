@@ -5,15 +5,15 @@ import Foundation
 enum StatsCard: String, CaseIterable, Identifiable {
     // The overhaul (11 Nov 2026): 12 cards, at most 15. Kept raw values got new
     // titles: timeOfDay = Routine, caffeineLeft = Caffeine today, workouts = Training & weather.
-    case daily, weekday, drinkTypes, caffeine, alcohol, habits, timeOfDay, caffeineLeft
-    // Premium: marked with a lock, unlocked through `PremiumAccess`.
-    case workouts, compare, money, sleep
+    case daily, weekday, drinkTypes, caffeine, alcohol, habits, timeOfDay, caffeineLeft, workouts
+    // Premium: marked with a lock, unlocked through `PremiumAccess`. Training & weather is free (16 Dec 2026).
+    case compare, money, sleep
 
     var id: String { rawValue }
 
     var isPremium: Bool {
         switch self {
-        case .workouts, .compare, .money, .sleep: true
+        case .compare, .money, .sleep: true
         default: false
         }
     }
