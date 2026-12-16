@@ -52,8 +52,28 @@ nonisolated struct DrinkPalette: Codable, Hashable, Identifiable, Sendable {
         "#0182D8", "#785B3C", "#7A988F", "#DC9E56", "#DA5F57", "#BAD440",
         "#B8D3FF", "#17CEC5", "#FFD2A1", "#7D2F67", "#8F66A6",
     ])
+    // Premium (block 4, 16 Dec 2026), same search and bar as Forest: colour blind ≥ 8.2,
+    // normal vision ≥ 15.1, checked against the light and dark surfaces. Gold's beer is salmon
+    // and its energy lime: with more golds it falls below the colour-blind bar.
+    static let sakura = DrinkPalette(id: "sakura", name: String(localized: "Sakura"), hex: [
+        "#56A8FF", "#896A4F", "#96A446", "#FE9089", "#EF4786", "#A9D909",
+        "#F5CCFE", "#77CAC1", "#EDCE8E", "#9B3165", "#B483C0",
+    ])
+    static let torii = DrinkPalette(id: "torii", name: String(localized: "Torii"), hex: [
+        "#4873A0", "#45510D", "#8C8763", "#F08B25", "#EB3B1A", "#F6C905",
+        "#E8D4C6", "#0EAABE", "#97BF82", "#B0003A", "#43416A",
+    ])
+    static let gold = DrinkPalette(id: "gold", name: String(localized: "Gold"), hex: [
+        "#2D7FC8", "#58380C", "#8B9C29", "#E8AD08", "#BF502B", "#B8E84A",
+        "#DDCDBD", "#1EB0AF", "#FF8275", "#951543", "#8B5894",
+    ])
     /// Clear Sight first: the default since 6 Nov 2026 (Classic fails for colour blindness).
-    static let presets = [clearSight, dojo, steps, garden, forest, waterfall]
+    static let presets = [clearSight, dojo, steps, garden, forest, waterfall, sakura, torii, gold]
+    /// Locked in the palette list without Premium (PaletteSettingsView).
+    /// shortcut: a Premium palette chosen during the trial stays active after it ends (this file is shared
+    /// with the widget and can't see PremiumAccess); fall back in PaletteStore if that ever matters.
+    static let premiumIDs: Set<String> = [sakura.id, torii.id, gold.id]
+    var isPremium: Bool { Self.premiumIDs.contains(id) }
     /// For new installs. Older installs keep Classic (`FirstLaunch`).
     static let standard = clearSight
 
@@ -68,6 +88,9 @@ nonisolated struct DrinkPalette: Codable, Hashable, Identifiable, Sendable {
         case Self.garden.id: String(localized: "Soft, natural tones")
         case Self.forest.id: String(localized: "Moss, bark and berries")
         case Self.waterfall.id: String(localized: "Blues, mist and stone")
+        case Self.sakura.id: String(localized: "Cherry blossom and spring")
+        case Self.torii.id: String(localized: "Shrine red, gold and ink")
+        case Self.gold.id: String(localized: "Amber, bronze and honey")
         default: String(localized: "Your palette")
         }
     }

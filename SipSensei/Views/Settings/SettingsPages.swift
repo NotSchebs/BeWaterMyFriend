@@ -449,8 +449,6 @@ struct DataHealthSettingsPage: View {
 struct AppearanceSettingsPage: View {
     @AppStorage(SettingsKey.appearance) private var appearanceRaw = Appearance.system.rawValue
     @AppStorage(SettingsKey.hapticsEnabled) private var hapticsEnabled = true
-    @AppStorage(SettingsKey.dropCup) private var dropCup = false
-
     var body: some View {
         SettingsPage("Appearance") {
             Section {
@@ -474,24 +472,7 @@ struct AppearanceSettingsPage: View {
                 Text("Small vibrations when you log a drink, earn a belt or arrange tiles.")
             }
 
-            // The ninja drop's look; app icons and Premium extras join here later (block 4).
-            Section {
-                if PremiumAccess.isUnlocked(.cup) {
-                    Toggle(isOn: $dropCup) {
-                        Label("Coffee cup", systemImage: "cup.and.saucer.fill")
-                    }
-                    .accessibilityIdentifier("cupToggle")
-                } else {
-                    Label("Coffee cup", systemImage: "lock.fill")
-                        .foregroundStyle(.secondary)
-                }
-            } header: {
-                Text("The drop")
-            } footer: {
-                Text(PremiumAccess.isUnlocked(.cup)
-                     ? "The drop holds a coffee cup on Today. A thank-you for your tip."
-                     : "A thank-you for any tip, in Settings › About › Tip jar.")
-            }
+            LooksSections()
         }
     }
 }

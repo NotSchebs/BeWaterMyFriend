@@ -28,6 +28,7 @@ struct ContentView: View {
                 SettingsView()
             }
         }
+        .modifier(CosmeticsReader())
         // Links: bewatermyfriend://new and bewatermyfriend://scan (same path as the reminder buttons).
         .onOpenURL { url in
             switch url.host() {

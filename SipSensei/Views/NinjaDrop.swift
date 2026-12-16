@@ -20,9 +20,11 @@ struct NinjaDrop: View {
     /// A face for the Stats cards' poses; `.auto` follows the mood and progress.
     var face: Face = .auto
 
-    /// The tip's thank-you (16 Dec 2026): an arm on the left holding a coffee cup.
-    /// Switched on in Settings › Appearance; never on the strong pose, which needs both arms.
-    var cup: Bool = false
+    /// What it wears (block 4, 16 Dec 2026; the cup since 0.5), already checked against unlocks.
+    /// The hand item is held by an arm on the left; never on the strong pose, which needs both arms.
+    var look = DropLook()
+
+    private var holding: HandItem { mood == .strong ? .none : look.hand }
 
     enum Face { case auto, asleep, worried, proud }
 
@@ -41,12 +43,16 @@ struct NinjaDrop: View {
             ZStack {
                 if jittering { speedLines(w: w, h: h) }
                 if mood == .strong { arms(w: w, h: h) }
-                else if cup { cupArm(w: w, h: h) }
+                else if holding != .none { handArm(holding, w: w, h: h) }
                 tails(w: w, h: h)
+                if look.suit { Nunchaku().frame(width: w * 0.42, height: h * 0.5).position(x: w * 1.02, y: h * 0.8) }
 
-                DropShape().fill(Dojo.card)
+                DropShape().fill(look.suit ? DropOutfit.suitYellow : Dojo.card)
                 fill(w: w, h: h)
                     .clipShape(DropShape())
+                if look.suit { DropOutfit.suitStripes(w: w, h: h).clipShape(DropShape()) }
+                // Under the outline, so the band sits on the body like cloth.
+                if look.plate { DropOutfit.plate(w: w, h: h) }
                 DropShape().stroke(Dojo.ink, lineWidth: max(w * 0.045, 1.5))
 
                 if mood == .tipsy || mood == .drunk {
@@ -75,6 +81,7 @@ struct NinjaDrop: View {
                 .offset(y: h * 0.12)
 
                 if mood == .charged { sparks(w: w, h: h) }
+                if look.hat { DropOutfit.strawHat(w: w, h: h) }
                 if prestige > 0 { PrestigeStamp(level: prestige).frame(width: w * 0.28, height: w * 0.28).offset(x: w * 0.2, y: -h * 0.4) }
             }
             .frame(width: w, height: h)
@@ -154,7 +161,7 @@ struct NinjaDrop: View {
         case .tipsy: .sleepy
         case .drunk: .dizzy
         // Happy with a full goal, and with the coffee cup (user, 16 Dec 2026).
-        default: progress >= 1 || (cup && mood != .strong) ? .happy : .focused
+        default: progress >= 1 || holding != .none ? .happy : .focused
         }
     }
 
@@ -212,8 +219,8 @@ struct NinjaDrop: View {
         }
     }
 
-    /// One arm out to the left (the tails are on the right) with a mug and two wisps of steam.
-    private func cupArm(w: Double, h: Double) -> some View {
+    /// One arm out to the left (the tails are on the right) holding the cup, the orb or the stick.
+    private func handArm(_ item: HandItem, w: Double, h: Double) -> some View {
         // Drawn as a line from the body to the hand, so the hand always sits at the arm's end.
         let shoulder = CGPoint(x: w * 0.12, y: h * 0.7)
         let hand = CGPoint(x: -w * 0.12, y: h * 0.56)
@@ -221,9 +228,20 @@ struct NinjaDrop: View {
         return ZStack {
             arm.stroke(Dojo.ink, style: StrokeStyle(lineWidth: w * 0.14 + 2.4, lineCap: .round))
             arm.stroke(Dojo.water, style: StrokeStyle(lineWidth: w * 0.14, lineCap: .round))
-            CoffeeCup(steaming: animate)
-                .frame(width: w * 0.46, height: w * 0.46)
-                .position(x: -w * 0.3, y: h * 0.47)
+            switch item {
+            case .cup:
+                CoffeeCup(steaming: animate)
+                    .frame(width: w * 0.46, height: w * 0.46)
+                    .position(x: -w * 0.3, y: h * 0.47)
+            case .orb:
+                StarOrb().frame(width: w * 0.36, height: w * 0.36).position(x: -w * 0.2, y: h * 0.44)
+            case .stick:
+                BambooStick().frame(width: w * 0.12, height: h * 0.9)
+                    .rotationEffect(.degrees(-12))
+                    .position(x: -w * 0.14, y: h * 0.5)
+            case .none:
+                EmptyView()
+            }
             Circle().fill(Dojo.water)
                 .overlay(Circle().stroke(Dojo.ink, lineWidth: 1.2))
                 .frame(width: w * 0.17, height: w * 0.17)
@@ -434,6 +452,141 @@ struct CoffeeCup: View {
                 }
             }
             .frame(width: s, height: s)
+        }
+    }
+}
+
+/// Block 4 looks (16 Dec 2026). Homages without names or logos: a straw hat with a red band,
+/// a forehead plate with our own drop mark, an orange orb with red stars, a yellow suit.
+enum DropOutfit {
+    static let suitYellow = Color(red: 0.98, green: 0.80, blue: 0.13)
+    private static let straw = Color(red: 0.91, green: 0.77, blue: 0.42)
+    private static let red = Color(red: 0.78, green: 0.17, blue: 0.15)
+
+    static func strawHat(w: Double, h: Double) -> some View {
+        let line = max(w * 0.035, 1.2)
+        return ZStack {
+            Ellipse().fill(straw).overlay(Ellipse().stroke(Dojo.ink, lineWidth: line))
+                .frame(width: w * 1.08, height: h * 0.13)
+                .position(x: w * 0.5, y: h * 0.27)
+            UnevenRoundedRectangle(topLeadingRadius: w * 0.3, bottomLeadingRadius: w * 0.04,
+                                   bottomTrailingRadius: w * 0.04, topTrailingRadius: w * 0.3)
+                .fill(straw)
+                .overlay(alignment: .bottom) { Rectangle().fill(red).frame(height: h * 0.055).padding(.bottom, h * 0.012) }
+                .clipShape(UnevenRoundedRectangle(topLeadingRadius: w * 0.3, bottomLeadingRadius: w * 0.04,
+                                                  bottomTrailingRadius: w * 0.04, topTrailingRadius: w * 0.3))
+                .overlay(UnevenRoundedRectangle(topLeadingRadius: w * 0.3, bottomLeadingRadius: w * 0.04,
+                                                bottomTrailingRadius: w * 0.04, topTrailingRadius: w * 0.3)
+                    .stroke(Dojo.ink, lineWidth: line))
+                // Tall enough to cover the drop's tip.
+                .frame(width: w * 0.6, height: h * 0.27)
+                .position(x: w * 0.5, y: h * 0.125)
+        }
+        .frame(width: w, height: h)
+    }
+
+    /// A second band higher up: red cloth (the dropped scarf's look), a metal plate with our
+    /// drop mark, and two ends hanging on the left (option C of four, user 16 Dec 2026).
+    static func plate(w: Double, h: Double, cloth: Color = clothRed, metal: Bool = true, tails: Bool = true) -> some View {
+        let line = max(w * 0.03, 1)
+        return ZStack {
+            if tails {
+                // Two cloth ends hanging on the left (the mask's tails are on the right).
+                ForEach(0..<2) { i in
+                    Capsule().fill(cloth).overlay(Capsule().stroke(Dojo.ink, lineWidth: line))
+                        .frame(width: w * 0.12, height: h * (i == 0 ? 0.26 : 0.2))
+                        .rotationEffect(.degrees(i == 0 ? 28 : 52), anchor: .top)
+                        .position(x: w * 0.12, y: h * (0.44 + (i == 0 ? 0.13 : 0.1)))
+                }
+            }
+            Rectangle().fill(cloth)
+                .frame(width: w, height: h * 0.075)
+                .position(x: w * 0.5, y: h * 0.44)
+                .mask(DropShape())
+            if metal {
+                RoundedRectangle(cornerRadius: w * 0.04)
+                    .fill(LinearGradient(colors: [Color(white: 0.9), Color(white: 0.65)], startPoint: .top, endPoint: .bottom))
+                    .overlay(RoundedRectangle(cornerRadius: w * 0.04).stroke(Dojo.ink, lineWidth: max(w * 0.025, 1)))
+                    .overlay(DropShape().stroke(Color(white: 0.35), lineWidth: max(w * 0.02, 0.8)).frame(width: w * 0.08, height: h * 0.075))
+                    .frame(width: w * 0.36, height: h * 0.11)
+                    .position(x: w * 0.5, y: h * 0.44)
+            } else {
+                // A knot instead of the plate.
+                Circle().fill(cloth).overlay(Circle().stroke(Dojo.ink, lineWidth: line))
+                    .frame(width: w * 0.13, height: w * 0.13)
+                    .position(x: w * 0.2, y: h * 0.44)
+            }
+        }
+        .frame(width: w, height: h)
+    }
+
+    static let clothRed = Color(red: 0.78, green: 0.17, blue: 0.15)
+
+    /// Yellow side panels with a black stripe each, over the water, so the suit shows at any fill.
+    static func suitStripes(w: Double, h: Double) -> some View {
+        ZStack {
+            ForEach([0.09, 0.91], id: \.self) { x in
+                Rectangle().fill(suitYellow).frame(width: w * 0.22, height: h).position(x: w * x, y: h * 0.62)
+                Rectangle().fill(Color.black).frame(width: w * 0.07, height: h).position(x: w * (x < 0.5 ? x + 0.04 : x - 0.04), y: h * 0.62)
+            }
+        }
+        .frame(width: w, height: h)
+    }
+}
+
+/// An orange orb with four red stars, held in the hand.
+struct StarOrb: View {
+    var body: some View {
+        GeometryReader { geo in
+            let s = geo.size.width
+            ZStack {
+                Circle().fill(RadialGradient(colors: [Color(red: 1, green: 0.8, blue: 0.35), Color(red: 0.95, green: 0.5, blue: 0.08)],
+                                             center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: s * 0.6))
+                ForEach(0..<4) { i in
+                    Image(systemName: "star.fill")
+                        .font(.system(size: s * 0.2))
+                        .foregroundStyle(Color(red: 0.8, green: 0.1, blue: 0.08))
+                        .offset(x: [-0.13, 0.13, -0.13, 0.13][i] * s, y: [-0.12, -0.12, 0.13, 0.13][i] * s)
+                }
+                Circle().fill(Color.white.opacity(0.7)).frame(width: s * 0.14, height: s * 0.1).offset(x: -s * 0.2, y: -s * 0.25)
+                Circle().stroke(Dojo.ink, lineWidth: max(s * 0.06, 1))
+            }
+            .frame(width: s, height: s)
+        }
+    }
+}
+
+/// A green bamboo stick with joints.
+struct BambooStick: View {
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            ZStack {
+                Capsule().fill(LinearGradient(colors: [Color(red: 0.55, green: 0.75, blue: 0.3), Color(red: 0.35, green: 0.55, blue: 0.18)],
+                                              startPoint: .leading, endPoint: .trailing))
+                ForEach(1..<4) { i in
+                    Rectangle().fill(Color(red: 0.25, green: 0.4, blue: 0.12)).frame(height: max(w * 0.18, 1))
+                        .offset(y: h * (Double(i) / 4 - 0.5))
+                }
+                Capsule().stroke(Dojo.ink, lineWidth: max(w * 0.12, 1))
+            }
+        }
+    }
+}
+
+/// Two short sticks on a chain, hanging at the side (with the suit).
+struct Nunchaku: View {
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let stick = Capsule().fill(Color(red: 0.45, green: 0.27, blue: 0.12))
+                .overlay(Capsule().stroke(Dojo.ink, lineWidth: max(w * 0.05, 1)))
+            ZStack {
+                stick.frame(width: w * 0.22, height: h * 0.42).rotationEffect(.degrees(-15)).position(x: w * 0.35, y: h * 0.24)
+                Path { p in p.move(to: CGPoint(x: w * 0.4, y: h * 0.45)); p.addQuadCurve(to: CGPoint(x: w * 0.6, y: h * 0.55), control: CGPoint(x: w * 0.62, y: h * 0.42)) }
+                    .stroke(Color.gray, style: StrokeStyle(lineWidth: max(w * 0.06, 1), dash: [2, 1.5]))
+                stick.frame(width: w * 0.22, height: h * 0.42).rotationEffect(.degrees(20)).position(x: w * 0.62, y: h * 0.76)
+            }
         }
     }
 }

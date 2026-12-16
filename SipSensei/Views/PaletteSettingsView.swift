@@ -83,7 +83,23 @@ struct PaletteSettingsView: View {
         .onChange(of: scenePhase) { store.saveCustom() }
     }
 
+    @ViewBuilder
     private func paletteRow(_ palette: DrinkPalette) -> some View {
+        if palette.isPremium && !PremiumAccess.isUnlocked(.looks) {
+            VStack(alignment: .leading, spacing: 5) {
+                HStack {
+                    Text(palette.name).foregroundStyle(.secondary)
+                    Spacer()
+                    PremiumLink("Premium")
+                }
+                swatches(palette)
+            }
+        } else {
+            unlockedRow(palette)
+        }
+    }
+
+    private func unlockedRow(_ palette: DrinkPalette) -> some View {
         Button {
             store.select(palette)
         } label: {

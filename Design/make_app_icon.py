@@ -2,10 +2,23 @@
 `NinjaDrop` in Views/CompanionView.swift, on the dojo background with a red 水 seal.
 Full-bleed square; iOS applies the rounded mask itself.
 
-usage: python3 make_app_icon.py <out.svg> <folder containing make_icons.py>
+usage: python3 make_app_icon.py <out.svg> <folder containing make_icons.py> [colours.json]
+
+The optional JSON overrides colours (keys of C below) for the alternate icons
+(belt icons and the Premium dark, gold and ink icons, 16 Dec 2026): see make_icon_variants.py.
 """
+import json
 import math
 import sys
+
+C = {
+    "bg": ["#2E63BE", "#1D4590", "#0F2A5C"], "waves": "#FFFFFF", "wavesOpacity": 0.035,
+    "water": ["#6FB3F5", "#3D88E2"], "body": "#FFFFFF", "outline": "#0A1C40", "shadow": "#06152F",
+    "band": "#1F1F1F", "bandStroke": "none", "tailStroke": "none", "eyes": "#FFFFFF", "tails": ["#C9302A", "#A8241F"],
+    "seal": "#C2332B", "sealText": "#F5EFE3",
+}
+if len(sys.argv) > 3:
+    C.update(json.loads(open(sys.argv[3]).read()) if sys.argv[3].endswith(".json") else json.loads(sys.argv[3]))
 
 sys.path.insert(0, sys.argv[2])
 from make_icons import seigaiha  # the wave pattern used in the app
@@ -49,55 +62,55 @@ tail_x = MID_X + W * 0.62 - tail_w / 2
 
 def tail(angle, color):
     return (f'<rect x="{tail_x:.1f}" y="{band_y - tail_h / 2:.1f}" width="{tail_w:.1f}" height="{tail_h:.1f}" '
-            f'rx="{tail_h / 2:.1f}" fill="{color}" transform="rotate({angle} {tail_x:.1f} {band_y:.1f})"/>')
+            f'rx="{tail_h / 2:.1f}" fill="{color}" stroke="{C["tailStroke"]}" stroke-width="8" transform="rotate({angle} {tail_x:.1f} {band_y:.1f})"/>')
 
 
 def eye(cx, angle):
     return (f'<rect x="{cx - eye_w / 2:.1f}" y="{band_y - eyes_h / 2:.1f}" width="{eye_w:.1f}" height="{eyes_h:.1f}" '
-            f'rx="{eyes_h / 2:.1f}" fill="#FFFFFF" transform="rotate({angle} {cx:.1f} {band_y:.1f})"/>')
+            f'rx="{eyes_h / 2:.1f}" fill="{C["eyes"]}" transform="rotate({angle} {cx:.1f} {band_y:.1f})"/>')
 
 
 svg = f'''<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <radialGradient id="bg" cx="0.5" cy="0.32" r="0.85">
-      <stop offset="0" stop-color="#2E63BE"/>
-      <stop offset="0.6" stop-color="#1D4590"/>
-      <stop offset="1" stop-color="#0F2A5C"/>
+      <stop offset="0" stop-color="{C["bg"][0]}"/>
+      <stop offset="0.6" stop-color="{C["bg"][1]}"/>
+      <stop offset="1" stop-color="{C["bg"][2]}"/>
     </radialGradient>
     <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6FB3F5"/>
-      <stop offset="1" stop-color="#3D88E2"/>
+      <stop offset="0" stop-color="{C["water"][0]}"/>
+      <stop offset="1" stop-color="{C["water"][1]}"/>
     </linearGradient>
     <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#06152F" flood-opacity="0.45"/>
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="{C["shadow"]}" flood-opacity="0.45"/>
     </filter>
     <clipPath id="dropClip"><path d="{DROP}"/></clipPath>
   </defs>
 
   <rect width="1024" height="1024" fill="url(#bg)"/>
-  {seigaiha(1024, 1024, 120, "#FFFFFF", "none", 0.035)}
+  {seigaiha(1024, 1024, 120, C["waves"], "none", C["wavesOpacity"])}
 
   <!-- headband tails (red, like the highest Dan belt) behind the drop -->
-  {tail(18, "#C9302A")}
-  {tail(40, "#A8241F")}
+  {tail(18, C["tails"][0])}
+  {tail(40, C["tails"][1])}
 
   <!-- drop: white body, water fill with wave, ink outline -->
-  <g filter="url(#shadow)"><path d="{DROP}" fill="#FFFFFF"/></g>
+  <g filter="url(#shadow)"><path d="{DROP}" fill="{C["body"]}"/></g>
   <g clip-path="url(#dropClip)">
     <path d="{WATER}" fill="url(#water)"/>
   </g>
-  <path d="{DROP}" fill="none" stroke="#0A1C40" stroke-width="{W * 0.045:.1f}" stroke-linejoin="round"/>
+  <path d="{DROP}" fill="none" stroke="{C["outline"]}" stroke-width="{W * 0.045:.1f}" stroke-linejoin="round"/>
 
   <!-- mask band and focused eyes -->
-  <rect x="{MID_X - band_w / 2:.1f}" y="{band_y - band_h / 2:.1f}" width="{band_w:.1f}" height="{band_h:.1f}" rx="{band_h / 2:.1f}" fill="#1F1F1F"/>
+  <rect x="{MID_X - band_w / 2:.1f}" y="{band_y - band_h / 2:.1f}" width="{band_w:.1f}" height="{band_h:.1f}" rx="{band_h / 2:.1f}" fill="{C["band"]}" stroke="{C["bandStroke"]}" stroke-width="8"/>
   {eye(left_cx, 10)}
   {eye(right_cx, -10)}
 
   <!-- red seal with 水 (water) -->
   <g transform="translate(812 838)">
-    <rect x="-74" y="-74" width="148" height="148" rx="22" fill="#C2332B"/>
-    <rect x="-62" y="-62" width="124" height="124" rx="14" fill="none" stroke="#F5EFE3" stroke-width="6" opacity="0.9"/>
-    <text x="0" y="34" font-family="Hiragino Mincho ProN, Songti SC, serif" font-size="100" font-weight="600" fill="#F5EFE3" text-anchor="middle">水</text>
+    <rect x="-74" y="-74" width="148" height="148" rx="22" fill="{C["seal"]}"/>
+    <rect x="-62" y="-62" width="124" height="124" rx="14" fill="none" stroke="{C["sealText"]}" stroke-width="6" opacity="0.9"/>
+    <text x="0" y="34" font-family="Hiragino Mincho ProN, Songti SC, serif" font-size="100" font-weight="600" fill="{C["sealText"]}" text-anchor="middle">水</text>
   </g>
 </svg>'''
 

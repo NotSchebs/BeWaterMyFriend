@@ -92,6 +92,8 @@ enum Backup {
         SettingsKey.weekStart, SettingsKey.hapticsEnabled,
         SettingsKey.statsCards, SettingsKey.statsCalendarMonth, SettingsKey.habits, SettingsKey.caffeineSpeed,
         SettingsKey.bedtimeMinutes, SettingsKey.currencyCode, SettingsKey.usualWeeklySpend, SettingsKey.dropCup,
+        SettingsKey.dojoBestStreak, SettingsKey.todayBackground, SettingsKey.dropHat, SettingsKey.dropPlate,
+        SettingsKey.dropHand, SettingsKey.dropSuit,
     ]
 
     @MainActor
@@ -296,7 +298,8 @@ enum Backup {
         }
 
         // Settings: take the backup's values; progress counters only ever go up.
-        let progressKeys: Set<String> = [SettingsKey.dojoBestGoalDays, SettingsKey.dojoBelt, SettingsKey.prestigeLevel]
+        let progressKeys: Set<String> = [SettingsKey.dojoBestGoalDays, SettingsKey.dojoBelt, SettingsKey.prestigeLevel,
+                                         SettingsKey.dojoBestStreak]
         for (key, value) in file.settings where settingKeys.contains(key) && key != SettingsKey.prestigeBaseGoalDays {
             // Palettes are merged (16 Dec 2026): ones made after the backup stay, and so does the chosen one.
             if key == SettingsKey.selectedPalette, defaults.string(forKey: key) != nil { continue }

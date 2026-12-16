@@ -19,7 +19,7 @@ struct TipJarPage: View {
         List {
             Section {
                 HStack(spacing: 16) {
-                    NinjaDrop(progress: 0.8, belt: .white, mood: .calm, animated: false, cup: true)
+                    NinjaDrop(progress: 0.8, belt: .white, mood: .calm, animated: false, look: DropLook(hand: .cup))
                         .frame(width: 56, height: 72)
                         .padding(.leading, 30)
                         .accessibilityHidden(true)

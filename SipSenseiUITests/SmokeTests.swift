@@ -501,4 +501,21 @@ final class SmokeTests: XCTestCase {
         attachScreenshot("tip-jar")
         assertAlive("Premium and tip jar")
     }
+
+    /// Block 4 (16 Dec 2026): the background and app icon pickers open from Appearance.
+    func testAppearanceLooks() {
+        openSettings("settingsAppearance")
+        let backgrounds = app.buttons["backgroundPicker"].firstMatch
+        scrollTo(backgrounds)
+        backgrounds.tap()
+        XCTAssertTrue(app.staticTexts["Waves"].firstMatch.waitForExistence(timeout: 3))
+        attachScreenshot("backgrounds")
+        app.navigationBars.buttons.firstMatch.tap()
+        let icons = app.buttons["appIconPicker"].firstMatch
+        scrollTo(icons)
+        icons.tap()
+        XCTAssertTrue(app.staticTexts["SipSensei"].firstMatch.waitForExistence(timeout: 3))
+        attachScreenshot("app-icons")
+        assertAlive("Appearance looks")
+    }
 }

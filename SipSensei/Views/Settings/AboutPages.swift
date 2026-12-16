@@ -151,6 +151,12 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("0.7", [
+            "New looks in Settings › Appearance. Streaks unlock 12 zodiac backgrounds, from the rat at 3 days to the dragon at a year, and they stay once earned.",
+            "Each belt you reach unlocks an app icon in its colour.",
+            "Premium looks for later: straw hat, forehead plate, orb, bamboo stick, Sakura and Golden Dragon backgrounds, three palettes and three app icons. Free for now.",
+            "Something hidden waits for the most loyal ninjas.",
+        ]),
         ("0.6", [
             "Stats: go back to earlier weeks and months with ‹ ›, all the way to your first drink.",
             "Stats has a Year view: one bar per month, compared with last year.",

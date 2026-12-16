@@ -9,6 +9,8 @@ struct TodayView: View {
     @Query(sort: [SortDescriptor(\DrinkPreset.sortOrder), SortDescriptor(\DrinkPreset.name)])
     private var presets: [DrinkPreset]
     @AppStorage(SettingsKey.dojoArchive) private var archiveData = Data()
+    @AppStorage(SettingsKey.dojoBestStreak) private var bestStreak = 0
+    @Environment(\.todayBackground) private var todayBackground
 
     init() {
         // A bit more than the live days, so a gap before the archive catches up is covered.
@@ -152,7 +154,7 @@ struct TodayView: View {
             .listRowBackground(
                 ZStack {
                     Dojo.card
-                    SeigaihaPattern().opacity(0.05)
+                    TodayBackgroundView(background: todayBackground)
                 }
             )
 
@@ -229,6 +231,10 @@ struct TodayView: View {
         }
         .onChange(of: stats.goalDays, initial: true) { _, newValue in
             updateRank(goalDays: newValue)
+        }
+        // Zodiac backgrounds unlock by best streak; remembered, so a broken streak keeps them.
+        .onChange(of: stats.bestStreak, initial: true) { _, best in
+            if best > bestStreak { bestStreak = best }
         }
         // Once a day (and on first launch), move finished days into the archive.
         // Also when the archive was cleared to be counted again.

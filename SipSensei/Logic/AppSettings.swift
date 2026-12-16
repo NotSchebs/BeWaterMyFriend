@@ -80,6 +80,15 @@ enum SettingsKey {
     static let premiumTestStore = "premiumTestStore"
     /// Cosmetic: the drop holds a coffee cup on Today (the tip's thank-you, 16 Dec 2026).
     static let dropCup = "dropCup"
+    /// Block 4 (16 Dec 2026): best goal-day streak ever (only goes up; unlocks the zodiac backgrounds).
+    static let dojoBestStreak = "dojoBestStreak"
+    /// Today's background (`TodayBackground.stored`) and the drop's look (Settings › Appearance).
+    static let todayBackground = "todayBackground"
+    static let dropHat = "dropHat"
+    static let dropPlate = "dropPlate"
+    /// `HandItem` other than the cup (the cup keeps its own `dropCup` switch from 0.5).
+    static let dropHand = "dropHand"
+    static let dropSuit = "dropSuit"
 }
 
 /// Runs once per install, before anything else reads the settings: tells a

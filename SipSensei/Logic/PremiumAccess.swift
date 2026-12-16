@@ -9,9 +9,11 @@ enum PremiumAccess {
         case stats
         /// The coffee cup, the thank-you for any tip.
         case cup
+        /// Supporter looks: palettes, app icons, the drop's accessories, backgrounds (block 4).
+        case looks
     }
 
-    /// Off until Premium goes on sale (after block 3 of docs/roadmap/Roadmap.md). While off,
+    /// Off until Premium goes on sale (with the Stats widget, after block 3 of docs/roadmap/Roadmap.md). While off,
     /// everything is unlocked and no store is contacted, so builds installed from the Mac keep working.
     static let onSale = false
 
@@ -29,7 +31,7 @@ enum PremiumAccess {
         guard enforced else { return true }
         let entitlements = PurchaseStore.shared.entitlements
         switch feature {
-        case .stats: return entitlements.hasPremium
+        case .stats, .looks: return entitlements.hasPremium
         case .cup: return entitlements.hasCup
         }
     }
