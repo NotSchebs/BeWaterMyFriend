@@ -132,13 +132,15 @@ struct StatsCardTitle: View {
     }
 }
 
-/// Marks a Premium card. Nothing is locked while `PremiumAccess` is unlocked.
+/// Marks something Premium while it's locked; gone once Premium is unlocked.
 struct PremiumLock: View {
     var body: some View {
-        Image(systemName: "lock.fill")
-            .font(.caption2)
-            .foregroundStyle(.secondary)
-            .accessibilityLabel("Premium")
+        if !PremiumAccess.isUnlocked(.stats) {
+            Image(systemName: "lock.fill")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel("Premium")
+        }
     }
 }
 
@@ -263,9 +265,8 @@ private struct HabitsCard: View {
                 if PremiumAccess.isUnlocked(.stats) {
                     trend
                 } else {
-                    Label("Premium: how your habits change over 8 weeks", systemImage: "lock.fill")
+                    PremiumLink("Premium: how your habits change over 8 weeks")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
             }
         }
@@ -802,12 +803,6 @@ struct SharedCardSheet: View {
                     .shadow(radius: 6)
                     .padding()
                     .accessibilityLabel(Text(shared.title))
-                HStack(spacing: 4) {
-                    PremiumLock()
-                    Text("Premium later. Free while testing.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
             }
             .navigationTitle("Share card")
             .navigationBarTitleDisplayMode(.inline)

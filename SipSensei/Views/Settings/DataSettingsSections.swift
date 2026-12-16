@@ -14,8 +14,6 @@ struct CSVExportSection: View {
     @State private var showExporter = false
     @State private var message: String?
 
-    private var unlocked: Bool { PremiumAccess.isUnlocked(.csvExport) }
-
     var body: some View {
         Section {
             Button {
@@ -24,19 +22,14 @@ struct CSVExportSection: View {
                 document = CSVDocument(text: DrinkCSV.make(entries: entries))
                 showExporter = true
             } label: {
-                HStack {
-                    Label("Export drinks (CSV)", systemImage: "tablecells")
-                    Spacer()
-                    PremiumLock()
-                }
+                Label("Export drinks (CSV)", systemImage: "tablecells")
             }
-            .disabled(!unlocked)
             .accessibilityIdentifier("exportCSV")
             if let message {
                 Text(message).font(.footnote).foregroundStyle(.secondary)
             }
         } footer: {
-            Text("Premium. Every drink with date, time, type, amount, caffeine and alcohol, for a spreadsheet.")
+            Text("Every drink with date, time, type, amount, caffeine and alcohol, for a spreadsheet.")
         }
         .fileExporter(isPresented: $showExporter, document: document, contentType: .commaSeparatedText,
                       defaultFilename: DrinkCSV.fileName()) { result in

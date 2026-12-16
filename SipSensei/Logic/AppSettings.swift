@@ -76,6 +76,8 @@ enum SettingsKey {
     static let hapticsEnabled = "hapticsEnabled"
     /// `FirstLaunch` has looked at this install.
     static let firstLaunchChecked = "firstLaunchChecked"
+    /// Debug builds only: lock Premium and buy from SipSensei.storekit (16 Dec 2026).
+    static let premiumTestStore = "premiumTestStore"
 }
 
 /// Runs once per install, before anything else reads the settings: tells a

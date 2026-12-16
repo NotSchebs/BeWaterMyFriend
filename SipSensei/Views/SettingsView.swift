@@ -4,12 +4,20 @@ import SwiftUI
 struct SettingsView: View {
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.remindersEnabled) private var remindersEnabled = false
+    @AppStorage(SettingsKey.premiumTestStore) private var premiumTestStore = false
 
     /// A short list like the iPhone's Settings app; each row opens its own
     /// screen (Views/Settings/SettingsPages.swift).
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    NavigationLink { PremiumPage() } label: {
+                        SettingsRow("Premium", symbol: "star.fill", color: .orange)
+                    }
+                    .accessibilityIdentifier("settingsPremium")
+                }
+
                 Section {
                     NavigationLink { GoalSettingsPage() } label: {
                         SettingsRow("Goal", symbol: "target", color: .blue, value: Format.volume(goalML))
@@ -61,6 +69,9 @@ struct SettingsView: View {
                     } label: {
                         SettingsRow("Dojo test mode", symbol: "hammer.fill", color: .orange)
                     }
+                    Toggle("Premium: test store", isOn: $premiumTestStore)
+                } footer: {
+                    Text("Locks Premium and buys from SipSensei.storekit. Run from Xcode with that file chosen in the scheme (Run › Options › StoreKit Configuration). Reopen a screen after switching.")
                 }
                 #endif
             }

@@ -99,6 +99,11 @@ struct ContentView: View {
         // Background work (Health, goal, reminders): see BackgroundJobs. Skipped in UI tests.
         .task(id: scenePhase) {
             guard scenePhase == .active, !AppEnvironment.isUITest else { return }
+            // Purchases made elsewhere, refunds and the trial's days left (only once Premium is real).
+            if PremiumAccess.enforced {
+                PurchaseStore.shared.start()
+                await PurchaseStore.shared.refresh()
+            }
             await BackgroundJobs.whileActive(context: context)
         }
         .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in

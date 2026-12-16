@@ -229,7 +229,11 @@ struct StatsSettingsPage: View {
                 if on { Task { await HealthReader.shared.requestSleepAccess() } }
             }
 
-            if PremiumAccess.isUnlocked(.stats) {
+            if !PremiumAccess.isUnlocked(.stats) {
+                Section {
+                    PremiumLink("Money: prices on drinks and what you spend")
+                }
+            } else {
                 Section {
                     Picker("Currency", selection: $currency) {
                         ForEach(Array(Set(["CHF", "EUR", "USD", "GBP", currency])).sorted(), id: \.self) { code in

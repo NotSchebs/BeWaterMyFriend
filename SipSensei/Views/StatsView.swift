@@ -330,11 +330,7 @@ struct StatsView: View {
     @ViewBuilder
     private func cardContent(_ card: StatsCard, data: StatsCardData, spot: StatsCompanion.Spot?) -> some View {
         let calendar = data.calendar
-        if card.isPremium && !PremiumAccess.isUnlocked(.stats) {
-            Label("Part of Premium", systemImage: "lock.fill")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        } else {
+        Group {
             switch card {
             case .daily:
                 dailyChart(data, spot: spot, calendar: calendar)
@@ -391,6 +387,7 @@ struct StatsView: View {
                 StatsCardViews.content(card, data: data)
             }
         }
+        .premiumPreview(card.isPremium)
     }
 
     /// Edit mode: the real card, jiggling, with − to hide; the list's own handle drags it.

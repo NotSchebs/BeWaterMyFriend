@@ -151,7 +151,9 @@ struct DrinkEditorView: View {
                         }
                     }
                     // Premium money tracker (11 Nov 2026); water never needs a price.
-                    if PremiumAccess.isUnlocked(.stats) && ![.water, .sparklingWater].contains(draft.category) {
+                    if !PremiumAccess.isUnlocked(.stats) && ![.water, .sparklingWater].contains(draft.category) {
+                        PremiumLink("Price (Premium)")
+                    } else if ![.water, .sparklingWater].contains(draft.category) {
                         LabeledContent("Price") {
                             TextField("Optional", value: Binding(get: { draft.price }, set: { draft.price = $0.map { max($0, 0) } }),
                                       format: .currency(code: currency))
