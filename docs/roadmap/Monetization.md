@@ -100,15 +100,14 @@ Health data rule: HealthKit data may never be used for advertising or sold, so a
 - goals (manual and suggested), per-day goals, pace notes (safety is never paid);
 - reminders, Apple Health, backups (manual and automatic);
 - the ninja drop, belts, Dan ranks, prestige, day replay;
-- History, the current Stats (week and month), all four languages.
+- History, the current Stats (week and month), the CSV export.
 
-**Premium (new things only, nothing taken away):**
-- **Extended stats:** year view, long-term trends, comparing months, CSV export.
-- **Habits:** what you drink when, on which weekdays, and how that changes over time.
-- **Money stats:** estimated money spent on drinks other than water, and what you saved compared with other weeks. Needs a price per preset, which is a stored field, so **database version 3** (with a migration test).
-- **Extra widgets:** a stats widget, a habit widget, extra drop styles.
-- **Supporter cosmetics:** a few extra palettes and app icons.
-
+**Premium (updated 16 Dec 2026; the full plan is in [Roadmap.md](Roadmap.md)):**
+- **Stats cards:** Training & weather, Compare, Money (with prices on drinks) and Sleep, plus the trend on Habits.
+- **Past periods:** browsing earlier weeks and months, and a year view.
+- **Supporter cosmetics:** extra palettes, app icons, drop accessories, Today backgrounds, the Golden Dragon.
+- **Free again:** the CSV export. Earned rewards (zodiac backgrounds, belt icons, the easter egg) stay free.
+- Tips (CHF 1, 3, 5): the first tip unlocks one thank-you item.
 ---
 
 ## 5. What we'd need to set up
