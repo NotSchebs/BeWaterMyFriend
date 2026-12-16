@@ -151,6 +151,10 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("0.4", [
+            "Importing a backup keeps the palettes you made since, and the one you're using.",
+            "Damaged backups are refused before anything changes, and a backup from a newer version asks you to update first.",
+        ]),
         ("0.3", [
             "Typical alcohol values for beer, wine and spirits.",
             "Pick a classic cocktail to fill in its glass and alcohol, or a mocktail. Estimates.",
