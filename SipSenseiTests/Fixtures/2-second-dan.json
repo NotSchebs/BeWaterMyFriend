@@ -1,0 +1,708 @@
+{
+  "drinks" : [
+    {
+      "category" : "water",
+      "healthSyncID" : "419785E2-8995-4A4D-A642-D895F8B2726F",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-25T08:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "D0048C9B-F2AD-4A77-AB9E-0EF04F44DB98",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-25T12:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "CF0C8A56-C9E6-4FB0-A614-2D6ED9C45C48",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-25T15:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "830F6670-1AFE-4FDA-84DC-FA1814EB77D1",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-25T18:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "B967E85F-084E-4530-B27E-60B3140F7B0C",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-24T07:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "AE9480E4-3359-4744-BA6D-59492E34CE7F",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-24T11:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "F84AF50A-A3D1-4BBB-8C61-8AF5E269A1FF",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-24T14:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "01EE25CC-5C89-4378-B621-DCCAD2DC9F21",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-24T17:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "AE9E7BBC-7A83-4B2C-9C75-3E4275F43A3C",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-23T07:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "CDC17906-CB9B-4792-B3F0-A66A094B20A2",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-23T11:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "032C800E-0C96-4149-BE0C-126E1FFDEA7D",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-23T14:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "A36CD994-929B-4E54-BDAE-9184164A6143",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-23T17:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "54C25FE4-81E9-407B-A0C4-29826E381293",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-22T07:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "D73B416D-B83F-4A86-946B-F94FAEE5B109",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-22T11:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "C8AFF9C1-3C7C-4453-87B8-63E850FC4BA5",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-22T14:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "F8F7DBCE-71EE-4615-ACBD-555DF2C9D725",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-22T17:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "0C6001B3-66B8-4394-A906-90C66AA80140",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-21T07:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "606151B2-0927-4080-A831-5E9AA6308C3C",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-21T11:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "13846AC0-768A-4073-A66C-D4AD6163A780",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-21T14:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "EECB02AC-A3F0-4543-B521-39B3B027623E",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-21T17:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "9ADBC75A-B281-4828-BE6B-77FB73E4D9A7",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-20T07:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "BD0C15F0-88E0-4C73-B79E-C4E79EBD2933",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-20T11:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "E59D72F8-5C60-41E0-9DE7-605A98FC77FE",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-20T14:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "ECABD1BF-5BBE-419E-917D-DBFD3CABCD66",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-20T17:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "6B7F50BA-7436-4A93-9590-2622A8440D4F",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-19T07:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "2B49CB82-0860-4427-A01A-8554ED54270F",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-19T11:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "F33DA9AA-42AD-4E1E-98E8-030A6AE70CA8",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-19T14:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "CD847F39-9C6E-47BC-AB73-5D133999ABE4",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-19T17:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "516DC97D-0748-4E8A-AF72-3247B34D2E27",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-18T07:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "51437201-AB1A-486C-84EE-ADA036C80631",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-18T11:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "9E2CEC3A-5DF9-421A-8CB5-A83ABDA76B70",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-18T14:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "1ACC933B-2B4D-4302-AB98-8058FA413DB3",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-18T17:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "E5ACEA4F-B003-4782-BBFB-1E553BEEE7A5",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-17T07:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "D1BA7F7B-A61C-4C66-9964-AC52453E19CD",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-17T11:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "683CB4D3-8578-4C99-B385-2EA304DB644B",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-17T14:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "249DBC23-6E31-4C26-AD89-D6796C0C5AE0",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-17T17:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "86282283-1721-42D8-A3C1-5BCF20ADED62",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-16T07:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "4DA2DE60-6239-4474-9A56-DD9CB3FD3C72",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-16T11:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "2A0C4594-2897-4C66-82D6-DCD17838A8CD",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-16T14:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "0B12CEBA-A322-4EEA-B426-4418B611FEDB",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-16T17:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "6ECA53BD-D318-4C22-8543-00B40AE14BE7",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-15T07:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "F8A4A27A-E248-4801-9149-5F8375A8001D",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-15T11:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "C6DDA0D1-C192-4507-A004-C692BE6FAE40",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-15T14:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "E1841230-0C65-4F80-B66F-69A59C068D8B",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-15T17:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "5FF4424D-EA33-4D6B-88EF-FF149111C43D",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-14T07:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "5243B56B-9A7C-4EC9-8742-ADC8D19D7116",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-14T11:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "18E3AC53-9AB4-467D-90B5-C699250C0192",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-14T14:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "CA13592C-D421-43C2-9F79-339A0E18FF8D",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-14T17:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "46A84768-3FE5-4DBB-877A-38668F01643C",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-13T07:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "E2EE0AEF-8DEB-4D4E-9CE9-9BD14D27E74B",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-13T11:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "D05011A2-EFA3-43CA-AC54-60E13B8B3F5C",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-13T14:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "B6E4CB10-AE0E-4CC7-8271-8247FD7AAA54",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-13T17:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "0F5C9B35-BE00-4F6E-96BE-839C959D6CA3",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-12T07:00:00Z",
+      "volumeML" : 500
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "CDF7281B-1725-4997-8D4D-40F0BA5E498D",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Glass of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-12T11:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "coffee",
+      "healthSyncID" : "31EE76C7-CEA1-44BA-8462-BF040200EB6F",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Coffee",
+      "nutrientsPer100ml" : {
+        "caffeineMg" : 40
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-12T14:00:00Z",
+      "volumeML" : 250
+    },
+    {
+      "category" : "water",
+      "healthSyncID" : "B10D7D1A-418A-47B0-8971-7FDC3B2257D4",
+      "healthWrittenAt" : "2026-10-26T13:55:12Z",
+      "name" : "Bottle of water",
+      "nutrientsPer100ml" : {
+
+      },
+      "source" : "preset",
+      "timestamp" : "2026-10-12T17:00:00Z",
+      "volumeML" : 500
+    }
+  ],
+  "exportedAt" : "2026-10-26T13:55:12Z",
+  "presets" : [
+
+  ],
+  "settings" : {
+    "dailyGoalML" : {
+      "number" : {
+        "_0" : 1500
+      }
+    },
+    "dojoBelt" : {
+      "number" : {
+        "_0" : 9
+      }
+    },
+    "dojoBestGoalDays" : {
+      "number" : {
+        "_0" : 210
+      }
+    },
+    "prestigeBaseGoalDays" : {
+      "number" : {
+        "_0" : 0
+      }
+    },
+    "prestigeLevel" : {
+      "number" : {
+        "_0" : 0
+      }
+    }
+  },
+  "version" : 1
+}

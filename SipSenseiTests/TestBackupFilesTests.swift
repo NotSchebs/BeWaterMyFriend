@@ -5,6 +5,8 @@ import XCTest
 /// Builds the three test backups with the app's own types (so they're exactly
 /// what an export looks like), imports each into a fresh "phone", and checks
 /// the restored rank. Set BWMF_WRITE_TEST_BACKUPS to a folder to also save them.
+/// Saved copies for importing on a phone by hand live in `Fixtures/` (dates from Nov 2026);
+/// regenerate them with BWMF_WRITE_TEST_BACKUPS=<repo>/SipSenseiTests/Fixtures.
 @MainActor
 final class TestBackupFilesTests: XCTestCase {
     struct Profile {

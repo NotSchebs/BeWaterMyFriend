@@ -65,7 +65,7 @@ No account, no server, no tracking. Drinks stay on the phone and, if you allow i
 - Product data: [Open Food Facts](https://world.openfoodfacts.org), under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/)
 - Weather data: [Open-Meteo](https://open-meteo.com) (CC BY 4.0)
 - The black-belt quote: Lao Tzu, *Tao Te Ching*, English translation by Stephen Mitchell (1988), German translation by Richard Wilhelm (1911)
-- Built for the kip course with Claude (Anthropic): see [docs/kip.md](docs/kip.md). The goal formula and its sources: [docs/goal-formula.md](docs/goal-formula.md)
+- Built with Claude (Anthropic), first for the kip course on AI-assisted programming (HS26; the hand-in is tagged `kip-handin`). The goal formula and its sources: [docs/goal-formula.md](docs/goal-formula.md)
 
 ## Licence
 

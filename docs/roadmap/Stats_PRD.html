@@ -1,0 +1,271 @@
+<title>SipSensei Stats Overhaul</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a working PRD — narrow reading column for decisions, wide gallery of phone cards (light | dark) for the mockups. */
+:root{
+  --bg:#F7F4EC; --surface:#FFFFFF; --fg:#1B2230; --muted:#5D6575; --line:#E3DED2; --accent:#126DDE; --seal:#C2332B; --chip:#EEF3FB;
+  --display:"Nunito",ui-rounded,"SF Pro Rounded",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#11161F;--surface:#1C2230;--fg:#E8ECF3;--muted:#9AA3B3;--line:#2C3444;--accent:#5C9EF2;--seal:#E0605A;--chip:#1F2A3D;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11161F;--surface:#1C2230;--fg:#E8ECF3;--muted:#9AA3B3;--line:#2C3444;--accent:#5C9EF2;--seal:#E0605A;--chip:#1F2A3D;color-scheme:dark}
+/* Phone-card tokens, fixed per frame so both themes show side by side (values from Theme.swift). */
+.ph.light{--p-bg:#F7F4EC;--p-card:#FFFFFF;--p-fg:#1C1C1E;--p-2:#6C6C70;--p-grid:#E5E5EA;--p-goal:#1C1C1E;--p-water:#126DDE;--p-coffee:#7D4520;--p-tea:#039877;--p-soda:#C95615;--p-juice:#B9A00D;--p-beer:#F5A58D;--p-wine:#7E0052;--p-elec:#1ABFDD;--p-ok:#248A3D;--p-miss:#D1D1D6;--p-drop:#549EED}
+.ph.dark{--p-bg:#11161F;--p-card:#1C2230;--p-fg:#F2F2F7;--p-2:#98989F;--p-grid:#2E3646;--p-goal:#F2F2F7;--p-water:#4A93F0;--p-coffee:#B57A50;--p-tea:#27B894;--p-soda:#E0753A;--p-juice:#D2BA2A;--p-beer:#F5A58D;--p-wine:#C0478C;--p-elec:#1ABFDD;--p-ok:#30D158;--p-miss:#3A3A3C;--p-drop:#5C9EF2}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.read{max-width:760px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:2.1rem;font-weight:800}
+h2{font-size:1.45rem;font-weight:800;margin-top:52px;padding-top:20px;border-top:1px solid var(--line)}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:.6em 0}
+.eyebrow{font:600 .75rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stamp{display:inline-block;border:2px solid var(--seal);color:var(--seal);border-radius:6px;padding:2px 8px;font:800 .8rem var(--display);letter-spacing:.05em;transform:rotate(-2deg);margin-left:8px;vertical-align:middle}
+.lede{font-size:1.05rem;color:var(--muted);max-width:65ch}
+ul{padding-left:1.2em;margin:.5em 0} li{margin:.25em 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:14px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.box h3{margin-bottom:6px}
+.tablewrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.88rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+.v{font-weight:700;white-space:nowrap}
+.v.keep{color:var(--p-ok,#248A3D)} .v.merge{color:var(--accent)} .v.cut{color:var(--seal)}
+.pill{display:inline-block;font:600 .72rem var(--body);padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--accent);white-space:nowrap}
+.pill.pro{background:transparent;border:1px solid var(--muted);color:var(--fg)}
+.controls{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.seg{display:inline-flex;background:var(--chip);border-radius:9px;padding:2px}
+.seg button{font:600 .85rem var(--body);border:0;background:transparent;color:var(--fg);padding:6px 14px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.card-spec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
+@media (max-width:860px){.card-spec{grid-template-columns:1fr}}
+.spec .q{font-family:var(--display);font-weight:700;font-size:1.05rem;margin:4px 0 8px}
+.spec dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0 0;font-size:.88rem}
+.spec dt{color:var(--muted)} .spec dd{margin:0}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;min-width:0}
+.ph{background:var(--p-bg);border-radius:18px;padding:12px;min-width:0}
+.ph .lbl{font:600 .68rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--p-2);margin:0 4px 6px}
+.pc{background:var(--p-card);border-radius:14px;padding:12px 14px 10px;color:var(--p-fg);font-family:-apple-system,"SF Pro Rounded",var(--display);position:relative}
+.pc .t{font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:6px;padding-right:44px}
+.pc .t .lock{font-size:.8rem;color:var(--p-2)}
+.pc .sub{font-size:.78rem;color:var(--p-2);margin:2px 0 6px}
+.pc svg{display:block;width:100%;height:auto;overflow:visible}
+.pc svg text{font-family:-apple-system,system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.72rem;color:var(--p-2);margin-top:6px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
+.big{font-weight:800;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;padding:3px 0;font-variant-numeric:tabular-nums}
+.row span:first-child{color:var(--p-2)}
+.lockcover{position:relative}
+.lockcover .veil{position:absolute;inset:0;background:color-mix(in srgb,var(--p-card) 72%,transparent);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;color:var(--p-fg);border-radius:8px}
+.note{font-size:.8rem;color:var(--muted)}
+code{font-size:.85em;background:var(--chip);padding:1px 5px;border-radius:5px}
+.tl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.9rem;margin-top:10px}
+.tl b{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<div class="read">
+  <p class="eyebrow">SipSensei · Product requirements · 11 Nov 2026</p>
+  <h1>Stats overhaul <span class="stamp">Approved 11 Nov</span></h1>
+  <p class="lede">Stats is the part of SipSensei you care about most. The rule for this rebuild: every card answers a question a user would actually ask about their drinking. Cards that don't get merged into one that does, or removed.</p>
+
+  <h2>1. What you told me (grill-me)</h2>
+  <div class="grid2">
+    <div class="box"><h3>Questions you ask</h3><ul>
+      <li>Am I drinking enough, and what are my routines and habits?</li>
+      <li>Caffeine in general, not only for sleep, and caffeine at bedtime.</li>
+      <li>Alcohol: how much, how often.</li>
+      <li>Training and weather: do I drink more, does my goal follow?</li>
+      <li>Money: what do I spend, and what did I save compared to last week, or if I skip a drink?</li></ul></div>
+    <div class="box"><h3>Decisions</h3><ul>
+      <li>About 12 strong cards instead of 26.</li>
+      <li>New users see 4 cards: Daily amount, What you drank, Caffeine, Habits.</li>
+      <li>Habits: a fixed set; each can be turned on or off and has an editable time.</li>
+      <li>Money saved: compared with the last period and with a usual spending you set. Breakdown per drink plus "tap to skip".</li>
+      <li>Prices count from now on (saved on each drink). The price field only shows with Premium.</li>
+      <li>Bedtime: a setting, plus sleep from Health if the user allows it (new read-only permission).</li>
+      <li>Premium: trends over time, money tracker, compare periods, sleep &amp; drinking. The caffeine curve stays free.</li></ul></div>
+  </div>
+
+  <h2>2. Audit of the 26 current cards</h2>
+  <p>Raw values stay stored, so a merged card's old key maps to its new home (see section 6).</p>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>Card now</th><th>Question it answers</th><th>Useful?</th><th>Verdict</th><th>Goes to</th></tr></thead>
+<tbody id="audit"></tbody></table></div>
+
+<div class="read">
+  <h2>3. The new set: 12 cards (cap: 15)</h2>
+  <p><b>Approved 11 Nov</b>, with Progress removed (Today already shows belt and streak) and Sleep &amp; drinking added. At most 15 cards, so there is room for later ideas. 8 free cards make Stats complete without paying. The 4 Premium cards and the trend views are the deeper "why and what next" layer: clearly more, never a crippled free version. Premium cards keep the 🔒 badge and stay usable until <code>PremiumAccess</code> says otherwise. Each card below shows its question, its tier, what the drop does on it and a mockup (light and dark, real Clear Sight colours).</p>
+</div>
+<div class="controls" role="group" aria-label="Mockup period">
+  <span class="eyebrow">Mockups show</span>
+  <div class="seg"><button id="bw" aria-pressed="true">Week</button><button id="bm" aria-pressed="false">Month</button></div>
+  <span class="note">Sample data, not your real drinks.</span>
+</div>
+<div id="gallery"></div>
+
+<div class="read">
+  <h2>4. The maths (tests first)</h2>
+  <div class="grid2">
+    <div class="box"><h3>Habits</h3>
+      <p>Each habit gives a day one of three results: <b>kept</b>, <b>missed</b> or <b>no data</b> (no drinks logged). No data never counts as missed.</p><ul>
+      <li><b>Water before 10:00</b>: at least 250 ml that counts toward the goal, before the time.</li>
+      <li><b>No caffeine after 15:00</b>: no drink with caffeine between that time and the day's end.</li>
+      <li><b>Goal reached</b>: from <code>DayGoals</code> (that day's own goal).</li>
+      <li><b>Alcohol-free day</b>: no alcohol that day.</li>
+      <li><b>Steady drinking</b>: no gap longer than 3 h between the first and last drink.</li></ul>
+      <p>Score = kept ÷ (kept + missed). Times are within the logical day (it ends at "Day ends at").</p></div>
+    <div class="box"><h3>Money</h3><ul>
+      <li>An optional price per preset, in the region's currency (editable in Settings). It's saved on each drink when you log it, so changing a price never rewrites the past. Editing a drink's amount keeps the price you paid.</li>
+      <li>Water and drinks without a price (scans, old drinks) aren't counted. The card says "x drinks without a price".</li>
+      <li><b>Saved vs. last period</b> = spent then − spent now. It can be negative: "CHF 6 more".</li>
+      <li><b>Saved vs. your usual</b> = usual weekly spend × weeks − spent (optional setting).</li>
+      <li><b>Skip one a week</b> = average price of that drink × 52 ÷ 12 per month.</li></ul></div>
+    <div class="box"><h3>Caffeine estimate (better, still rough)</h3><ul>
+      <li>Now the whole amount counts the moment you log the drink. New: it rises over about 45 min, then halves every few hours: a setting "How fast caffeine wears off": Fast (3 h), Average (5 h, default), Slow (7 h).</li>
+      <li>The curve starts 24 h back, so last night's late coffee still counts.</li>
+      <li>Bedtime line: from Health sleep (median bedtime of the last 14 nights) if allowed, else the Bedtime setting (default 23:00).</li>
+      <li>Daily bars get a 400 mg line (EFSA's level for healthy adults) and a "less/more than last period" number.</li>
+      <li>Always labelled "Rough estimate. Not medical advice."</li></ul></div>
+    <div class="box"><h3>Edge cases every test covers</h3><ul>
+      <li>No data, a single day, one drink.</li>
+      <li>Daylight-saving days (23 h and 25 h days). Only <code>Calendar</code> maths, never + 86400.</li>
+      <li>ml and US fl oz (stored in ml, only shown converted).</li>
+      <li>Week starting on Monday and on Sunday (<code>WeekStart</code>).</li>
+      <li>"Day ends at" after midnight: a 01:30 coffee belongs to the day before.</li>
+      <li>Price 0, a missing price, a currency change.</li></ul></div>
+  </div>
+
+  <h2>5. Data changes</h2>
+  <ul>
+    <li><b>Database version 3</b>: <code>DrinkPreset.price: Double?</code> and <code>DrinkEntry.price: Double?</code>. Both optional, so the upgrade can't lose anything. Frozen v2 copies, plus <code>DatabaseUpgradeTests</code> on a saved v2 sample. A dated safety copy of your phone's data goes to <code>TestBackups/</code> first.</li>
+    <li>Backups and CSV export carry the price. Older backups import without one.</li>
+    <li>New settings: currency, bedtime, use sleep from Health, which habits are on and their times, usual weekly spend.</li>
+    <li>Health: read <code>sleepAnalysis</code> only when the user turns it on (Apple docs cited in code, as for every HealthKit snippet).</li>
+  </ul>
+
+  <h2>6. Every card, every state</h2>
+  <ul>
+    <li>One drop for the whole screen, as now (<code>StatsCompanion.activeCard</code>). Each card's spot is listed above.</li>
+    <li>Works in edit mode (jiggle, move, hide), light and dark, the largest text size (charts get taller, tiles stack) and has an empty state ("Not enough data yet", drop asleep).</li>
+    <li>Stored layout: <code>firstLast, timeOfDay, pace → routine</code>; <code>alcoholFree → alcohol</code>; <code>lastCaffeine → caffeine</code>; <code>waterShare, drinkCount → drinkTypes</code>; <code>weekend → weekday</code>; <code>custom, nutrients, compare → compare</code>; <code>workouts, temperature, goalChanges → training</code>; <code>calendar, year, weekly, streak, belt, bestDay</code> dropped. New cards (<code>habits</code>, <code>caffeineToday</code>, <code>money</code>, <code>sleep</code>) are added hidden, except Habits for new users. A card stays shown if any of its old cards was shown.</li>
+    <li>Speed: card data is built only when drinks, period or settings change, not on every scroll step (today about 35 ms × 20 per short scroll on the iPhone 12).</li>
+  </ul>
+
+  <h2>7. Plan to the freeze</h2>
+  <div class="tl">
+    <b>12 Nov</b><span>Database v3 + price field + money maths (tests first)</span>
+    <b>13 Nov</b><span>Habits maths + card (week grid; trend locked)</span>
+    <b>14 Nov</b><span>Caffeine: curve model, bedtime setting, Health sleep, daily card</span>
+    <b>15–16 Nov</b><span>Merged cards: Routine, Alcohol, What you drank, Compare, Training &amp; weather; Month switch (30 days / calendar month); Sleep &amp; drinking maths</span>
+    <b>17 Nov</b><span>Money card UI, layout mapping, remove old cards</span>
+    <b>18–19 Nov</b><span>Large text, dark, empty states, screenshots, review, iPhone stress test</span>
+    <b>20 Nov</b><span>Feature freeze. If late, cut first: Training &amp; weather stays as the three old cards, then Sleep &amp; drinking moves after the freeze.</span>
+  </div>
+
+  <h2>8. Answered (11 Nov)</h2>
+  <ul>
+    <li>Caffeine half-life: a setting, Average by default.</li>
+    <li>Editing a drink's amount keeps the price you paid.</li>
+    <li>Month: both. A small "Last 30 days / November" switch under Week|Month, remembered. Calendar month compares with the same days of last month (11 Nov vs. 1–11 Oct), so a half-finished month is fair.</li>
+  </ul>
+  <p class="note">Not in this plan: translations (after launch-ready), new widgets, App Store work.</p>
+</div>
+</div>
+
+<script>
+const AUDIT=[
+["Daily amount","Am I drinking enough each day?","Yes","keep","Daily amount (+7-day line in Month)"],
+["Weekly average","Is my average going up or down?","Weak: Month only, repeats Daily","cut","Daily amount (average line)"],
+["By weekday","Which days do I slip?","Yes","keep","By weekday"],
+["What you drank","What do I drink?","Yes","merge","What you drank (+ mix change)"],
+["Caffeine","How much caffeine per day?","Yes, no reference","merge","Caffeine (400 mg line, vs. last period)"],
+["Alcohol","How much alcohol?","Yes","merge","Alcohol (+ dry days)"],
+["Records","What was my best day?","Rarely asked","cut","—"],
+["Goal-day streak","Am I on a streak?","Today's dojo shows it","cut","Habits (Goal reached)"],
+["Time of day","When do I drink?","Yes","merge","Routine"],
+["First and last drink","When does my drinking day start/end?","Yes","merge","Routine"],
+["Water share","How much is plain water?","One number","merge","What you drank"],
+["Calendar","Which days hit the goal?","History has it","cut","—"],
+["Pace check","Am I on pace by the afternoon?","Yes, hidden","merge","Routine"],
+["Weekdays vs. weekend","Do weekends differ?","Repeats By weekday","merge","By weekday (sentence)"],
+["Drinks per day","How many drinks, how big?","One number","merge","What you drank"],
+["Latest caffeine","When was my last caffeine?","Sleep question","merge","Caffeine"],
+["Belt progress","How far to my next belt?","Today already shows it","cut","—"],
+["Year","My whole year?","Heavy, little to read","cut","—"],
+["Drinking and workouts","More on training days?","Yes","merge","Training & weather"],
+["Drinking and temperature","More on hot days?","Yes","merge","Training & weather"],
+["Caffeine left","Is caffeine still in me?","Yes, rough model","merge","Caffeine today (new model, bedtime)"],
+["Alcohol-free days","How many dry days?","Yes","merge","Alcohol (now free)"],
+["Nutrients","Sugar, sodium… per day?","Few users","merge","Compare (as a measure)"],
+["How your goal changed","Why was my goal higher?","Yes","merge","Training & weather"],
+["Compare","This period vs. the last?","Yes","merge","Compare"],
+["Custom","Any measure over time?","Same job as Compare","merge","Compare"]];
+document.getElementById('audit').innerHTML=AUDIT.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="v ${r[3]}">${{keep:'Keep',merge:'Merge',cut:'Remove'}[r[3]]}</td><td>${r[4]}</td></tr>`).join('');
+
+/* deterministic sample data */
+let seed=7;const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+function sample(n){seed=11;const days=[];for(let i=0;i<n;i++){const wk=(i%7>=5);const goal=2200+(i%5==2?400:0);const ml=Math.round((wk?1700:2150)+rnd()*700-150);days.push({ml,goal,caf:Math.round((wk?120:220)+rnd()*160),alc:wk&&rnd()>.3?Math.round(1+rnd()*3*10)/10:(rnd()>.85?1:0)})}days[n-3].ml=null;return days}
+const W=320;
+function axisY(max,h,unit){const s=[];for(const v of [0,max/2,max]){const y=h-(v/max)*h;s.push(`<line x1="28" x2="${W}" y1="${y}" y2="${y}" stroke="var(--p-grid)" stroke-width="1"/><text x="24" y="${y+3}" font-size="8" text-anchor="end" fill="var(--p-2)">${unit(v)}</text>`)}return s.join('')}
+function drop(x,y,face='calm'){const eyes=face==='asleep'?`<path d="M-3.5,1 h2.5 M1,1 h2.5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`:face==='worried'?`<circle cx="-2.5" cy="1" r="1.2" fill="#fff"/><circle cx="2.5" cy="1" r="1.2" fill="#fff"/><path d="M-2,5 q2,-1.5 4,0" stroke="#fff" stroke-width="1" fill="none"/>`:`<circle cx="-2.5" cy="1" r="1.3" fill="#fff"/><circle cx="2.5" cy="1" r="1.3" fill="#fff"/>`+(face==='jittery'?`<path d="M-11,-2 l-3,-2 M11,-2 l3,-2 M-11,3 h-3 M11,3 h3" stroke="var(--p-coffee)" stroke-width="1.2"/>`:'');return `<g transform="translate(${x},${y})"><path d="M0,-11 C5,-4 8,0 8,4 A8,8 0 0 1 -8,4 C-8,0 -5,-4 0,-11Z" fill="var(--p-drop)" stroke="var(--p-card)" stroke-width="1.5"/>${eyes}</g>`}
+function bars(vals,{h=110,max,color,goalMarks,refLine,refLabel,unit,labels,dropAt,face,avgLine}){const n=vals.length,bw=(W-32)/n,g=n>10?1.5:4;let s=`<svg viewBox="0 -14 ${W} ${h+30}" role="img">${axisY(max,h,unit)}`;vals.forEach((v,i)=>{const x=32+i*bw;if(v==null){s+=`<text x="${x+bw/2}" y="${h-3}" font-size="8" text-anchor="middle" fill="var(--p-2)">–</text>`;return}const bh=Math.max(2,(v/max)*h);s+=`<path d="M${x+g/2},${h} v${-(bh-3)} q0,-3 3,-3 h${bw-g-6} q3,0 3,3 v${bh-3}z" fill="${color(v,i)}"><title>${unit(v)}</title></path>`;if(goalMarks){const gy=h-(goalMarks[i]/max)*h;s+=`<line x1="${x+g/2}" x2="${x+bw-g/2}" y1="${gy}" y2="${gy}" stroke="var(--p-goal)" stroke-width="1.5"/>`}});if(refLine!=null){const y=h-(refLine/max)*h;s+=`<line x1="28" x2="${W}" y1="${y}" y2="${y}" stroke="var(--p-2)" stroke-dasharray="3 3"/><text x="${W}" y="${y-3}" font-size="8" text-anchor="end" fill="var(--p-2)">${refLabel}</text>`}if(avgLine){let d='';avgLine.forEach((v,i)=>{if(v==null)return;d+=(d?'L':'M')+(32+i*bw+bw/2)+','+(h-(v/max)*h)});s+=`<path d="${d}" fill="none" stroke="var(--p-fg)" stroke-width="2" opacity=".7"/>`}if(labels){labels.forEach((l,i)=>{if(l)s+=`<text x="${32+i*bw+bw/2}" y="${h+12}" font-size="8" text-anchor="middle" fill="var(--p-2)">${l}</text>`})}if(dropAt!=null){const v=vals[dropAt];s+=drop(32+dropAt*bw+bw/2,h-(v/max)*h-12,face)}return s+'</svg>'}
+const DAYS=['M','T','W','T','F','S','S'];
+const fmtL=v=>v>=1000?(v/1000).toFixed(1).replace('.0','')+' L':Math.round(v)+'';
+const card=(title,sub,body,{pro=false}={})=>`<div class="pc"><div class="t">${title}${pro?' <span class="lock" aria-label="Premium">🔒</span>':''}</div>${sub?`<div class="sub">${sub}</div>`:''}${body}</div>`;
+const lg=items=>`<div class="legend">${items.map(([c,n])=>`<span><i style="background:var(${c})"></i>${n}</span>`).join('')}</div>`;
+
+const CARDS=[
+{id:'daily',title:'Daily amount',tier:'Free',q:'Am I drinking enough each day?',drop:'Stands on the notable bar (best day, or the day the insight is about). Tap a bar to move him.',
+ notes:'Bars against each day\'s own goal (a mark per bar). In Month view a 7-day average line replaces the old Weekly card. Empty days show "–", never zero.',
+ draw:(p,d)=>{const v=d.map(x=>x.ml);const avg=p==='m'?v.map((_,i)=>{const w=v.slice(Math.max(0,i-6),i+1).filter(x=>x!=null);return w.length>=4?w.reduce((a,b)=>a+b)/w.length:null}):null;const best=v.reduce((b,x,i)=>x!=null&&x>(v[b]??0)?i:b,0);return card('Daily amount',p==='w'?'Avg 2.1 L · goal on 5 of 7 days':'Avg 2.0 L · goal on 19 of 30 days',bars(v,{max:3500,color:(x,i)=>x>=d[i].goal?'var(--p-water)':'color-mix(in srgb,var(--p-water) 45%,var(--p-card))',goalMarks:d.map(x=>x.goal),unit:fmtL,labels:p==='w'?DAYS:d.map((_,i)=>i%7==0?String(i+1):''),dropAt:best,avgLine:avg})+lg([['--p-water','Goal reached'],['--p-goal','Day\'s goal']]))}},
+{id:'types',title:'What you drank',tier:'Free',q:'What do I drink, and has the mix changed?',drop:'Sits in the slice you tap; otherwise on the card heading.',
+ notes:'Donut by drink group with the change against the last period per group. Folds in Water share and Drinks per day as two lines under it.',
+ draw:(p)=>{const parts=[['--p-water',58,'Water',+4],['--p-coffee',14,'Coffee',-18],['--p-tea',11,'Tea',+2],['--p-soda',8,'Soft drinks',-30],['--p-elec',6,'Electrolytes',+50],['--p-beer',3,'Beer',0]];let a=-Math.PI/2,s=`<svg viewBox="0 0 ${W} 130">`;const cx=62,cy=64,r=50,ri=32;parts.forEach(([c,v])=>{const b=a+v/100*2*Math.PI-0.03;const L=b-a>Math.PI?1:0;const P=(R,t)=>[cx+R*Math.cos(t),cy+R*Math.sin(t)];const[x1,y1]=P(r,a),[x2,y2]=P(r,b),[x3,y3]=P(ri,b),[x4,y4]=P(ri,a);s+=`<path d="M${x1},${y1}A${r},${r} 0 ${L} 1 ${x2},${y2}L${x3},${y3}A${ri},${ri} 0 ${L} 0 ${x4},${y4}Z" fill="var(${c})"/>`;a=b+0.03});s+=`<text x="${cx}" y="${cy+4}" font-size="11" font-weight="700" text-anchor="middle" fill="var(--p-fg)">${p==='w'?'15.1 L':'61 L'}</text>`;parts.forEach(([c,v,n,ch],i)=>{const y=14+i*19;s+=`<rect x="134" y="${y-8}" width="8" height="8" rx="2" fill="var(${c})"/><text x="148" y="${y}" font-size="10" fill="var(--p-fg)">${n}</text><text x="262" y="${y}" font-size="10" text-anchor="end" fill="var(--p-fg)">${v} %</text><text x="${W}" y="${y}" font-size="9" text-anchor="end" fill="var(--p-2)">${ch>0?'▲':ch<0?'▼':'·'} ${Math.abs(ch)} %</text>`});s+='</svg>';return card('What you drank',p==='w'?'vs. the week before':'vs. the 30 days before',s+`<div class="row"><span>Water share</span><span>58 %</span></div><div class="row"><span>Drinks per day · typical size</span><span>6.3 · 330 ml</span></div>`)}},
+{id:'routine',title:'Routine',tier:'Free',q:'When do I drink? Do I start early and keep going?',drop:'Stands on the busiest hour of the day.',
+ notes:'Replaces Time of day, First and last drink and Pace check. Week: one row per day, a dot per drink at its time (size = amount). Month: drinks per hour as columns. Typical first and last drink as two lines; "on pace by 15:00" as one sentence.',
+ draw:(p,d)=>{let s=`<svg viewBox="0 0 ${W} ${p==='w'?150:120}">`;const x=h=>32+(h-6)/18*(W-36);[6,9,12,15,18,21,24].forEach(h=>{s+=`<line x1="${x(h)}" x2="${x(h)}" y1="0" y2="${p==='w'?126:96}" stroke="var(--p-grid)"/><text x="${x(h)}" y="${p==='w'?140:110}" font-size="8" text-anchor="middle" fill="var(--p-2)">${h%24}:00</text>`});if(p==='w'){seed=3;DAYS.forEach((dn,r)=>{const y=10+r*17;s+=`<text x="20" y="${y+3}" font-size="8" text-anchor="end" fill="var(--p-2)">${dn}</text>`;let t=7+rnd()*1.5;while(t<22){s+=`<circle cx="${x(t)}" cy="${y}" r="${3+rnd()*3}" fill="var(--p-water)" stroke="var(--p-card)" stroke-width="1.5"/>`;t+=1.2+rnd()*2.4}});s+=`<line x1="${x(7.6)}" x2="${x(7.6)}" y1="0" y2="126" stroke="var(--p-fg)" stroke-dasharray="2 2"/><line x1="${x(21.2)}" x2="${x(21.2)}" y1="0" y2="126" stroke="var(--p-fg)" stroke-dasharray="2 2"/>`+drop(x(10),-2)}else{const vals=[2,8,14,10,7,9,12,9,8,6,5,7,9,8,6,4,2,1];const bw=(W-36)/18;vals.forEach((v,i)=>{const bh=v/14*90;s+=`<rect x="${x(6+i)+1}" y="${96-bh}" width="${bw-2}" height="${bh}" rx="2" fill="var(--p-water)"/>`});s+=drop(x(8.5),96-90-12)}s+='</svg>';return card('Routine',p==='w'?'First drink ~07:35 · last ~21:10':'Most drinks 08:00–09:00 and 12:00–13:00',s+`<div class="row"><span>On pace by 15:00</span><span>${p==='w'?'4 of 7 days':'17 of 30 days'}</span></div>`)}},
+{id:'weekday',title:'By weekday',tier:'Free',q:'Which days do I slip?',drop:'Stands on the best day (as now).',
+ notes:'Average per weekday. The Weekdays vs. weekend card becomes the sentence under it.',
+ draw:(p)=>{const v=p==='w'?[2300,2150,2400,2050,2250,1650,1500]:[2250,2200,2300,2100,2150,1750,1600];return card('By weekday',p==='w'?'Last 7 days':'Average of the last 30 days',bars(v,{max:3000,color:(x)=>'var(--p-water)',unit:fmtL,labels:DAYS,dropAt:2})+`<div class="row"><span>Weekends</span><span>28 % less than weekdays</span></div>`)}},
+{id:'habits',title:'Habits',tier:'Free · trend Premium',q:'Am I keeping the habits I care about, and getting better?',drop:'On the row of the best-kept habit; asleep when no habit is on.',
+ notes:'Fixed habits, each on/off with its time. Week: a grid of kept ✓, missed ✕ and no data –. Month: a score bar per habit. The trend over 8 weeks or 6 months is the Premium part (shown locked).',
+ draw:(p)=>{const H=[['Water before 10:00',[1,1,0,1,1,0,2]],['No caffeine after 15:00',[1,0,1,1,1,1,2]],['Goal reached',[1,1,1,0,1,0,2]],['Alcohol-free day',[1,1,1,1,0,0,2]],['Steady drinking (≤ 3 h gaps)',[1,0,1,1,1,0,2]]];let s=`<svg viewBox="0 0 ${W} ${H.length*20+16}">`;if(p==='w'){DAYS.forEach((d,i)=>s+=`<text x="${178+i*20}" y="9" font-size="8" text-anchor="middle" fill="var(--p-2)">${d}</text>`);H.forEach(([n,r],j)=>{const y=26+j*20;s+=`<text x="0" y="${y+3}" font-size="9.5" fill="var(--p-fg)">${n}</text>`;r.forEach((k,i)=>{const cx=178+i*20;s+=k===2?`<text x="${cx}" y="${y+3}" font-size="9" text-anchor="middle" fill="var(--p-2)">–</text>`:`<circle cx="${cx}" cy="${y}" r="7" fill="${k?'var(--p-ok)':'var(--p-miss)'}"/><text x="${cx}" y="${y+3}" font-size="8" text-anchor="middle" fill="${k?'#fff':'var(--p-2)'}">${k?'✓':'✕'}</text>`});const sc=r.filter(x=>x===1).length;s+=`<text x="${W}" y="${y+3}" font-size="9" text-anchor="end" fill="var(--p-2)">${sc}/6</text>`})}else{[80,70,63,77,57].forEach((v,j)=>{const y=26+j*20;s+=`<text x="0" y="${y+3}" font-size="9.5" fill="var(--p-fg)">${H[j][0]}</text><rect x="170" y="${y-5}" width="110" height="10" rx="5" fill="var(--p-miss)"/><rect x="170" y="${y-5}" width="${110*v/100}" height="10" rx="5" fill="var(--p-ok)"/><text x="${W}" y="${y+3}" font-size="9" text-anchor="end" fill="var(--p-fg)">${v} %</text>`})}s+=drop(158,p==='w'?26+20:26)+'</svg>';let t=`<svg viewBox="0 0 ${W} 60"><text x="0" y="10" font-size="9" fill="var(--p-2)">Trend, ${p==='w'?'8 weeks':'6 months'}</text>`;[[52,58,55,63,61,68,66,72],[40,45,52,50,58,57,63,70]].forEach((l,k)=>{let d='';l.forEach((v,i)=>d+=(i?'L':'M')+(10+i*40)+','+(58-v*0.5));t+=`<path d="${d}" fill="none" stroke="${k?'var(--p-coffee)':'var(--p-water)'}" stroke-width="2"/>`});t+='</svg>';return card('Habits',p==='w'?'This week':'Last 30 days',s+`<div class="lockcover">${t}<div class="veil">🔒 Premium: see how your habits change</div></div>`)}},
+{id:'caffeine',title:'Caffeine',tier:'Free',q:'How much caffeine do I have, and is it less than last week?',drop:'Jittery on the highest day (as now).',
+ notes:'Daily mg with a 400 mg reference line, the change against the last period, and when the last caffeine usually is (folds in Latest caffeine).',
+ draw:(p,d)=>{const v=d.map(x=>x.ml==null?null:x.caf);const top=v.reduce((b,x,i)=>x!=null&&x>(v[b]??0)?i:b,0);return card('Caffeine',p==='w'?'Avg 260 mg/day · 18 % less than the week before':'Avg 245 mg/day · 9 % more than before',bars(v,{max:500,color:()=>'var(--p-coffee)',refLine:400,refLabel:'400 mg',unit:v=>Math.round(v)+'',labels:p==='w'?DAYS:d.map((_,i)=>i%7==0?String(i+1):''),dropAt:top,face:'jittery'})+`<div class="row"><span>Last caffeine, usually</span><span>15:40</span></div>`)}},
+{id:'caffeineToday',title:'Caffeine today',tier:'Free',q:'How much caffeine is in me now, and at bedtime?',drop:'Rides the curve at "now"; jittery above 200 mg, sleepy after bedtime.',
+ notes:'The new model: each drink rises over ~45 min, then halves every 5 h. Includes yesterday evening. A dashed bedtime line from Health sleep or the Bedtime setting, with the estimate at that time. Same in Week and Month (it is about today).',
+ draw:()=>{const drinks=[[7.5,95],[10,63],[14.5,80]];const at=t=>drinks.reduce((s,[h,mg])=>{const dt=t-h;if(dt<0)return s;const rise=Math.min(1,dt/0.75);return s+mg*rise*Math.pow(.5,Math.max(0,dt-0.75)/5)},0);const x=t=>32+(t-6)/19*(W-36),y=v=>100-v/200*90;let d='',a='';for(let t=6;t<=25;t+=0.25){const P=`${x(t)},${y(at(t))}`;d+=(d?'L':'M')+P;a+='L'+P}let s=`<svg viewBox="0 -6 ${W} 122">${axisY(200,100,v=>Math.round(v)+'').replace(/<line x1="28" x2="320" y1="(\d+)" y2="\1"/g,(m,yy)=>`<line x1="28" x2="320" y1="${+yy*0.9+10}" y2="${+yy*0.9+10}"`)}`;s+=`<path d="M${x(6)},100${a}L${x(25)},100Z" fill="var(--p-coffee)" opacity=".18"/><path d="${d}" fill="none" stroke="var(--p-coffee)" stroke-width="2"/>`;s+=`<line x1="${x(23)}" x2="${x(23)}" y1="0" y2="100" stroke="var(--p-fg)" stroke-dasharray="3 3"/><text x="${x(23)-3}" y="8" font-size="8" text-anchor="end" fill="var(--p-fg)">Bedtime 23:00 · ~${Math.round(at(23))} mg</text>`;s+=`<line x1="${x(16)}" x2="${x(16)}" y1="0" y2="100" stroke="var(--p-2)"/>`;[6,12,18,24].forEach(h=>s+=`<text x="${x(h)}" y="112" font-size="8" text-anchor="middle" fill="var(--p-2)">${h%24}:00</text>`);s+=drop(x(16),y(at(16))-12,'jittery')+'</svg>';return card('Caffeine today',`About ${Math.round(at(16))} mg now · rough estimate`,s+`<div class="note" style="color:var(--p-2);font-size:.7rem">Rough estimate (5 h half-life). Not medical advice.</div>`)}},
+{id:'alcohol',title:'Alcohol',tier:'Free',q:'How much and how often do I drink alcohol?',drop:'Worried face on the highest day, never tipsy (as now).',
+ notes:'Standard drinks per day plus dry days and the longest dry streak (Alcohol-free days moves here and becomes free).',
+ draw:(p,d)=>{const v=d.map(x=>x.ml==null?null:x.alc);const top=v.reduce((b,x,i)=>x!=null&&x>(v[b]??0)?i:b,0);return card('Alcohol',p==='w'?'5 of 7 days alcohol-free':'21 of 30 days alcohol-free · longest streak 9',bars(v,{max:4,color:()=>'var(--p-wine)',unit:v=>v.toFixed(0),labels:p==='w'?DAYS:d.map((_,i)=>i%7==0?String(i+1):''),dropAt:top,face:'worried'})+lg([['--p-wine','Standard drinks']]))}},
+{id:'sleep',title:'Sleep & drinking',tier:'Premium',q:'Do I sleep less after late caffeine, alcohol or a dry day?',drop:'Sleepy, on the group with the biggest difference.',
+ notes:'Needs sleep from Health (read only, the user turns it on). Average sleep after nights with caffeine after your habit time, with alcohol, and after a goal day, each next to the other nights. Groups with fewer than 3 nights show "not enough nights yet". Always says "A pattern, not proof." Without sleep data the card explains how to turn it on.',
+ draw:(p)=>{const G=[['After late caffeine','6 h 40','7 h 25',6.67,7.42],['After alcohol','6 h 55','7 h 20',6.92,7.33],['After a goal day','7 h 30','6 h 50',7.5,6.83]];const x=v=>110+(v-5)/4*190;let s=`<svg viewBox="0 0 ${W} ${G.length*30+18}">`;[5,6,7,8,9].forEach(h=>s+=`<line x1="${x(h)}" x2="${x(h)}" y1="0" y2="${G.length*30}" stroke="var(--p-grid)"/><text x="${x(h)}" y="${G.length*30+12}" font-size="8" text-anchor="middle" fill="var(--p-2)">${h} h</text>`);G.forEach(([n,a,b,av,bv],i)=>{const y=12+i*30;s+=`<text x="0" y="${y+3}" font-size="9.5" fill="var(--p-fg)">${n}</text><line x1="${x(Math.min(av,bv))}" x2="${x(Math.max(av,bv))}" y1="${y}" y2="${y}" stroke="var(--p-2)" stroke-width="2"/><circle cx="${x(bv)}" cy="${y}" r="5" fill="var(--p-miss)" stroke="var(--p-card)" stroke-width="1.5"><title>Other nights ${b}</title></circle><circle cx="${x(av)}" cy="${y}" r="5" fill="var(--p-water)" stroke="var(--p-card)" stroke-width="1.5"><title>${n} ${a}</title></circle>`});s+=drop(x(6.67),12-12,'asleep')+'</svg>';return card('Sleep & drinking',p==='w'?'Last 7 nights · few nights, rough':'Last 30 nights',s+lg([['--p-water','Those nights'],['--p-miss','Other nights']])+`<div class="note" style="color:var(--p-2);font-size:.7rem">A pattern, not proof. Sleep from Health.</div>`,{pro:true})}},
+{id:'money',title:'Money',tier:'Premium',q:'What do I spend on drinks, what did I save, and what if I skip one?',drop:'On the drink with the biggest saving; tapping a drink moves him there.',
+ notes:'Spent this period, saved vs. the last period and vs. your usual spend (optional). Breakdown per priced drink with "skip 1 a week = X a month"; tap a drink to see what skipping it would have saved. Trend over 8 periods. Water and unpriced drinks are left out and counted.',
+ draw:(p)=>{const t=p==='w'?[34,41,29,38,31,27,30,24]:[160,148,171,139,128,122];const max=Math.max(...t);const bw=(W-32)/t.length;let s=`<svg viewBox="0 -12 ${W} 82">`;t.forEach((v,i)=>{const bh=v/max*58;s+=`<rect x="${32+i*bw+3}" y="${60-bh}" width="${bw-6}" height="${bh}" rx="3" fill="${i==t.length-1?'var(--p-juice)':'color-mix(in srgb,var(--p-juice) 45%,var(--p-card))'}"/>`});s+=`<text x="0" y="8" font-size="8" fill="var(--p-2)">CHF</text>`+drop(32+(t.length-1)*bw+bw/2,60-t[t.length-1]/max*58-12)+'</svg>';const rows=[['Coffee to go','CHF 12.00','skip 1/wk = CHF 17/mo'],['Cola','CHF 7.50','skip 1/wk = CHF 11/mo'],['Beer','CHF 4.50','skip 1/wk = CHF 20/mo']];return card('Money',p==='w'?'CHF 24 this week · saved CHF 6 vs. last week':'CHF 122 these 30 days · saved CHF 6 vs. before',`<div class="big">CHF ${p==='w'?'24.00':'122.00'}</div><div class="row"><span>vs. your usual (CHF 40/week)</span><span>saved CHF ${p==='w'?'16':'49'}</span></div>`+s+rows.map(r=>`<div class="row"><span>${r[0]} · ${r[2]}</span><span>${r[1]}</span></div>`).join('')+`<div class="note" style="color:var(--p-2);font-size:.7rem">3 drinks without a price aren't counted.</div>`,{pro:true})}},
+{id:'compare',title:'Compare',tier:'Premium',q:'Am I drinking less coffee than last month?',drop:'On the measure with the biggest change.',
+ notes:'Pick drink types or measures (all fluid, caffeine, sugar, standard drinks, number of drinks). This period against the last, with % change. Replaces Compare, Custom and Nutrients.',
+ draw:(p)=>{const R=[['Coffee',8.1,9.9],['Caffeine',1820,2210],['Soft drinks',2.1,3.0],['Sugar',96,140],['Water',11.2,10.4]];let s=`<svg viewBox="0 0 ${W} ${R.length*26+8}">`;R.forEach(([n,a,b],i)=>{const m=Math.max(a,b),y=6+i*26;s+=`<text x="0" y="${y+9}" font-size="9.5" fill="var(--p-fg)">${n}</text><rect x="90" y="${y}" width="${150*a/m}" height="8" rx="3" fill="var(--p-water)"/><rect x="90" y="${y+10}" width="${150*b/m}" height="8" rx="3" fill="var(--p-miss)"/><text x="${W}" y="${y+12}" font-size="9" text-anchor="end" fill="var(--p-fg)">${a<b?'▼':'▲'} ${Math.round(Math.abs(a-b)/b*100)} %</text>`});s+=drop(90+150*2.1/3.0+12,6+2*26+6)+'</svg>';return card('Compare',p==='w'?'This week vs. the week before':'These 30 days vs. the 30 before',s+lg([['--p-water',p==='w'?'This week':'These 30 days'],['--p-miss','Before']]),{pro:true})}},
+{id:'training',title:'Training & weather',tier:'Premium',q:'Do I drink more when I train or it\'s hot, and does my goal follow?',drop:'On the workout or hot-day group.',
+ notes:'Average on workout vs. rest days and on hot vs. mild days, next to how much the goal went up on those days. Replaces Drinking and workouts, Drinking and temperature and How your goal changed. Needs Health workouts or weather; else the empty state says what to turn on.',
+ draw:(p)=>{const G=[['Rest days',2050,2200],['Workout days',2650,2800],['Mild days',2150,2250],['Hot days ≥ 28°',2500,2700]];let s=`<svg viewBox="0 0 ${W} ${G.length*28+6}">`;G.forEach(([n,a,g],i)=>{const y=6+i*28;s+=`<text x="0" y="${y+9}" font-size="9.5" fill="var(--p-fg)">${n}</text><rect x="100" y="${y}" width="${a/3000*190}" height="12" rx="4" fill="var(--p-water)"/><line x1="${100+g/3000*190}" x2="${100+g/3000*190}" y1="${y-2}" y2="${y+14}" stroke="var(--p-goal)" stroke-width="2"/><text x="${W}" y="${y+10}" font-size="9" text-anchor="end" fill="var(--p-2)">${fmtL(a)}</text>`});s+=drop(100+2650/3000*190+10,6+28-4)+'</svg>';return card('Training & weather',p==='w'?'3 workouts · 1 hot day':'11 workouts · 4 hot days',s+lg([['--p-water','You drank'],['--p-goal','Goal on those days']]),{pro:true})}}
+];
+let period='w';
+function render(){const d=sample(period==='w'?7:30);document.getElementById('gallery').innerHTML=CARDS.map(c=>`<section class="card-spec" id="${c.id}"><div class="spec"><p class="eyebrow">${c.tier.startsWith('Premium')?'<span class="pill pro">🔒 Premium</span>':c.tier.includes('Premium')?'<span class="pill">Free</span> <span class="pill pro">🔒 trend</span>':'<span class="pill">Free</span>'}</p><h3>${c.title}</h3><p class="q">“${c.q}”</p><p>${c.notes}</p><dl><dt>Drop</dt><dd>${c.drop}</dd><dt>Empty</dt><dd>"Not enough data yet", drop asleep on the heading.</dd></dl></div><div class="phones"><div class="ph light"><p class="lbl">Light</p>${c.draw(period,d)}</div><div class="ph dark"><p class="lbl">Dark</p>${c.draw(period,d)}</div></div></section>`).join('')}
+function setP(p){period=p;document.getElementById('bw').setAttribute('aria-pressed',p==='w');document.getElementById('bm').setAttribute('aria-pressed',p==='m');render()}
+document.getElementById('bw').onclick=()=>setP('w');document.getElementById('bm').onclick=()=>setP('m');
+render();
+</script>

@@ -2,6 +2,10 @@
 
 The main choices behind SipSensei, and why. The full working notes for development are in [CLAUDE.md](../CLAUDE.md).
 
+## The name
+
+The app was first called BeWaterMyFriend. That phrase is linked to Bruce Lee and filed as a trademark, so the app was renamed SipSensei on 5 Nov 2026. The project, targets, folders and types use the new name; only identifiers that existing installs depend on (bundle ID, App Group, Health metadata key, widget kind, link scheme) keep the old one, and so does this repository's name.
+
 ## Principles
 
 - **Estimates, not medical advice.** Every goal and value is an estimate. The goal is always editable; any automatic change is shown and can be overridden.
