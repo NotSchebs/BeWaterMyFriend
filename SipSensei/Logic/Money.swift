@@ -51,7 +51,7 @@ enum StatsPeriods {
         }
     }
 
-    private static func days(from start: Date, through end: Date, calendar: Calendar) -> [Date] {
+    static func days(from start: Date, through end: Date, calendar: Calendar) -> [Date] {
         let first = calendar.startOfDay(for: start), last = calendar.startOfDay(for: end)
         let count = (calendar.dateComponents([.day], from: first, to: last).day ?? 0) + 1
         return (0..<max(count, 0)).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }

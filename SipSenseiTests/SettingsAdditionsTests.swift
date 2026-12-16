@@ -102,7 +102,12 @@ final class SettingsAdditionsTests: XCTestCase {
     }
 
     func testPremiumIsUnlockedWhileNotOnSale() {
-        XCTAssertFalse(PremiumAccess.onSale, "turn on only after block 3 (docs/roadmap/Roadmap.md)")
+        XCTAssertFalse(PremiumAccess.onSale, "turn on only with the Stats widget (docs/roadmap/Roadmap.md)")
+        // The debug "Premium: test store" switch may be on in this simulator; without it all is unlocked.
+        let defaults = UserDefaults.standard
+        let saved = defaults.object(forKey: SettingsKey.premiumTestStore)
+        defaults.set(false, forKey: SettingsKey.premiumTestStore)
+        defer { defaults.set(saved, forKey: SettingsKey.premiumTestStore) }
         XCTAssertTrue(PremiumAccess.isUnlocked(.stats))
     }
 }

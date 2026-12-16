@@ -9,6 +9,9 @@ struct StatsView: View {
     /// trend, 8 weeks of averages); older drinks aren't loaded (performance).
     @Query private var entries: [DrinkEntry]
     @Query private var dayGoals: [DayGoal]
+    /// The first drink ever: how far ‹ goes back.
+    @Query private var firstEntry: [DrinkEntry]
+    @Environment(\.modelContext) private var modelContext
 
     /// False while another tab is shown: then nothing is drawn, so each drink
     /// logged on Today doesn't redraw every card (~100 ms per drink on the
@@ -21,11 +24,19 @@ struct StatsView: View {
         let cutoffKey = DayGoals.key(for: cutoff, calendar: .current)
         _dayGoals = Query(filter: #Predicate<DayGoal> { $0.dayKey >= cutoffKey })
         _entries = Query(filter: #Predicate<DrinkEntry> { $0.timestamp >= cutoff }, sort: \DrinkEntry.timestamp)
+        var first = FetchDescriptor<DrinkEntry>(sortBy: [SortDescriptor(\.timestamp)])
+        first.fetchLimit = 1
+        _firstEntry = Query(first)
     }
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
     @AppStorage(SettingsKey.weekStart) private var weekStartRaw: String?
     @State private var period = Period.week
+    /// 0 = the current period, -1 the one before … (block 3, 16 Dec 2026).
+    @State private var offset = 0
+    @State private var showPremium = false
+    /// The current week or month: the drop's insights only talk about these.
+    private var isCurrent: Bool { offset == 0 && period != .year }
     /// Which cards show, stored as text (`StatsLayout`). Empty = the simple default.
     @AppStorage(SettingsKey.statsCards) private var cardsStored = ""
     /// The layout being edited; nil outside edit mode. Saved on Done.
@@ -62,11 +73,7 @@ struct StatsView: View {
     @ScaledMetric(relativeTo: .footnote) private var bubbleSpace: CGFloat = 64
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    enum Period: String, CaseIterable, Identifiable {
-        case week = "Week", month = "Month"
-        var id: String { rawValue }
-        var days: Int { self == .week ? 7 : 30 }
-    }
+    typealias Period = StatsSpan
 
     /// Month view: the calendar month so far instead of the last 30 days (11 Nov 2026).
     @AppStorage(SettingsKey.statsCalendarMonth) private var calendarMonth = false
@@ -100,27 +107,47 @@ struct StatsView: View {
             let data = cachedData(boundary: boundary, today: today, goals: goals)
             let chart = activeCard.flatMap { data.hasContent($0) ? $0.dropChart : nil }
             // Computed here once per update, so the room for his bubble stays put.
-            let currentInsight = editLayout == nil
+            let currentInsight = editLayout == nil && isCurrent
                 ? StatsCompanion.insightChart(report: data.report, entries: entries, calendar: boundary.calendar, today: today)
                 : nil
-            let spot = editLayout == nil
+            let spot = editLayout == nil && isCurrent
                 ? chart.flatMap { StatsCompanion.cardSpot(chart: $0, pin: pin, report: data.report, weekdays: data.weekdays,
                                                           entries: entries, calendar: boundary.calendar,
                                                           today: today, taps: taps) }
                 : nil
             // No drinks yet: only the message. Drawn over the cards it covered their titles (13 Nov).
-            Group { if entries.isEmpty && editLayout == nil {
+            Group { if firstEntry.isEmpty && editLayout == nil {
                 ContentUnavailableView("No stats yet", systemImage: "chart.bar",
                                        description: Text("Log drinks for a few days to see your trends."))
             } else {
             List {
                 Section {
                     VStack(spacing: 8) {
-                        Picker("Period", selection: $period) {
-                            ForEach(Period.allCases) { Text($0 == .week ? "Week" : "Month").tag($0) }
+                        Picker("Period", selection: periodChoice) {
+                            ForEach(Period.allCases) { Text($0 == .week ? "Week" : $0 == .month ? "Month" : "Year").tag($0) }
                         }
                         .pickerStyle(.segmented)
-                        if period == .month {
+                        let earliest = StatsPeriods.earliestOffset(period, firstDay: firstEntry.first.map { boundary.logicalDay(for: $0.timestamp) },
+                                                                   today: today, calendar: boundary.calendar)
+                        HStack {
+                            Button("Earlier", systemImage: "chevron.left") {
+                                if PremiumAccess.isUnlocked(.stats) { offset -= 1 } else { showPremium = true }
+                            }
+                            .disabled(offset <= earliest)
+                            // The name is the section header below; here the dates.
+                            Text(data.periodDays.first.flatMap { first in data.periodDays.last.map { (first..<$0) } }?
+                                .formatted(.interval.day().month(.abbreviated).year()) ?? "")
+                                .font(.subheadline.weight(.semibold))
+                                .monospacedDigit()
+                                .frame(maxWidth: .infinity)
+                            Button("Later", systemImage: "chevron.right") { offset += 1 }
+                                .disabled(offset >= 0)
+                        }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.borderless)
+                        .padding(.horizontal, 8)
+                        .accessibilityIdentifier("statsPeriodNav")
+                        if period == .month && offset == 0 {
                             Picker("Month", selection: $calendarMonth) {
                                 Text("Last 30 days").tag(false)
                                 Text(today.formatted(.dateTime.month(.wide))).tag(true)
@@ -163,10 +190,11 @@ struct StatsView: View {
                     } header: {
                         Text("Add cards")
                     } footer: {
-                        Text("🔒 = Premium. Free for now while the app is being tested.")
+                        Text("🔒 = Premium.")
                     }
                 } else {
-                    ForEach(layout.visible) { card in
+                    // "Caffeine today" is about now: not shown for other periods.
+                    ForEach(layout.visible.filter { isCurrent || $0 != .caffeineLeft }) { card in
                         Group {
                             Section {
                                 cardWithDrop(card, data: data, spot: spot)
@@ -176,10 +204,7 @@ struct StatsView: View {
                                     }
                                     .contextMenu {
                                         Button("Edit cards", systemImage: "slider.horizontal.3") { toggleEditing() }
-                                        Button { share(card, data: data) } label: {
-                                            Label("Share as image", systemImage: "square.and.arrow.up")
-                                            Text("Premium")
-                                        }
+                                        Button("Share as image", systemImage: "square.and.arrow.up") { share(card, data: data) }
                                     }
                             } header: {
                                 cardHeader(card, data: data)
@@ -213,7 +238,7 @@ struct StatsView: View {
                 AppRouter.shared.editStatsCards = false
                 withAnimation { editLayout = layout }
             }
-            .onChange(of: [period == .month, calendarMonth]) {
+            .onChange(of: "\(period.rawValue) \(calendarMonth) \(offset)") {
                 finishEditing()
                 pin = nil
                 donutTint = nil
@@ -221,21 +246,53 @@ struct StatsView: View {
             .sheet(item: $sharing) { shared in
                 SharedCardSheet(shared: shared)
             }
+            .sheet(isPresented: $showPremium) {
+                NavigationStack {
+                    PremiumPage()
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { showPremium = false } } }
+                }
+            }
         }
     }
 
     // MARK: Cards
 
-    private var statsPeriod: StatsPeriod {
-        period == .week ? .days(7) : calendarMonth ? .calendarMonth : .days(30)
+    /// Week · Month · Year. Year is Premium; a new period starts at the current one.
+    private var periodChoice: Binding<Period> {
+        Binding(get: { period }, set: { new in
+            if new == .year && !PremiumAccess.isUnlocked(.stats) { showPremium = true } else { period = new; offset = 0 }
+        })
     }
+
+    /// Browsing back: the drinks and goals of that time (the queries only hold the last 10 weeks),
+    /// from 8 weeks before the last day shown, for the habit and money trends.
+    /// shortcut: cached with the rest of the card data, so editing an old drink in History shows here
+    /// only after switching periods; add a change counter to the cache key if that matters.
+    private func olderData(_ window: StatsWindow, boundary: DayBoundary, today: Date) -> ([DrinkEntry], DayGoals) {
+        let calendar = boundary.calendar
+        let eightWeeks = calendar.date(byAdding: .day, value: -56, to: window.lastDay) ?? window.lastDay
+        let first = min(window.before.first ?? eightWeeks, eightWeeks)
+        let start = boundary.interval(forLogicalDay: first).start
+        let end = boundary.interval(forLogicalDay: window.lastDay).end
+        let entries = (try? modelContext.fetch(FetchDescriptor<DrinkEntry>(
+            predicate: #Predicate { $0.timestamp >= start && $0.timestamp < end }, sortBy: [SortDescriptor(\.timestamp)]))) ?? []
+        let fromKey = DayGoals.key(for: first, calendar: calendar)
+        let rows = (try? modelContext.fetch(FetchDescriptor<DayGoal>(predicate: #Predicate { $0.dayKey >= fromKey }))) ?? []
+        return (entries, DayGoals.make(rows: rows, todayGoal: goalML, today: today, calendar: calendar))
+    }
+
+    /// The year view draws one bar per month.
+    private func chartPoints(_ data: StatsCardData) -> [DayPoint] {
+        period == .year ? StatsPeriods.monthly(data.report.points, calendar: data.calendar) : data.report.points
+    }
+    private var barUnit: Calendar.Component { period == .year ? .month : .day }
 
     /// Reuses the last card data while nothing it depends on changed.
     /// shortcut: drinks are compared by count, newest time and last edit; an edit that
     /// changes none of these (impossible from the editor, which sets modifiedAt) would be missed.
     private func cachedData(boundary: DayBoundary, today: Date, goals: DayGoals) -> StatsCardData {
         let key: [AnyHashable] = [entries.count, entries.last?.timestamp, entries.compactMap(\.modifiedAt).max(),
-                                  dayGoals.map { [$0.goalML, $0.workoutMinutes, $0.maxTempC] }, statsPeriod == .calendarMonth, period, goalML, dayEndMinutes,
+                                  dayGoals.map { [$0.goalML, $0.workoutMinutes, $0.maxTempC] }, calendarMonth, period, offset, goalML, dayEndMinutes,
                                   weekStartRaw, today, UnitStore.shared.unit.rawValue, habitsStored]
         if key == cache.key, let data = cache.data { return data }
         let data = cardData(boundary: boundary, today: today, goals: goals)
@@ -246,9 +303,10 @@ struct StatsView: View {
 
     private func cardData(boundary: DayBoundary, today: Date, goals: DayGoals) -> StatsCardData {
         let calendar = boundary.calendar
-        let days = StatsPeriods.days(statsPeriod, today: today, calendar: calendar)
-        let before = StatsPeriods.previousDays(statsPeriod, today: today, calendar: calendar)
-        let report = StatsCalculator.report(entries: entries, days: days.count, goals: goals, today: today, boundary: boundary)
+        let window = StatsPeriods.window(period, offset: offset, calendarMonth: calendarMonth, today: today, calendar: calendar)
+        let (days, before, last) = (window.days, window.before, window.lastDay)
+        let (entries, goals) = isCurrent ? (self.entries, goals) : olderData(window, boundary: boundary, today: today)
+        let report = StatsCalculator.report(entries: entries, days: days.count, goals: goals, today: last, boundary: boundary)
         let previous = StatsCalculator.report(entries: entries, days: before.count, goals: goals,
                                               today: before.last ?? today, boundary: boundary)
         let allSummaries = Summaries.daily(entries: entries, boundary: boundary)
@@ -257,11 +315,17 @@ struct StatsView: View {
             ($0.dayKey, StatsExtras.DayFactors(goalML: $0.goalML, workoutMinutes: $0.workoutMinutes, workoutML: $0.workoutML,
                                               maxTempC: $0.maxTempC, heatML: $0.heatML, coldML: $0.coldML))
         }, uniquingKeysWith: { a, _ in a })
-        let (nowName, previousName): (String, String) = switch statsPeriod {
-        case .days(7): (String(localized: "This week"), String(localized: "the week before"))
-        case .calendarMonth: (String(localized: "\(today.formatted(.dateTime.month(.wide))) so far"),
-                              String(localized: "the same days last month"))
-        default: (String(localized: "These 30 days"), String(localized: "the 30 days before"))
+        let first = days.first ?? today
+        let (nowName, previousName): (String, String) = switch (period, offset) {
+        case (.week, 0): (String(localized: "This week"), String(localized: "the week before"))
+        case (.week, -1): (String(localized: "Last week"), String(localized: "the week before"))
+        case (.week, _): (String(localized: "Week of \(first.formatted(.dateTime.day().month()))"), String(localized: "the week before"))
+        case (.month, 0) where calendarMonth: (String(localized: "\(today.formatted(.dateTime.month(.wide))) so far"),
+                                              String(localized: "the same days last month"))
+        case (.month, 0): (String(localized: "These 30 days"), String(localized: "the 30 days before"))
+        case (.month, _): (first.formatted(.dateTime.month(.wide).year()), String(localized: "the month before"))
+        case (.year, 0): (String(localized: "\(first.formatted(.dateTime.year())) so far"), String(localized: "the same days last year"))
+        case (.year, _): (first.formatted(.dateTime.year()), String(localized: "the year before"))
         }
         var data = StatsCardData(
             report: report, previous: previous,
@@ -269,10 +333,11 @@ struct StatsView: View {
             entries: inDays(Set(days)), previousEntries: inDays(Set(before)), allEntries: entries,
             summaries: allSummaries.filter { Set(days).contains($0.day) },
             previousSummaries: allSummaries.filter { Set(before).contains($0.day) },
-            factors: factors, goals: goals, boundary: boundary, today: today,
+            factors: factors, goals: goals, boundary: boundary, today: last,
             periodDays: days, previousDays: before, nowName: nowName, previousName: previousName, isWeek: period == .week,
             habitRules: HabitRules(stored: habitsStored), habitResults: [:], habitTrend: [],
             moneyNow: Money.Spend(), moneyBefore: Money.Spend(), moneyTrend: [])
+        data.isYear = period == .year
         data.computeHabitsAndMoney()
         return data
     }
@@ -359,7 +424,7 @@ struct StatsView: View {
                 }
             case .caffeine:
                 VStack(alignment: .leading, spacing: 8) {
-                    perDayChart(data.report.points.map { ($0.day, $0.caffeineMg) }, kind: .caffeine, spot: spot,
+                    perDayChart(chartPoints(data).map { ($0.day, $0.caffeineMg) }, kind: .caffeine, spot: spot,
                                 calendar: calendar, color: DrinkTint.coffee.color, unit: "mg", trend: data.report.caffeineTrend,
                                 reference: 400, data: data)
                     if let change = StatsCardViews.change(StatsExtras.changePercent(now: data.report.totalCaffeineMg,
@@ -373,7 +438,7 @@ struct StatsView: View {
                 }
             case .alcohol:
                 VStack(alignment: .leading, spacing: 8) {
-                    perDayChart(data.report.points.map { ($0.day, $0.standardDrinks) }, kind: .alcohol, spot: spot,
+                    perDayChart(chartPoints(data).map { ($0.day, $0.standardDrinks) }, kind: .alcohol, spot: spot,
                                 calendar: calendar, color: DrinkTint.beer.color, unit: String(localized: "std. drinks"),
                                 trend: data.report.alcoholTrend, data: data)
                     trendCaption(data.report.alcoholTrend, days: data.days)
@@ -451,16 +516,17 @@ struct StatsView: View {
             ? StatsCalculator.intakeTrend(days: data.periodDays, previous: data.previousDays, summaries: summaries, value: \.goalFluidML)
             : IntakeTrend()
         // Days with drinks and today have a goal to show; other days are "no data".
-        let withGoal = report.points.filter { $0.ml != nil || $0.id == report.points.last?.id }
-        let top = max(report.points.compactMap(\.ml).max() ?? 0, withGoal.map(\.goalML).max() ?? 0)
+        let points = chartPoints(data)
+        let withGoal = points.filter { $0.ml != nil || $0.id == points.last?.id }
+        let top = max(points.compactMap(\.ml).max() ?? 0, withGoal.map(\.goalML).max() ?? 0)
         return Chart {
-            ForEach(report.points) { point in
-                BarMark(x: .value("Day", point.day, unit: .day), y: .value("ml", point.ml ?? 0))
+            ForEach(points) { point in
+                BarMark(x: .value("Day", point.day, unit: barUnit), y: .value("ml", point.ml ?? 0))
                     .foregroundStyle(point.goalReached ? Color.accentColor : Color.accentColor.opacity(0.45))
                     .cornerRadius(4)
             }
             ForEach(withGoal) { point in
-                RectangleMark(x: .value("Day", point.day, unit: .day), y: .value("Goal", point.goalML), height: 2.5)
+                RectangleMark(x: .value("Day", point.day, unit: barUnit), y: .value("Goal", point.goalML), height: 2.5)
                     .foregroundStyle(Dojo.seal)
             }
             ForEach(trend.line) { point in
@@ -473,6 +539,8 @@ struct StatsView: View {
         .chartXAxis {
             if data.isWeek {
                 AxisMarks(values: .stride(by: .day)) { _ in AxisValueLabel(format: .dateTime.weekday(.narrow)) }
+            } else if data.isYear {
+                AxisMarks(values: .stride(by: .month)) { _ in AxisValueLabel(format: .dateTime.month(.narrow)) }
             } else {
                 AxisMarks(values: .stride(by: .day, count: 7)) { _ in AxisValueLabel(format: .dateTime.day().month(.defaultDigits)) }
             }
@@ -597,12 +665,13 @@ struct StatsView: View {
         let top = max(values.map(\.1).max() ?? 0, kind == .alcohol ? 1 : 50, (reference ?? 0) / 1.5)
         return Chart {
             ForEach(values, id: \.0) { day, value in
-                BarMark(x: .value("Day", day, unit: .day), y: .value(unit, value))
+                BarMark(x: .value("Day", day, unit: barUnit), y: .value(unit, value))
                     .foregroundStyle(color)
                     .cornerRadius(3)
             }
             // `.primary`: stays readable whatever colours the palette gives the bars.
-            ForEach(trend.line) { point in
+            // Not in the year view: a daily line over monthly bars.
+            ForEach(period == .year ? [] : trend.line) { point in
                 LineMark(x: .value("Day", calendar.date(byAdding: .hour, value: 12, to: point.day) ?? point.day),
                          y: .value("7-day average", point.value))
                     .foregroundStyle(Color.primary)

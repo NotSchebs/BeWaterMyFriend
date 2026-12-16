@@ -49,6 +49,7 @@ The paid Apple developer account (about CHF 99 a year) is bought only once the p
 - Cards that are about today (Caffeine today) are hidden for past periods.
 - Free users see the arrows too; tapping back opens the Premium page.
 - First version, then we look at it on the phone and adjust.
+- **Built 16 Dec (0.6):** going back shows whole calendar weeks (the user's start of week) and months, back to the first drink; the current week and month stay "last 7 / 30 days" or "the month so far". Year: the year so far against the same days last year, past years whole. The year view draws one bar per month (daily average of the logged days, `StatsPeriods.monthly`). The drop's insights only talk about the current week or month. Logic in `Logic/StatsBrowse.swift` (tested).
 
 ## 4. Designs and rewards
 
@@ -56,6 +57,7 @@ The paid Apple developer account (about CHF 99 a year) is bought only once the p
 - **Premium (supporter):** 3 extra palettes, 3 extra app icons, accessories for the drop (headband, hat, scarf), other Today backgrounds, and the **Golden Dragon** (the earned dragon stays free).
 - **Tip:** the thank-you item.
 - Each item gets designed one by one before it's built.
+- **Decided 16 Dec:** zodiac backgrounds are the wave pattern with small animals scattered on it (mock-up D), unlocked by best streak at 3, 7, 14, 21, 30, 45, 60, 90, 120, 180, 270 and 365 days: rat, ox, tiger, rabbit, snake, horse, goat, monkey, rooster, dog, pig, and the **dragon last** at 365 (the user's favourite). Belt icons for each coloured belt reached. Easter egg: a yellow suit with black side stripes and nunchaku, at a 365-day streak or 10th Dan with prestige, hidden until unlocked, no names or quotes. Premium: palettes Sakura, Torii (red) and Gold (checked in dark mode); icons dark, gold and ink; accessories as homages without names or logos: straw hat with a red band, a forehead plate with our own drop mark, an orange orb with red stars, a scarf, a bamboo stick; backgrounds Sakura and Golden Dragon. Slots: head, headband, neck, hand (cup, orb or stick); the strong pose holds nothing.
 
 ## 5. Apple Watch
 

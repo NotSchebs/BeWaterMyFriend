@@ -151,6 +151,10 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("0.6", [
+            "Stats: go back to earlier weeks and months with ‹ ›, all the way to your first drink.",
+            "Stats has a Year view: one bar per month, compared with last year.",
+        ]),
         ("0.5", [
             "Premium is ready for later: long-term stats and extras as a one-time purchase, never a subscription. Everything stays free for now.",
             "Training & weather, CSV export and sharing a card are free for good.",

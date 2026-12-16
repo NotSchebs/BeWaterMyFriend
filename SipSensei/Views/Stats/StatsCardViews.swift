@@ -28,6 +28,8 @@ struct StatsCardData {
     var previousName: String
     /// Week view (not "7 days or fewer": early in a calendar month that would look like Week).
     var isWeek: Bool
+    /// Year view: charts show one bar per month.
+    var isYear = false
     /// Worked out once per data change (not on every scroll step): the cards only draw them.
     var habitRules: HabitRules
     var habitResults: [Habit: [HabitResult]]
@@ -185,8 +187,9 @@ enum StatsCardViews {
                 let temperatures = StatsExtras.temperaturePoints(points: data.report.points, factors: data.factors, calendar: data.calendar)
                 if temperatures.count >= 2 { TemperatureCard(points: temperatures) }
                 Text("How your goal changed").font(.subheadline.bold())
-                GoalChangesCard(parts: StatsExtras.goalParts(points: data.report.points, factors: data.factors,
-                                                             calendar: data.calendar), days: data.days)
+                let parts = StatsExtras.goalParts(points: data.report.points, factors: data.factors, calendar: data.calendar)
+                GoalChangesCard(parts: data.isYear ? StatsPeriods.monthly(parts, calendar: data.calendar) : parts,
+                                days: data.days, isYear: data.isYear)
             }
         case .compare:
             VStack(alignment: .leading, spacing: 12) {
@@ -656,6 +659,8 @@ private struct NutrientsCard: View {
 private struct GoalChangesCard: View {
     var parts: [StatsExtras.GoalPart]
     var days: Int
+    var isYear = false
+    private var unit: Calendar.Component { isYear ? .month : .day }
 
     var body: some View {
         if parts.isEmpty {
@@ -664,19 +669,23 @@ private struct GoalChangesCard: View {
                 .foregroundStyle(.secondary)
         } else {
             Chart(parts) { part in
-                BarMark(x: .value("Day", part.day, unit: .day), y: .value("ml", part.base))
+                BarMark(x: .value("Day", part.day, unit: unit), y: .value("ml", part.base))
                     .foregroundStyle(by: .value("Part", String(localized: "Base")))
-                BarMark(x: .value("Day", part.day, unit: .day), y: .value("ml", part.workout))
+                BarMark(x: .value("Day", part.day, unit: unit), y: .value("ml", part.workout))
                     .foregroundStyle(by: .value("Part", String(localized: "Workout")))
-                BarMark(x: .value("Day", part.day, unit: .day), y: .value("ml", part.weather))
+                BarMark(x: .value("Day", part.day, unit: unit), y: .value("ml", part.weather))
                     .foregroundStyle(by: .value("Part", String(localized: "Weather")))
             }
             .chartForegroundStyleScale([String(localized: "Base"): Color.accentColor.opacity(0.5),
                                         String(localized: "Workout"): Color.orange,
                                         String(localized: "Weather"): Dojo.seal])
             .chartXAxis {
-                AxisMarks(values: .stride(by: .day, count: days > 7 ? 7 : 1)) { _ in
-                    AxisValueLabel(format: days > 7 ? .dateTime.day().month(.defaultDigits) : .dateTime.weekday(.narrow))
+                if isYear {
+                    AxisMarks(values: .stride(by: .month)) { _ in AxisValueLabel(format: .dateTime.month(.narrow)) }
+                } else {
+                    AxisMarks(values: .stride(by: .day, count: days > 7 ? 7 : 1)) { _ in
+                        AxisValueLabel(format: days > 7 ? .dateTime.day().month(.defaultDigits) : .dateTime.weekday(.narrow))
+                    }
                 }
             }
             .chartYAxis {
