@@ -78,6 +78,8 @@ enum SettingsKey {
     static let firstLaunchChecked = "firstLaunchChecked"
     /// Debug builds only: lock Premium and buy from SipSensei.storekit (16 Dec 2026).
     static let premiumTestStore = "premiumTestStore"
+    /// Cosmetic: the drop holds a coffee cup on Today (the tip's thank-you, 16 Dec 2026).
+    static let dropCup = "dropCup"
 }
 
 /// Runs once per install, before anything else reads the settings: tells a

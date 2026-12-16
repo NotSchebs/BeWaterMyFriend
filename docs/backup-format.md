@@ -63,7 +63,7 @@ An object of optional numbers, per 100 ml (or per 100 g with `powderGrams`). A m
 
 Values are a tagged object: `{"number": {"_0": 2500}}`, `{"bool": {"_0": true}}` or `{"text": {"_0": "dark"}}`. Unknown names are ignored. The app writes:
 
-`dailyGoalML`, `dayEndMinutes`, `selectedPalette`, `customPalettes`, `dojoBestGoalDays`, `dojoBelt`, `prestigeLevel`, `prestigeBaseGoalDays`, `healthWriteDelay`, `appearance`, `reminderStartMinutes`, `reminderEndMinutes`, `reminderIntervalMinutes`, `reminderSkipOnTrack`, `reminderSmart`, `goalMode`, `weightFromHealth`, `manualWeightKg`, `goalMlPerKg`, `useWorkouts`, `workoutMlPerHour2`, `useWeather`, `heatThresholdC`, `heatExtraML2`, `heatMaxExtraML2`, `coldThresholdC`, `coldExtraML`, `temperatureUnit`, `volumeUnit`, `paceNotes`, `weekStart`, `hapticsEnabled`, `statsCards`, `statsCalendarMonth`, `habits`, `caffeineSpeed`, `bedtimeMinutes`, `currencyCode`, `usualWeeklySpend`.
+`dailyGoalML`, `dayEndMinutes`, `selectedPalette`, `customPalettes`, `dojoBestGoalDays`, `dojoBelt`, `prestigeLevel`, `prestigeBaseGoalDays`, `healthWriteDelay`, `appearance`, `reminderStartMinutes`, `reminderEndMinutes`, `reminderIntervalMinutes`, `reminderSkipOnTrack`, `reminderSmart`, `goalMode`, `weightFromHealth`, `manualWeightKg`, `goalMlPerKg`, `useWorkouts`, `workoutMlPerHour2`, `useWeather`, `heatThresholdC`, `heatExtraML2`, `heatMaxExtraML2`, `coldThresholdC`, `coldExtraML`, `temperatureUnit`, `volumeUnit`, `paceNotes`, `weekStart`, `hapticsEnabled`, `statsCards`, `statsCalendarMonth`, `habits`, `caffeineSpeed`, `bedtimeMinutes`, `currencyCode`, `usualWeeklySpend`, `dropCup` (since 0.5).
 
 `customPalettes` is text holding a JSON array of palettes: `{"id": "…", "name": "…", "colors": {"water": "#3A7BD5", …}}`.
 

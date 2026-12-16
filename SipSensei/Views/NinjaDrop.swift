@@ -20,6 +20,10 @@ struct NinjaDrop: View {
     /// A face for the Stats cards' poses; `.auto` follows the mood and progress.
     var face: Face = .auto
 
+    /// The tip's thank-you (16 Dec 2026): an arm on the left holding a coffee cup.
+    /// Switched on in Settings › Appearance; never on the strong pose, which needs both arms.
+    var cup: Bool = false
+
     enum Face { case auto, asleep, worried, proud }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -37,6 +41,7 @@ struct NinjaDrop: View {
             ZStack {
                 if jittering { speedLines(w: w, h: h) }
                 if mood == .strong { arms(w: w, h: h) }
+                else if cup { cupArm(w: w, h: h) }
                 tails(w: w, h: h)
 
                 DropShape().fill(Dojo.card)
@@ -148,7 +153,8 @@ struct NinjaDrop: View {
         case .hyper: .wide
         case .tipsy: .sleepy
         case .drunk: .dizzy
-        default: progress >= 1 ? .happy : .focused
+        // Happy with a full goal, and with the coffee cup (user, 16 Dec 2026).
+        default: progress >= 1 || (cup && mood != .strong) ? .happy : .focused
         }
     }
 
@@ -204,6 +210,27 @@ struct NinjaDrop: View {
             .animation(.easeInOut(duration: 0.7).repeatForever(), value: animate)
             .offset(x: side * w * 0.5, y: h * 0.18)
         }
+    }
+
+    /// One arm out to the left (the tails are on the right) with a mug and two wisps of steam.
+    private func cupArm(w: Double, h: Double) -> some View {
+        // Drawn as a line from the body to the hand, so the hand always sits at the arm's end.
+        let shoulder = CGPoint(x: w * 0.12, y: h * 0.7)
+        let hand = CGPoint(x: -w * 0.12, y: h * 0.56)
+        let arm = Path { p in p.move(to: shoulder); p.addLine(to: hand) }
+        return ZStack {
+            arm.stroke(Dojo.ink, style: StrokeStyle(lineWidth: w * 0.14 + 2.4, lineCap: .round))
+            arm.stroke(Dojo.water, style: StrokeStyle(lineWidth: w * 0.14, lineCap: .round))
+            CoffeeCup(steaming: animate)
+                .frame(width: w * 0.46, height: w * 0.46)
+                .position(x: -w * 0.3, y: h * 0.47)
+            Circle().fill(Dojo.water)
+                .overlay(Circle().stroke(Dojo.ink, lineWidth: 1.2))
+                .frame(width: w * 0.17, height: w * 0.17)
+                .position(hand)
+        }
+        .frame(width: w, height: h)
+        .accessibilityHidden(true)
     }
 
     private func speedLines(w: Double, h: Double) -> some View {
@@ -372,4 +399,41 @@ extension DrinkTint {
         }
     }
     .padding(40)
+}
+
+/// A mug with a coffee top and steam, drawn in the drop's ink so it reads in both themes.
+struct CoffeeCup: View {
+    var steaming: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let s = geo.size.width
+            let line = max(s * 0.07, 1.2)
+            ZStack {
+                // Handle on the left, away from the drop.
+                Circle()
+                    .stroke(Dojo.ink, lineWidth: line)
+                    .frame(width: s * 0.3, height: s * 0.3)
+                    .offset(x: -s * 0.3, y: s * 0.12)
+                UnevenRoundedRectangle(bottomLeadingRadius: s * 0.16, bottomTrailingRadius: s * 0.16)
+                    .fill(Dojo.card)
+                    .overlay(alignment: .top) {
+                        Rectangle().fill(Color(red: 0.45, green: 0.29, blue: 0.18)).frame(height: s * 0.1)
+                    }
+                    .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: s * 0.16, bottomTrailingRadius: s * 0.16))
+                    .overlay(UnevenRoundedRectangle(bottomLeadingRadius: s * 0.16, bottomTrailingRadius: s * 0.16)
+                        .stroke(Dojo.ink, lineWidth: line))
+                    .frame(width: s * 0.56, height: s * 0.5)
+                    .offset(y: s * 0.12)
+                ForEach(0..<2) { i in
+                    Capsule()
+                        .fill(Dojo.ink.opacity(steaming ? 0.15 : 0.4))
+                        .frame(width: line, height: s * 0.24)
+                        .offset(x: s * (i == 0 ? -0.1 : 0.1), y: -s * (steaming ? 0.34 : 0.27))
+                        .animation(.easeInOut(duration: 1.6).repeatForever().delay(Double(i) * 0.5), value: steaming)
+                }
+            }
+            .frame(width: s, height: s)
+        }
+    }
 }

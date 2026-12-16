@@ -11,11 +11,14 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    NavigationLink { PremiumPage() } label: {
-                        SettingsRow("Premium", symbol: "star.fill", color: .orange)
+                // Once bought, it moves to Settings › About, so it doesn't sit on top like an ad.
+                if !(PremiumAccess.enforced && PurchaseStore.shared.entitlements.status == .premium) {
+                    Section {
+                        NavigationLink { PremiumPage() } label: {
+                            SettingsRow("Premium", symbol: "star.fill", color: .orange)
+                        }
+                        .accessibilityIdentifier("settingsPremium")
                     }
-                    .accessibilityIdentifier("settingsPremium")
                 }
 
                 Section {

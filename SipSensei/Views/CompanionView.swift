@@ -18,15 +18,18 @@ struct CompanionView: View {
     var stats: DojoStats
     var goalDaysTowardBelt: Int
     var onTap: () -> Void
+    @AppStorage(SettingsKey.dropCup) private var cupOn = false
+    private var cup: Bool { cupOn && PremiumAccess.isUnlocked(.cup) && mood != .strong }
 
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 16) {
-                NinjaDrop(progress: progress, belt: belt, layers: layers, mood: mood, prestige: prestige, reaction: reaction)
+                NinjaDrop(progress: progress, belt: belt, layers: layers, mood: mood, prestige: prestige, reaction: reaction, cup: cup)
                     .frame(width: 64, height: 84)
                     // The headband tails reach ~20 pt past the drop on the right,
                     // arms and speed lines a little on the left: keep the text clear.
-                    .padding(.leading, 6)
+                    // The coffee cup reaches ~34 pt past the left edge.
+                    .padding(.leading, cup ? 34 : 6)
                     .padding(.trailing, 18)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(Typesetting.tidy(message))

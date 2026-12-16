@@ -449,6 +449,7 @@ struct DataHealthSettingsPage: View {
 struct AppearanceSettingsPage: View {
     @AppStorage(SettingsKey.appearance) private var appearanceRaw = Appearance.system.rawValue
     @AppStorage(SettingsKey.hapticsEnabled) private var hapticsEnabled = true
+    @AppStorage(SettingsKey.dropCup) private var dropCup = false
 
     var body: some View {
         SettingsPage("Appearance") {
@@ -473,8 +474,24 @@ struct AppearanceSettingsPage: View {
                 Text("Small vibrations when you log a drink, earn a belt or arrange tiles.")
             }
 
-            // Room for the ninja drop's look and app icons (Premium, later).
-            // Hidden while it has nothing in it.
+            // The ninja drop's look; app icons and Premium extras join here later (block 4).
+            Section {
+                if PremiumAccess.isUnlocked(.cup) {
+                    Toggle(isOn: $dropCup) {
+                        Label("Coffee cup", systemImage: "cup.and.saucer.fill")
+                    }
+                    .accessibilityIdentifier("cupToggle")
+                } else {
+                    Label("Coffee cup", systemImage: "lock.fill")
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("The drop")
+            } footer: {
+                Text(PremiumAccess.isUnlocked(.cup)
+                     ? "The drop holds a coffee cup on Today. A thank-you for your tip."
+                     : "A thank-you for any tip, in Settings › About › Tip jar.")
+            }
         }
     }
 }
@@ -521,8 +538,14 @@ struct AboutSettingsPage: View {
                 }
             }
 
-            // Room for later (with Premium): "Rate SipSensei" and the tip jar go here.
-            // Hidden while there's nothing to show.
+            Section {
+                NavigationLink { TipJarPage() } label: { Label("Tip jar", systemImage: "cup.and.saucer") }
+                    .accessibilityIdentifier("aboutTipJar")
+                // Once bought, Premium moves here from the top of Settings (user, 16 Dec 2026).
+                if PremiumAccess.enforced && PurchaseStore.shared.entitlements.status == .premium {
+                    NavigationLink { PremiumPage() } label: { Label("Premium: thank you", systemImage: "star.fill") }
+                }
+            }
         }
     }
 }
