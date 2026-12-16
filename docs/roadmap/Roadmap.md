@@ -37,7 +37,10 @@ The paid Apple developer account (about CHF 99 a year) is bought only once the p
 - **Free again:** the CSV export (it's your own data).
 - **Locks:** every Premium thing shows a lock; with Premium the lock is gone.
 - **Where Premium is offered:** a Premium row in Settings, tapping something locked, and one last page in the tutorial ("Everything you need is free"; **Continue for free** is the big button, "See Premium" a small link, and it says one-time purchase, no subscription). No pop-ups, no reminders, the drop never asks.
-- **Tip jar** (Settings › About): CHF 1, 3 and 5. The first tip of any size unlocks one thank-you item (e.g. a coffee cup for the drop or a Supporter palette); bigger tips unlock nothing more. Tips are consumables kept in the purchase history (`SKIncludeConsumableInAppPurchaseHistory`, iOS 18+), so the item comes back on a new phone. The tip screen says what it unlocks.
+- **Tip jar** (Settings › About): CHF 1, 3 and 5. The first tip of any size unlocks one thank-you item: a coffee cup the drop holds, switched on and off in Settings › Appearance like every cosmetic (user, 16 Dec); bigger tips unlock nothing more. Tips are consumables kept in the purchase history (`SKIncludeConsumableInAppPurchaseHistory`, iOS 18+), so the item comes back on a new phone. The tip screen says what it unlocks.
+- **When it goes on sale:** after block 3, together with the Stats widget (below). The code is built in block 2 behind an "on sale" switch that stays off until then, so everything stays free on the phone meanwhile.
+- **More Premium, decided 16 Dec:** extra widgets (a Stats widget with this week's bars and average; a Caffeine widget with caffeine left at bedtime, also on the Lock Screen; the current widgets stay free) and a monthly report (one page per month, shared as an image or PDF). Ideas kept for later: comparing any two periods, nutrient trends over months.
+- **Free:** sharing a card as an image (it also advertises the app).
 - **Other platforms:** Apple's StoreKit only, for now. When an Android app exists: RevenueCat with a one-time transfer code (no account, no email); purchases made before can be carried over.
 
 ## 3. Stats: past periods
