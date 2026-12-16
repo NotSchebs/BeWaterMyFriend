@@ -1,0 +1,98 @@
+{
+  "identifier" : "5E1A7C21",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "4.90",
+      "familyShareable" : true,
+      "internalID" : "6740000001",
+      "localizations" : [
+        {
+          "description" : "Long-term stats and extras. One-time purchase, not a subscription.",
+          "displayName" : "SipSensei Premium",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.notschebs.BeWaterMyFriend.premium",
+      "referenceName" : "Premium",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "0.00",
+      "familyShareable" : false,
+      "internalID" : "6740000002",
+      "localizations" : [
+        {
+          "description" : "Try Premium free for 14 days. After that it's a one-time purchase.",
+          "displayName" : "14-Day Trial",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.notschebs.BeWaterMyFriend.trial14",
+      "referenceName" : "14-Day Trial",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "1.00",
+      "familyShareable" : false,
+      "internalID" : "6740000003",
+      "localizations" : [
+        {
+          "description" : "A small thank-you. Your first tip gives the drop a coffee cup.",
+          "displayName" : "Small coffee",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.notschebs.BeWaterMyFriend.tip.small",
+      "referenceName" : "Tip small",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "3.00",
+      "familyShareable" : false,
+      "internalID" : "6740000004",
+      "localizations" : [
+        {
+          "description" : "A thank-you. Your first tip gives the drop a coffee cup.",
+          "displayName" : "Coffee",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.notschebs.BeWaterMyFriend.tip.coffee",
+      "referenceName" : "Tip coffee",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "5.00",
+      "familyShareable" : false,
+      "internalID" : "6740000005",
+      "localizations" : [
+        {
+          "description" : "A big thank-you. Your first tip gives the drop a coffee cup.",
+          "displayName" : "Big thank-you",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.notschebs.BeWaterMyFriend.tip.big",
+      "referenceName" : "Tip big",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_CH",
+    "_storefront" : "CHE",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
