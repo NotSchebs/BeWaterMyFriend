@@ -71,8 +71,12 @@ struct BackupSection: View {
                 message = r.skippedDrinks > 0
                     ? String(localized: "Imported \(drinks) and \(presets) (\(r.skippedDrinks) already here).")
                     : String(localized: "Imported \(drinks) and \(presets).")
+            } catch BackupError.newerVersion {
+                message = String(localized: "This backup comes from a newer version of SipSensei. Update the app, then import it again.")
+            } catch BackupError.tooLarge {
+                message = String(localized: "That file is too large to be a SipSensei backup. Nothing was imported.")
             } catch {
-                message = String(localized: "That file isn't a SipSensei backup.")
+                message = String(localized: "That file isn't a SipSensei backup, or its data is damaged. Nothing was imported.")
             }
         }
     }

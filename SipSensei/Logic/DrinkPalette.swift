@@ -78,6 +78,31 @@ nonisolated struct DrinkPalette: Codable, Hashable, Identifiable, Sendable {
     }
 
     /// An editable copy: "My Garden", then "My Garden 2" and so on.
+    /// Palettes from a backup added to the phone's own (16 Dec 2026). The phone's stay as they are;
+    /// an identical one (same name and colours) is skipped; one whose name is taken but whose colours
+    /// differ comes in as "Name (backup)"; a taken id gets a new one. Importing twice changes nothing.
+    static func merging(_ incoming: [DrinkPalette], into own: [DrinkPalette]) -> [DrinkPalette] {
+        var result = own
+        for var palette in incoming {
+            let sameName = { (p: DrinkPalette) in p.name.lowercased() == palette.name.lowercased() }
+            if result.contains(where: { sameName($0) && $0.colors == palette.colors }) { continue }
+            let backupName = "\(palette.name) (backup)"
+            if let twin = result.first(where: { $0.name.lowercased() == backupName.lowercased() }), twin.colors == palette.colors { continue }
+            let taken = (presets + result).map { $0.name.lowercased() }
+            if taken.contains(palette.name.lowercased()) {
+                var name = backupName
+                var number = 2
+                while taken.contains(name.lowercased()) { name = "\(backupName) \(number)"; number += 1 }
+                palette.name = name
+            }
+            if result.contains(where: { $0.id == palette.id }) || presets.contains(where: { $0.id == palette.id }) {
+                palette.id = UUID().uuidString
+            }
+            result.append(palette)
+        }
+        return result
+    }
+
     func copy(id: String, existingNames: [String]) -> DrinkPalette {
         let base = isPreset ? String(localized: "My \(name)") : name
         var candidate = base

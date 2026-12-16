@@ -64,8 +64,19 @@ nonisolated struct BackupFile: Codable, Sendable {
     }
 }
 
-/// Builds and applies backups.
+/// Why a backup file was refused. Nothing on the phone changes when this is thrown.
+nonisolated enum BackupError: Error, Equatable {
+    case tooLarge
+    /// Made by a newer SipSensei: update the app first.
+    case newerVersion
+    /// Not a SipSensei backup, or its data is broken. The text says what failed (for tests and logs).
+    case invalid(String)
+}
+
+/// Builds and applies backups. The file format is described in docs/backup-format.md.
 enum Backup {
+    /// Far above 10 years of heavy use (a few MB); bigger files aren't read at all.
+    static let maxBytes = 50_000_000
     /// Settings that belong in a backup. Internal flags (seeding, repairs,
     /// pending Health deletes, cached calculations) are left out.
     static let settingKeys: [String] = [
@@ -127,10 +138,84 @@ enum Backup {
         return try encoder.encode(file)
     }
 
-    static func decode(_ data: Data) throws -> BackupFile {
+    /// Reads and checks a backup. Every import goes through here, so a broken,
+    /// oversized or newer file is refused before anything is changed.
+    static func decode(_ data: Data, now: Date = .now) throws -> BackupFile {
+        guard data.count <= maxBytes else { throw BackupError.tooLarge }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return try decoder.decode(BackupFile.self, from: data)
+        // The version first: a newer app may have changed the rest of the layout.
+        struct VersionOnly: Decodable { var version: Int? }
+        guard let version = (try? decoder.decode(VersionOnly.self, from: data))?.version else {
+            throw BackupError.invalid("no version")
+        }
+        guard version <= BackupFile.currentVersion else { throw BackupError.newerVersion }
+        guard version >= 1 else { throw BackupError.invalid("version \(version)") }
+        let file: BackupFile
+        do { file = try decoder.decode(BackupFile.self, from: data) } catch { throw BackupError.invalid("layout: \(error)") }
+        try validate(file, now: now)
+        return file
+    }
+
+    /// Refuses data that can't be real: impossible numbers, dates outside 2000 … now,
+    /// unreadable palettes, absurd text. Unusual but possible values (a 5 l bottle) pass.
+    static func validate(_ file: BackupFile, now: Date) throws {
+        func fail(_ why: String) -> BackupError { .invalid(why) }
+        let earliest = Date(timeIntervalSince1970: 946_684_800)  // 1 Jan 2000
+        let latest = now.addingTimeInterval(2 * 86_400)          // time zones and clock drift
+        func date(_ d: Date?, _ what: String) throws {
+            guard let d else { return }
+            guard d >= earliest, d <= latest else { throw fail("\(what) date \(d)") }
+        }
+        func amount(_ v: Double?, _ what: String, max: Double = .greatestFiniteMagnitude) throws {
+            guard let v else { return }
+            guard v.isFinite, v >= 0, v <= max else { throw fail("\(what) \(v)") }
+        }
+        func text(_ t: String?, _ what: String) throws {
+            guard (t?.count ?? 0) <= 500 else { throw fail("\(what) too long") }
+        }
+        func nutrients(_ n: Nutrients, _ what: String) throws {
+            let values = try JSONDecoder().decode([String: Double].self, from: JSONEncoder().encode(n))
+            for (key, v) in values { try amount(v, "\(what) \(key)") }
+        }
+
+        guard file.drinks.count <= 1_000_000, file.presets.count <= 10_000, (file.dayGoals?.count ?? 0) <= 100_000
+        else { throw fail("too many items") }
+        try date(file.exportedAt, "export")
+        for d in file.drinks {
+            try date(d.timestamp, "drink"); try date(d.healthWrittenAt, "Health")
+            try amount(d.volumeML, "amount"); try amount(d.alcoholPercent, "alcohol", max: 100)
+            try amount(d.hydrationPercent, "hydration"); try amount(d.powderGrams, "powder"); try amount(d.price, "price")
+            try nutrients(d.nutrientsPer100ml, "drink")
+            for t in [d.name, d.category, d.source, d.barcode ?? ""] { try text(t, "drink text") }
+        }
+        for p in file.presets {
+            try amount(p.volumeML, "preset amount"); try amount(p.alcoholPercent, "preset alcohol", max: 100)
+            try amount(p.hydrationPercent, "preset hydration"); try amount(p.powderGrams, "preset powder")
+            try amount(p.price, "preset price"); try nutrients(p.nutrientsPer100ml, "preset")
+            for t in [p.name, p.category, p.barcode ?? ""] { try text(t, "preset text") }
+        }
+        let dayKey = /^\d{4}-\d{2}-\d{2}$/
+        for g in file.dayGoals ?? [] {
+            guard g.dayKey.wholeMatch(of: dayKey) != nil else { throw fail("day key \(g.dayKey)") }
+            for v in [g.goalML, g.weightKg, g.workoutMinutes, g.workoutML, g.heatML, g.coldML] { try amount(v, "goal") }
+            if let t = g.maxTempC, !t.isFinite { throw fail("temperature") }
+        }
+        for (key, value) in file.settings {
+            switch value {
+            case .number(let n): guard n.isFinite else { throw fail("setting \(key)") }
+            case .text(let t):
+                guard t.count <= 200_000 else { throw fail("setting \(key) too long") }
+                if key == SettingsKey.customPalettes { try palettes(t) }
+            case .bool: break
+            }
+        }
+    }
+
+    private static func palettes(_ text: String) throws {
+        guard let list = try? JSONDecoder().decode([DrinkPalette].self, from: Data(text.utf8)), list.count <= 200,
+              list.allSatisfy({ p in p.name.count <= 500 && p.colors.values.allSatisfy { DrinkPalette.rgb(hex: $0) != nil } })
+        else { throw BackupError.invalid("palettes") }
     }
 
     struct ImportResult: Equatable {
@@ -213,6 +298,14 @@ enum Backup {
         // Settings: take the backup's values; progress counters only ever go up.
         let progressKeys: Set<String> = [SettingsKey.dojoBestGoalDays, SettingsKey.dojoBelt, SettingsKey.prestigeLevel]
         for (key, value) in file.settings where settingKeys.contains(key) && key != SettingsKey.prestigeBaseGoalDays {
+            // Palettes are merged (16 Dec 2026): ones made after the backup stay, and so does the chosen one.
+            if key == SettingsKey.selectedPalette, defaults.string(forKey: key) != nil { continue }
+            if key == SettingsKey.customPalettes, case .text(let text) = value {
+                let decoded = { (t: String?) in (try? JSONDecoder().decode([DrinkPalette].self, from: Data((t ?? "").utf8))) ?? [] }
+                let merged = DrinkPalette.merging(decoded(text), into: decoded(defaults.string(forKey: key)))
+                if let data = try? JSONEncoder().encode(merged) { defaults.set(String(decoding: data, as: UTF8.self), forKey: key) }
+                continue
+            }
             switch value {
             case .number(let n):
                 if progressKeys.contains(key) {
