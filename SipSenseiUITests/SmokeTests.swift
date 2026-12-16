@@ -484,4 +484,21 @@ final class SmokeTests: XCTestCase {
         attachScreenshot("csv-export")
         assertAlive("CSV export")
     }
+
+    /// Premium (16 Dec 2026): the page must say it isn't a subscription; the tip jar opens.
+    func testPremiumPageAndTipJar() {
+        openSettings("settingsPremium")
+        let footer = app.staticTexts["premiumNotSubscription"].firstMatch
+        scrollTo(footer)
+        XCTAssertTrue(footer.label.contains("not a subscription"), footer.label)
+        attachScreenshot("premium")
+        app.navigationBars.buttons.firstMatch.tap()
+        openSettings("settingsAbout")
+        let tipJar = app.buttons["aboutTipJar"].firstMatch
+        scrollTo(tipJar)
+        tipJar.tap()
+        XCTAssertTrue(app.staticTexts["Tip jar"].firstMatch.waitForExistence(timeout: 3))
+        attachScreenshot("tip-jar")
+        assertAlive("Premium and tip jar")
+    }
 }
