@@ -24,6 +24,9 @@ struct SipSenseiApp: App {
         } else {
             // Before anything reads the settings (the palette store included).
             FirstLaunch.prepare(defaults: .standard)
+            // Left in Documents by the removed hitch logger (Nov 2026; it showed in the Files app).
+            // shortcut: checked on every launch (a no-op once it's gone); delete this line after the first App Store version.
+            try? FileManager.default.removeItem(at: URL.documentsDirectory.appending(path: "hitches.txt"))
             do {
                 let opened = try DrinkDatabase.makeContainer()
                 container = opened
