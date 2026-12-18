@@ -4,6 +4,7 @@ import SwiftUI
 /// small zodiac animals scattered on them (mock-up D, chosen by the user), sakura, or the Golden Dragon.
 struct TodayBackgroundView: View {
     var background: TodayBackground
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         switch background {
@@ -22,10 +23,12 @@ struct TodayBackgroundView: View {
                 SakuraPetals(color: Self.pink.opacity(0.45))
             }
         case .goldenDragon:
+            // Dimmer in dark mode: at full strength the white ring text was hard to read (user, 18 Dec).
+            let dim = scheme == .dark ? 0.5 : 1.0
             ZStack {
-                LinearGradient(colors: [Self.gold.opacity(0.14), Self.gold.opacity(0.03)], startPoint: .top, endPoint: .bottom)
-                SeigaihaPattern(color: Self.gold).opacity(0.16)
-                ScatteredGlyphs(glyph: ZodiacAnimal.dragon.emoji, color: Self.gold.opacity(0.45), spacing: 130, size: 26)
+                LinearGradient(colors: [Self.gold.opacity(0.14 * dim), Self.gold.opacity(0.03 * dim)], startPoint: .top, endPoint: .bottom)
+                SeigaihaPattern(color: Self.gold).opacity(0.16 * dim)
+                ScatteredGlyphs(glyph: ZodiacAnimal.dragon.emoji, color: Self.gold.opacity(0.45 * dim), spacing: 130, size: 26)
             }
         }
     }

@@ -45,6 +45,8 @@ struct NinjaDrop: View {
                 if mood == .strong { arms(w: w, h: h) }
                 else if holding != .none { handArm(holding, w: w, h: h) }
                 tails(w: w, h: h)
+                // Behind the body, so no red shows inside the drop.
+                if look.plate { DropOutfit.plateTails(w: w, h: h) }
                 if look.suit { Nunchaku().frame(width: w * 0.42, height: h * 0.5).position(x: w * 1.02, y: h * 0.8) }
 
                 DropShape().fill(look.suit ? DropOutfit.suitYellow : Dojo.card)
@@ -485,37 +487,34 @@ enum DropOutfit {
         .frame(width: w, height: h)
     }
 
-    /// A second band higher up: red cloth (the dropped scarf's look), a metal plate with our
-    /// drop mark, and two ends hanging on the left (option C of four, user 16 Dec 2026).
-    static func plate(w: Double, h: Double, cloth: Color = clothRed, metal: Bool = true, tails: Bool = true) -> some View {
+    /// Two cloth ends hanging on the left (the mask's tails are on the right). Drawn behind the body.
+    static func plateTails(w: Double, h: Double, cloth: Color = clothRed) -> some View {
         let line = max(w * 0.03, 1)
         return ZStack {
-            if tails {
-                // Two cloth ends hanging on the left (the mask's tails are on the right).
-                ForEach(0..<2) { i in
-                    Capsule().fill(cloth).overlay(Capsule().stroke(Dojo.ink, lineWidth: line))
-                        .frame(width: w * 0.12, height: h * (i == 0 ? 0.26 : 0.2))
-                        .rotationEffect(.degrees(i == 0 ? 28 : 52), anchor: .top)
-                        .position(x: w * 0.12, y: h * (0.44 + (i == 0 ? 0.13 : 0.1)))
-                }
+            ForEach(0..<2) { i in
+                Capsule().fill(cloth).overlay(Capsule().stroke(Dojo.ink, lineWidth: line))
+                    .frame(width: w * 0.12, height: h * (i == 0 ? 0.26 : 0.2))
+                    .rotationEffect(.degrees(i == 0 ? 28 : 52), anchor: .top)
+                    .position(x: w * 0.12, y: h * (0.44 + (i == 0 ? 0.13 : 0.1)))
             }
+        }
+        .frame(width: w, height: h)
+    }
+
+    /// A second band higher up: red cloth (the dropped scarf's look) and a metal plate with our
+    /// drop mark (option C of four, user 16 Dec 2026). Its ends are `plateTails`.
+    static func plate(w: Double, h: Double, cloth: Color = clothRed) -> some View {
+        ZStack {
             Rectangle().fill(cloth)
                 .frame(width: w, height: h * 0.075)
                 .position(x: w * 0.5, y: h * 0.44)
                 .mask(DropShape())
-            if metal {
-                RoundedRectangle(cornerRadius: w * 0.04)
-                    .fill(LinearGradient(colors: [Color(white: 0.9), Color(white: 0.65)], startPoint: .top, endPoint: .bottom))
-                    .overlay(RoundedRectangle(cornerRadius: w * 0.04).stroke(Dojo.ink, lineWidth: max(w * 0.025, 1)))
-                    .overlay(DropShape().stroke(Color(white: 0.35), lineWidth: max(w * 0.02, 0.8)).frame(width: w * 0.08, height: h * 0.075))
-                    .frame(width: w * 0.36, height: h * 0.11)
-                    .position(x: w * 0.5, y: h * 0.44)
-            } else {
-                // A knot instead of the plate.
-                Circle().fill(cloth).overlay(Circle().stroke(Dojo.ink, lineWidth: line))
-                    .frame(width: w * 0.13, height: w * 0.13)
-                    .position(x: w * 0.2, y: h * 0.44)
-            }
+            RoundedRectangle(cornerRadius: w * 0.04)
+                .fill(LinearGradient(colors: [Color(white: 0.9), Color(white: 0.65)], startPoint: .top, endPoint: .bottom))
+                .overlay(RoundedRectangle(cornerRadius: w * 0.04).stroke(Dojo.ink, lineWidth: max(w * 0.025, 1)))
+                .overlay(DropShape().stroke(Color(white: 0.35), lineWidth: max(w * 0.02, 0.8)).frame(width: w * 0.08, height: h * 0.075))
+                .frame(width: w * 0.36, height: h * 0.11)
+                .position(x: w * 0.5, y: h * 0.44)
         }
         .frame(width: w, height: h)
     }

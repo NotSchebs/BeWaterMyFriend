@@ -151,6 +151,10 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("0.8", [
+            "With the hat and the forehead plate on, the plate's ends now hang behind the drop.",
+            "The Golden Dragon background is softer in dark mode, so the text on it is easier to read.",
+        ]),
         ("0.7", [
             "New looks in Settings › Appearance. Streaks unlock 12 zodiac backgrounds, from the rat at 3 days to the dragon at a year, and they stay once earned.",
             "Each belt you reach unlocks an app icon in its colour.",
