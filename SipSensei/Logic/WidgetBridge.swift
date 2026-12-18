@@ -31,8 +31,47 @@ enum WidgetBridge {
                 var drink = WidgetDrink(preset: preset, now: now)
                 drink.starNumber = index + 1
                 return drink
-            }
+            },
+            week: week(context: context, defaults: defaults, boundary: boundary, today: boundary.logicalDay(for: now)),
+            caffeine: caffeine(context: context, defaults: defaults, boundary: boundary, today: boundary.logicalDay(for: now)),
+            premium: PremiumAccess.isUnlocked(.stats)
         )
+    }
+
+    /// This week's days for the Week widget: only this week's drinks and goals are fetched.
+    static func week(context: ModelContext, defaults: UserDefaults, boundary: DayBoundary, today: Date) -> [WidgetDay] {
+        let calendar = boundary.calendar
+        guard let start = calendar.dateInterval(of: .weekOfYear, for: today)?.start else { return [] }
+        let from = boundary.interval(forLogicalDay: start).start
+        let entries = (try? context.fetch(FetchDescriptor<DrinkEntry>(predicate: #Predicate { $0.timestamp >= from }))) ?? []
+        let todayGoal = defaults.object(forKey: SettingsKey.dailyGoalML) as? Double ?? SettingsDefault.dailyGoalML
+        let startKey = DayGoals.key(for: start, calendar: calendar)
+        let rows = (try? context.fetch(FetchDescriptor<DayGoal>(predicate: #Predicate { $0.dayKey >= startKey }))) ?? []
+        let goals = DayGoals.make(rows: rows, todayGoal: todayGoal,
+                                  today: today, calendar: calendar)
+        return (0..<7).compactMap { offset in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: start) else { return nil }
+            let summary = Summaries.summary(forLogicalDay: day, entries: entries, boundary: boundary)
+            return WidgetDay(day: day, ml: summary.entryCount > 0 && day <= today ? summary.goalFluidML : nil,
+                             goalML: goals.goal(for: day))
+        }
+    }
+
+    /// Today's caffeine curve and latest coffee for the Caffeine widget. Fixed steps from the
+    /// day's start, so publishing again without new drinks gives the same snapshot.
+    /// shortcut: bedtime from the setting only (Health's usual bedtime needs an async read); upgrade if users ask.
+    static func caffeine(context: ModelContext, defaults: UserDefaults, boundary: DayBoundary, today: Date) -> WidgetCaffeine {
+        let start = boundary.interval(forLogicalDay: today).start
+        let from = start.addingTimeInterval(-24 * 3600)
+        let entries = ((try? context.fetch(FetchDescriptor<DrinkEntry>(predicate: #Predicate { $0.timestamp >= from }))) ?? [])
+            .filter { $0.caffeineMg > 0 }
+        let speed = CaffeineSpeed.stored(defaults.string(forKey: SettingsKey.caffeineSpeed))
+        let bedtimeMinutes = defaults.object(forKey: SettingsKey.bedtimeMinutes) as? Int ?? 23 * 60
+        let bedtime = Sleep.bedtime(bedtimeMinutes, on: today, boundary: boundary)
+        let curve = StatsExtras.caffeineCurve(entries: entries, from: start, to: bedtime.addingTimeInterval(3600), speed: speed)
+        let already = StatsExtras.caffeineLeft(entries: entries, at: bedtime, speed: speed)
+        return WidgetCaffeine(start: start, mg: curve.map { ($0.mg * 10).rounded() / 10 }, bedtime: bedtime,
+                              latestCoffee: CaffeineInsights.latestCoffee(alreadyAtBedtime: already, bedtime: bedtime, speed: speed))
     }
 
     /// Tells the widgets, but only if something changed: `quickDrinks` carry no

@@ -66,6 +66,41 @@ nonisolated struct WidgetSnapshot: Codable, Equatable, Sendable {
     var recent: [WidgetDrink]
     /// Up to three: the Quick log's top three (the stars), in order.
     var quickDrinks: [WidgetDrink]
+    /// For the Premium widgets (1.5). Optional, so older snapshots still decode.
+    /// The 7 days of the current week (the user's start of week), future days without amounts.
+    var week: [WidgetDay]?
+    var caffeine: WidgetCaffeine?
+    /// `PremiumAccess.isUnlocked(.stats)` when the app published; the widget can't ask the store.
+    var premium: Bool?
+}
+
+/// One day of the week on the Week widget. `ml` is nil on a day without drinks ("no data").
+nonisolated struct WidgetDay: Codable, Equatable, Sendable {
+    var day: Date
+    var ml: Double?
+    var goalML: Double
+}
+
+/// Today's estimated caffeine, worked out in the app (the caffeine maths stays there):
+/// one value every 15 minutes from `start`, through an hour after bedtime.
+nonisolated struct WidgetCaffeine: Codable, Equatable, Sendable {
+    static let step: TimeInterval = 15 * 60
+    var start: Date
+    var mg: [Double]
+    var bedtime: Date
+    /// The latest time for a 100 mg coffee that leaves under 50 mg at bedtime; nil if none.
+    var latestCoffee: Date?
+
+    var end: Date { start.addingTimeInterval(Double(max(mg.count - 1, 0)) * Self.step) }
+
+    /// The value at the step at or before `time` (the first before the curve, the last after it).
+    func mg(at time: Date) -> Double {
+        guard !mg.isEmpty else { return 0 }
+        let index = Int((time.timeIntervalSince(start) / Self.step).rounded(.down))
+        return mg[min(max(index, 0), mg.count - 1)]
+    }
+
+    var atBedtime: Double { mg(at: bedtime) }
 }
 
 /// The shared folder.
@@ -128,6 +163,12 @@ nonisolated struct WidgetState: Sendable {
     var quickDrinks: [WidgetDrink]
     /// When this picture goes out of date: the mood fades or a new day starts.
     var nextChange: Date?
+    /// Premium widgets (1.5). Empty / nil before the app has published them.
+    var week: [WidgetDay] = []
+    var caffeine: WidgetCaffeine?
+    var premium = false
+    /// The moment this picture is for (the Caffeine widget reads its curve here).
+    var now: Date = .now
 
     var progress: Double { goalML > 0 ? ml / goalML : 0 }
 
@@ -160,6 +201,47 @@ extension WidgetState {
                            totalFluidML: summary.totalFluidML,
                            belt: Belt(rawValue: snapshot.beltRaw) ?? .white, prestige: snapshot.prestige,
                            palette: snapshot.palette ?? .dojo, volumeUnit: snapshot.volumeUnit ?? .ml, quickDrinks: snapshot.quickDrinks,
-                           nextChange: changes.min())
+                           nextChange: changes.min(),
+                           week: week(snapshot.week ?? [], today: today, todayML: summary.entryCount > 0 ? summary.goalFluidML : nil,
+                                      goalML: snapshot.goalML, calendar: calendar),
+                           caffeine: snapshot.caffeine.flatMap { now < $0.end ? $0 : nil },
+                           premium: snapshot.premium ?? false, now: now)
+    }
+
+    /// Made-up numbers for a Premium widget's preview in the widget gallery, so a free user
+    /// sees what the widget shows (placed widgets stay locked).
+    static func premiumSample(now: Date, calendar: Calendar = .current) -> WidgetState {
+        var state = WidgetState.empty
+        state.premium = true
+        state.now = now
+        let today = calendar.startOfDay(for: now)
+        let start = calendar.dateInterval(of: .weekOfYear, for: today)?.start ?? today
+        let amounts = [2150.0, 1700, 2400, 1900, 2050, 1600, 2200]
+        state.week = (0..<7).compactMap { offset in
+            calendar.date(byAdding: .day, value: offset, to: start).map {
+                WidgetDay(day: $0, ml: $0 <= today ? amounts[offset] : nil, goalML: 2000)
+            }
+        }
+        let mg = (0..<97).map { step -> Double in
+            let hours = Double(step) / 4
+            return hours < 8 ? 0 : (hours < 8.75 ? 95 * (hours - 8) / 0.75 : 95 * pow(0.5, (hours - 8.75) / 5))
+        }
+        state.caffeine = WidgetCaffeine(start: today, mg: mg, bedtime: today.addingTimeInterval(23 * 3600),
+                                        latestCoffee: today.addingTimeInterval(16 * 3600))
+        return state
+    }
+
+    /// The published week with today's live amount (drinks logged from the widget count too).
+    /// After the week has turned, a new week with only today's amount: the app fills it in when it opens.
+    static func week(_ days: [WidgetDay], today: Date, todayML: Double?, goalML: Double, calendar: Calendar) -> [WidgetDay] {
+        guard let first = days.first?.day else { return [] }
+        let weeksOn = max((calendar.dateComponents([.day], from: first, to: today).day ?? 0) / 7, 0)
+        let start = calendar.date(byAdding: .day, value: 7 * weeksOn, to: first) ?? first
+        return (0..<7).compactMap { offset -> WidgetDay? in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: start) else { return nil }
+            if calendar.isDate(day, inSameDayAs: today) { return WidgetDay(day: day, ml: todayML, goalML: goalML) }
+            let stored = weeksOn == 0 ? days.first { calendar.isDate($0.day, inSameDayAs: day) } : nil
+            return WidgetDay(day: day, ml: day < today ? stored?.ml : nil, goalML: stored?.goalML ?? goalML)
+        }
     }
 }

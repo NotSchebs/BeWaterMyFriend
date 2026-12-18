@@ -147,4 +147,59 @@ final class WidgetDataTests: XCTestCase {
         XCTAssertFalse(WidgetBridge.isSame(a, b))
         XCTAssertFalse(WidgetBridge.isSame(a, nil))
     }
+
+    // MARK: Premium widgets (1.5)
+
+    func testCaffeineCurveIsReadAtTheStepBefore() {
+        let start = date(2026, 12, 18, 0, 0)
+        let curve = WidgetCaffeine(start: start, mg: [0, 10, 20], bedtime: start.addingTimeInterval(30 * 60), latestCoffee: nil)
+        XCTAssertEqual(curve.mg(at: start.addingTimeInterval(20 * 60)), 10, "between steps: the one before")
+        XCTAssertEqual(curve.mg(at: start.addingTimeInterval(-60)), 0)
+        XCTAssertEqual(curve.mg(at: start.addingTimeInterval(5 * 3600)), 20, "after the end: the last")
+        XCTAssertEqual(curve.atBedtime, 20)
+        XCTAssertEqual(curve.end, start.addingTimeInterval(30 * 60))
+    }
+
+    func testWeekUsesTodaysLiveAmountAndTurnsOver() {
+        let monday = date(2026, 12, 14)
+        let days = (0..<7).map { WidgetDay(day: zurich.date(byAdding: .day, value: $0, to: monday)!, ml: $0 < 4 ? 1500 : nil, goalML: 2000) }
+        let thursday = date(2026, 12, 17)
+        let week = WidgetState.week(days, today: thursday, todayML: 1800, goalML: 2100, calendar: zurich)
+        XCTAssertEqual(week.map(\.ml), [1500, 1500, 1500, 1800, nil, nil, nil], "today live (widget taps count)")
+        XCTAssertEqual(week[3].goalML, 2100, "today's goal is the live one")
+
+        let nextTuesday = date(2026, 12, 22)
+        let next = WidgetState.week(days, today: nextTuesday, todayML: 300, goalML: 2000, calendar: zurich)
+        XCTAssertEqual(next.first?.day, date(2026, 12, 21), "a new week once the old one is over")
+        XCTAssertEqual(next.map(\.ml), [nil, 300, nil, nil, nil, nil, nil], "unknown days stay no data")
+        XCTAssertTrue(WidgetState.week([], today: thursday, todayML: 1, goalML: 2000, calendar: zurich).isEmpty)
+    }
+
+    func testSnapshotCarriesWeekCaffeineAndIsStable() throws {
+        let container = try ModelContainer(for: DrinkEntry.self, DrinkPreset.self, DayGoal.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        var coffee = Nutrients()
+        coffee.caffeineMg = 50
+        context.insert(DrinkEntry(timestamp: .now.addingTimeInterval(-3600), name: "Coffee", category: .coffee, volumeML: 200,
+                                  nutrientsPer100ml: coffee))
+        try context.save()
+        let defaults = freshDefaults()
+        let first = WidgetBridge.makeSnapshot(context: context, defaults: defaults)
+        XCTAssertEqual(first.week?.count, 7)
+        XCTAssertEqual(first.week?.compactMap(\.ml).count, 1, "only today has drinks")
+        let caffeine = try XCTUnwrap(first.caffeine)
+        XCTAssertGreaterThan(caffeine.mg(at: .now), 50, "the 100 mg coffee an hour ago")
+        XCTAssertEqual(first.premium, PremiumAccess.isUnlocked(.stats))
+        let again = WidgetBridge.makeSnapshot(context: context, defaults: defaults, now: .now.addingTimeInterval(60))
+        XCTAssertTrue(WidgetBridge.isSame(first, again), "publishing a minute later doesn't reload the widgets")
+    }
+
+    func testGallerySampleIsUnlockedAndOnlyFillsDaysSoFar() {
+        let sample = WidgetState.premiumSample(now: date(2026, 12, 17, 13), calendar: zurich)
+        XCTAssertTrue(sample.premium)
+        XCTAssertEqual(sample.week.count, 7)
+        XCTAssertNil(sample.week.last?.ml, "no amounts after today")
+        XCTAssertNotNil(sample.caffeine?.latestCoffee)
+    }
 }

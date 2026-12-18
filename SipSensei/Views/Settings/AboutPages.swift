@@ -151,6 +151,10 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("1.5", [
+            "Two new Premium widgets: This week (water each day with your goal) and Caffeine (now, at bedtime and your latest coffee), also on the Lock Screen.",
+            "The SipSensei widget stays free.",
+        ]),
         ("1.4", [
             "Alcohol: tap \"Weekly limit, streaks and cost\" on the Alcohol card.",
             "Set an optional weekly limit in standard drinks and see your current alcohol-free streak. Free.",
