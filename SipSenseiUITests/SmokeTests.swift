@@ -315,6 +315,25 @@ final class SmokeTests: XCTestCase {
         assertAlive("a challenge")
     }
 
+    /// Money page (18 Dec 2026): opens from the Money card and closes again.
+    func testMoneyPageOpens() {
+        tab("Stats")
+        app.buttons["Edit"].firstMatch.tap()
+        let add = app.buttons["Add Money"].firstMatch
+        scrollTo(add)
+        if add.exists { add.tap() }
+        app.buttons["Done"].firstMatch.tap()
+        let open = app.buttons["openMoneyPage"]
+        scrollTo(open)
+        XCTAssertTrue(open.exists, "the sample coffees have prices")
+        attachScreenshot("money-card")
+        open.tap()
+        XCTAssertTrue(app.staticTexts["Spending per month"].waitForExistence(timeout: 3))
+        attachScreenshot("money-page")
+        app.buttons["Done"].firstMatch.tap()
+        assertAlive("the Money page")
+    }
+
     /// Drink colours: choose a preset, make a copy, delete it again.
     func testDrinkColours() {
         openSettings("settingsAppearance")

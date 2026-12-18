@@ -151,6 +151,11 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("1.2", [
+            "Money (Premium): tap \"By month, budget and this year\" on the Money card for a year of spending, each drink type, cost per day and your most expensive habit.",
+            "Set an optional monthly budget. It only shows on that page: no reminders.",
+            "Premium cards now carry a small gold seal.",
+        ]),
         ("1.1", [
             "Challenges: pick one rule for 7 or 30 days, like no caffeine after 15:00 or nothing spent on drinks. A missed day never ends it.",
             "The challenge shows on Stats and as a small line under the drop on Today.",

@@ -131,6 +131,7 @@ struct StatsCardTitle: View {
             }
             if card.isPremium {
                 PremiumLock()
+                PremiumSeal()
             }
         }
     }
@@ -439,6 +440,7 @@ private struct MoneyCard: View {
     @AppStorage(SettingsKey.usualWeeklySpend) private var usual = 0.0
     /// The drink tapped to see what skipping it would have saved.
     @State private var skipped: String?
+    @State private var showPage = false
 
     var body: some View {
         let now = data.moneyNow, before = data.moneyBefore, trend = data.moneyTrend
@@ -500,6 +502,18 @@ private struct MoneyCard: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            // A sheet, not a navigation link: a link would make the whole card one row.
+            Button("By month, budget and this year", systemImage: "chart.bar.xaxis") { showPage = true }
+                .font(.subheadline.weight(.semibold))
+                .buttonStyle(.borderless)
+                .tint(Dojo.ink)
+                .accessibilityIdentifier("openMoneyPage")
+                .sheet(isPresented: $showPage) {
+                    NavigationStack {
+                        MoneyPage(boundary: data.boundary)
+                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showPage = false } } }
+                    }
+                }
         }
         .padding(.vertical, 4)
     }

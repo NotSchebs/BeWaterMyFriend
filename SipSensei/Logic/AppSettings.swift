@@ -70,6 +70,8 @@ enum SettingsKey {
     static let currencyCode = "currencyCode"
     /// Usual spend on drinks per week, for "saved vs. your usual". 0 = not set.
     static let usualWeeklySpend = "usualWeeklySpend"
+    /// The gentle monthly budget on the Money page (0 = none; 18 Dec 2026).
+    static let monthlyBudget = "monthlyBudget"
     /// The intro screens were shown (or skipped). Settings › About shows them again.
     static let tutorialSeen = "tutorialSeen"
     /// `WeekStart` raw value. Missing = the region's first day of the week.

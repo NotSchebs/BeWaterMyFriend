@@ -105,3 +105,91 @@ nonisolated enum Money {
     /// Skipping one of these a week saves this much a month (52 weeks ÷ 12 months).
     static func skipOneAWeekPerMonth(averagePrice: Double) -> Double { averagePrice * 52 / 12 }
 }
+
+/// The Money page (Premium, 18 Dec 2026, step 4 batch 2): a year of spending, per drink type,
+/// cost per day, the most expensive habit, a gentle monthly budget, saved this year.
+extension Money {
+    struct MonthSpend: Equatable, Sendable {
+        /// The first day of the month.
+        var month: Date
+        var total: Double
+        /// The current month only: what it comes to at this pace.
+        var projected: Double?
+    }
+
+    struct CategorySpend: Equatable, Sendable {
+        var category: DrinkCategory
+        /// This month so far.
+        var total: Double
+        /// The same days of last month (1–18 Nov on 18 Dec), for a fair trend.
+        var before: Double
+    }
+
+    struct Report: Equatable, Sendable {
+        /// 12 months, oldest first, the last being the current one.
+        var months: [MonthSpend] = []
+        /// This month, most spent first.
+        var categories: [CategorySpend] = []
+        /// This month's spending ÷ its days so far.
+        var perDay = 0.0
+        var perYear: Double { perDay * 365 }
+        /// The drink that cost the most over the last 90 days.
+        var topHabit: DrinkSpend?
+        var yearSpent = 0.0
+        /// Days of this year so far, today included.
+        var yearDays = 0
+        var hasData: Bool { months.contains { $0.total > 0 } }
+    }
+
+    /// `entries` should hold at least the last 12 months of drinks with a price.
+    @MainActor
+    static func report(entries: [DrinkEntry], today: Date, boundary: DayBoundary) -> Report {
+        let calendar = boundary.calendar
+        var report = Report()
+        let priced = entries.filter { $0.price != nil && ![.water, .sparklingWater].contains($0.category) }
+            .map { (day: boundary.logicalDay(for: $0.timestamp), entry: $0) }
+        let thisMonth = calendar.dateInterval(of: .month, for: today)?.start ?? today
+        let daysSoFar = (calendar.dateComponents([.day], from: thisMonth, to: today).day ?? 0) + 1
+        let daysInMonth = calendar.range(of: .day, in: .month, for: today)?.count ?? 30
+
+        var byMonth: [Date: Double] = [:]
+        for (day, entry) in priced {
+            byMonth[calendar.dateInterval(of: .month, for: day)?.start ?? day, default: 0] += entry.price ?? 0
+        }
+        report.months = (0..<12).reversed().compactMap { back in
+            guard let month = calendar.date(byAdding: .month, value: -back, to: thisMonth) else { return nil }
+            let total = byMonth[month] ?? 0
+            return MonthSpend(month: month, total: total,
+                              projected: back == 0 && total > 0 ? total / Double(daysSoFar) * Double(daysInMonth) : nil)
+        }
+
+        let now = Set(StatsPeriods.days(.calendarMonth, today: today, calendar: calendar))
+        let before = Set(StatsPeriods.previousDays(.calendarMonth, today: today, calendar: calendar))
+        var categories: [DrinkCategory: CategorySpend] = [:]
+        for (day, entry) in priced where now.contains(day) || before.contains(day) {
+            var spend = categories[entry.category] ?? CategorySpend(category: entry.category, total: 0, before: 0)
+            if now.contains(day) { spend.total += entry.price ?? 0 } else { spend.before += entry.price ?? 0 }
+            categories[entry.category] = spend
+        }
+        report.categories = categories.values.filter { $0.total > 0 }
+            .sorted { ($0.total, $1.category.rawValue) > ($1.total, $0.category.rawValue) }
+        report.perDay = (byMonth[thisMonth] ?? 0) / Double(daysSoFar)
+
+        let ninety = Set(StatsPeriods.days(.days(90), today: today, calendar: calendar))
+        report.topHabit = spend(entries: priced.filter { ninety.contains($0.day) }.map(\.entry),
+                                days: Array(ninety), boundary: boundary).byDrink.first
+
+        let yearStart = calendar.dateInterval(of: .year, for: today)?.start ?? today
+        report.yearSpent = priced.filter { $0.day >= yearStart && $0.day <= today }.reduce(0) { $0 + ($1.entry.price ?? 0) }
+        report.yearDays = (calendar.dateComponents([.day], from: yearStart, to: today).day ?? 0) + 1
+        return report
+    }
+
+    /// The gentle budget: how full it is (may pass 1) and whether to show it orange (from 80 %).
+    /// Never red, never a warning: it only informs (user, 18 Dec 2026).
+    static func budget(spent: Double, budget: Double) -> (fraction: Double, nearLimit: Bool)? {
+        guard budget > 0 else { return nil }
+        let fraction = spent / budget
+        return (fraction, fraction >= 0.8)
+    }
+}
