@@ -8,16 +8,51 @@ private struct RingAndDrop: View {
     var state: WidgetState
     var diameter: CGFloat
     var lineWidth: CGFloat
+    @Environment(\.widgetRenderingMode) private var mode
 
     var body: some View {
         ZStack {
-            ProgressRing(progress: state.progress, lineWidth: lineWidth, layers: state.layers)
-            NinjaDrop(progress: min(state.progress, 1), belt: state.belt, layers: state.layers,
-                      mood: state.mood, prestige: state.prestige, animated: false)
+            if mode == .fullColor {
+                ProgressRing(progress: state.progress, lineWidth: lineWidth, layers: state.layers)
+            } else {
+                // Tinted and clear Home Screens (18 Dec 2026): iOS keeps only shapes and recolours them,
+                // so the drink colours would merge. One accent arc on a faint track instead.
+                Circle().stroke(Color.primary.opacity(0.2), lineWidth: lineWidth)
+                Circle().trim(from: 0, to: min(state.progress, 1))
+                    .stroke(style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .widgetAccentable()
+            }
+            drop
                 .frame(width: diameter * 0.38, height: diameter * 0.5)
                 .offset(x: -diameter * 0.02)
         }
         .frame(width: diameter, height: diameter)
+    }
+
+    @ViewBuilder private var drop: some View {
+        let drop = NinjaDrop(progress: min(state.progress, 1), belt: state.belt, layers: state.layers,
+                             mood: state.mood, prestige: state.prestige, animated: false)
+        if mode == .fullColor {
+            drop
+        } else {
+            // Brightness becomes opacity: the light body and eyes stay solid, the dark mask is cut out.
+            drop.compositingGroup().luminanceToAlpha()
+        }
+    }
+}
+
+/// Button backgrounds: a faint ink in full colour, a faint accent on tinted and clear Home Screens.
+private struct TileBackground: ViewModifier {
+    var strong = false
+    @Environment(\.widgetRenderingMode) private var mode
+
+    func body(content: Content) -> some View {
+        if mode == .fullColor {
+            content.background(strong ? Dojo.ink : Dojo.ink.opacity(0.1), in: .rect(cornerRadius: 10))
+        } else {
+            content.background(Color.primary.opacity(strong ? 0.3 : 0.15), in: .rect(cornerRadius: 10))
+        }
     }
 }
 
@@ -63,7 +98,7 @@ private struct DrinkRowButton: View {
             }
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Dojo.ink.opacity(0.1), in: .rect(cornerRadius: 10))
+            .modifier(TileBackground())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Log \(drink.name), \(Format.volume(drink.volumeML))")
@@ -90,7 +125,7 @@ private struct DrinkTileButton: View {
                 if !horizontal { StarNumber(number: drink.starNumber) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Dojo.ink.opacity(0.1), in: .rect(cornerRadius: 10))
+            .modifier(TileBackground())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Log \(drink.name), \(Format.volume(drink.volumeML))")
@@ -103,6 +138,7 @@ let addDrinkURL = URL(string: "bewatermyfriend://add")!
 /// The look of "+".
 private struct PlusLabel: View {
     var label: LocalizedStringKey? = nil
+    @Environment(\.widgetRenderingMode) private var mode
 
     var body: some View {
         HStack(spacing: 6) {
@@ -113,9 +149,10 @@ private struct PlusLabel: View {
                     .font(.caption.weight(.semibold))
             }
         }
-        .foregroundStyle(.white)
+        // White on ink would vanish when iOS recolours both in one tint.
+        .foregroundStyle(mode == .fullColor ? Color.white : Color.primary)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Dojo.ink, in: .rect(cornerRadius: 10))
+        .modifier(TileBackground(strong: true))
         .accessibilityLabel("Add a drink")
     }
 }

@@ -16,6 +16,8 @@ C = {
     "water": ["#6FB3F5", "#3D88E2"], "body": "#FFFFFF", "outline": "#0A1C40", "shadow": "#06152F",
     "band": "#1F1F1F", "bandStroke": "none", "tailStroke": "none", "eyes": "#FFFFFF", "tails": ["#C9302A", "#A8241F"],
     "seal": "#C2332B", "sealText": "#F5EFE3",
+    # Belt reward icons (18 Dec 2026): edge width, and Dan stripes [colour, count] like BeltPattern.
+    "edgeWidth": 8, "bandStripes": None,
 }
 if len(sys.argv) > 3:
     C.update(json.loads(open(sys.argv[3]).read()) if sys.argv[3].endswith(".json") else json.loads(sys.argv[3]))
@@ -62,7 +64,18 @@ tail_x = MID_X + W * 0.62 - tail_w / 2
 
 def tail(angle, color):
     return (f'<rect x="{tail_x:.1f}" y="{band_y - tail_h / 2:.1f}" width="{tail_w:.1f}" height="{tail_h:.1f}" '
-            f'rx="{tail_h / 2:.1f}" fill="{color}" stroke="{C["tailStroke"]}" stroke-width="8" transform="rotate({angle} {tail_x:.1f} {band_y:.1f})"/>')
+            f'rx="{tail_h / 2:.1f}" fill="{color}" stroke="{C["tailStroke"]}" stroke-width="{C["edgeWidth"]}" transform="rotate({angle} {tail_x:.1f} {band_y:.1f})"/>')
+
+
+def stripes():
+    """Gold Dan stripes near the band's right end (BeltPattern: 3 % wide, 12 % in from the end)."""
+    if not C["bandStripes"]:
+        return ""
+    colour, count = C["bandStripes"]
+    w = band_w * 0.03
+    right = MID_X + band_w / 2 - band_w * 0.12
+    return "".join(f'<rect x="{right - (i + 1) * w - i * w:.1f}" y="{band_y - band_h / 2:.1f}" width="{w:.1f}" '
+                   f'height="{band_h:.1f}" fill="{colour}"/>' for i in range(count))
 
 
 def eye(cx, angle):
@@ -102,7 +115,9 @@ svg = f'''<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
   <path d="{DROP}" fill="none" stroke="{C["outline"]}" stroke-width="{W * 0.045:.1f}" stroke-linejoin="round"/>
 
   <!-- mask band and focused eyes -->
-  <rect x="{MID_X - band_w / 2:.1f}" y="{band_y - band_h / 2:.1f}" width="{band_w:.1f}" height="{band_h:.1f}" rx="{band_h / 2:.1f}" fill="{C["band"]}" stroke="{C["bandStroke"]}" stroke-width="8"/>
+  <rect x="{MID_X - band_w / 2:.1f}" y="{band_y - band_h / 2:.1f}" width="{band_w:.1f}" height="{band_h:.1f}" rx="{band_h / 2:.1f}" fill="{C["band"]}"/>
+  {stripes()}
+  <rect x="{MID_X - band_w / 2:.1f}" y="{band_y - band_h / 2:.1f}" width="{band_w:.1f}" height="{band_h:.1f}" rx="{band_h / 2:.1f}" fill="none" stroke="{C["bandStroke"]}" stroke-width="{C["edgeWidth"]}"/>
   {eye(left_cx, 10)}
   {eye(right_cx, -10)}
 

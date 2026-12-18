@@ -176,9 +176,11 @@ struct AppIconPage: View {
     /// nil = the normal icon. Read from iOS, which keeps the choice.
     @State private var current = UIApplication.shared.alternateIconName
 
-    private static let belts: [Belt] = [.yellow, .orange, .green, .blue, .purple, .brown, .black]
+    private static let belts: [Belt] = [.yellow, .orange, .green, .blue, .purple, .brown, .black, .dan1, .dan6]
+    /// The Dark icon was replaced on 18 Dec 2026 by the normal icon's own iOS dark version.
+    private static let retired = ["AppIconDark"]
     private static let premium: [(name: String, title: LocalizedStringResource, color: Color)] = [
-        ("AppIconDark", "Dark", Color(red: 0.08, green: 0.09, blue: 0.13)),
+        ("AppIconLight", "Light", Color(red: 0.96, green: 0.94, blue: 0.89)),
         ("AppIconGold", "Gold", Color(red: 0.82, green: 0.63, blue: 0.25)),
         ("AppIconInk", "Ink", Color(red: 0.93, green: 0.9, blue: 0.85)),
     ]
@@ -188,10 +190,12 @@ struct AppIconPage: View {
         List {
             Section {
                 row(nil, title: "SipSensei", swatch: Color(red: 0.11, green: 0.27, blue: 0.56), open: true, need: nil)
+            } footer: {
+                Text("Follows your iPhone's dark and tinted Home Screen.")
             }
             Section("Belts") {
                 ForEach(Self.belts, id: \.self) { belt in
-                    row(Self.iconName(belt), title: LocalizedStringResource(stringLiteral: belt.name), swatch: belt.color,
+                    row(Self.iconName(belt), title: Self.title(belt), swatch: belt.color,
                         open: unlocks.beltIcons.contains(belt), need: String(localized: "Reach the \(belt.nameInSentence)"))
                 }
             }
@@ -204,10 +208,29 @@ struct AppIconPage: View {
         .dojoBackground()
         .navigationTitle("App icon")
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            // A retired icon falls back to the normal one.
+            if let current, Self.retired.contains(current) {
+                try? await UIApplication.shared.setAlternateIconName(nil)
+                self.current = UIApplication.shared.alternateIconName
+            }
+        }
     }
 
     static func iconName(_ belt: Belt) -> String {
-        "AppIcon\(String(describing: belt).capitalized)Belt"
+        switch belt {
+        case .dan1: "AppIconDan"
+        case .dan6: "AppIconRedDan"
+        default: "AppIcon\(String(describing: belt).capitalized)Belt"
+        }
+    }
+
+    private static func title(_ belt: Belt) -> LocalizedStringResource {
+        switch belt {
+        case .dan1: "1st–5th Dan"
+        case .dan6: "6th–10th Dan"
+        default: LocalizedStringResource(stringLiteral: belt.name)
+        }
     }
 
     private func row(_ name: String?, title: LocalizedStringResource, swatch: Color, open: Bool, need: String?) -> some View {

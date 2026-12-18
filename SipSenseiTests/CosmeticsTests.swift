@@ -38,8 +38,8 @@ final class CosmeticsTests: XCTestCase {
     func testBeltIcons() {
         XCTAssertEqual(CosmeticUnlocks(bestGoalDays: 2).beltIcons, [])
         XCTAssertEqual(CosmeticUnlocks(bestGoalDays: 14).beltIcons, [.yellow, .orange, .green])
-        XCTAssertEqual(CosmeticUnlocks(bestGoalDays: 400).beltIcons.last, .black, "Dan ranks add no icons")
-        XCTAssertEqual(CosmeticUnlocks(bestGoalDays: 0, prestigeLevel: 1).beltIcons.count, 7)
+        XCTAssertEqual(CosmeticUnlocks(bestGoalDays: 0, prestigeLevel: 1).beltIcons.count, 9)
+        XCTAssertEqual(CosmeticUnlocks(bestGoalDays: 0, prestigeLevel: 1).beltIcons.suffix(2), [.dan1, .dan6])
     }
 
     func testEasterEgg() {

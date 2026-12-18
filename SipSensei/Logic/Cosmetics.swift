@@ -87,10 +87,11 @@ nonisolated struct CosmeticUnlocks: Equatable, Sendable {
 
     var zodiac: [ZodiacAnimal] { ZodiacAnimal.allCases.filter { bestStreak >= $0.streakDays } }
 
-    /// One app icon per coloured belt reached (white is the normal icon). Prestige means all were reached.
+    /// One app icon per coloured belt reached (white is the normal icon), plus two Dan icons:
+    /// `.dan1` stands for 1st–5th Dan, `.dan6` for 6th–10th (18 Dec 2026). Prestige means all were reached.
     var beltIcons: [Belt] {
-        let reached = prestigeLevel > 0 ? Belt.black : Belt.belt(forGoalDays: bestGoalDays)
-        return Belt.allCases.filter { $0 > .white && $0 <= .black && $0 <= reached }
+        let reached = prestigeLevel > 0 ? Belt.dan10 : Belt.belt(forGoalDays: bestGoalDays)
+        return Belt.allCases.filter { ($0 > .white && $0 <= .black || $0 == .dan1 || $0 == .dan6) && $0 <= reached }
     }
 
     /// Hidden until earned: a full year's streak, or prestige (only possible after 10th Dan).

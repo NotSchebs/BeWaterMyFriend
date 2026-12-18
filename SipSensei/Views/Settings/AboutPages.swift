@@ -151,6 +151,13 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("1.0", [
+            "New app icon: a white belt, like every beginner. The black-belt icon now has the classic red ends.",
+            "Two new icons to earn: 1st–5th Dan and 6th–10th Dan.",
+            "The app icon follows your iPhone's dark and tinted Home Screen. The Dark icon is replaced by a new Light icon (Premium).",
+            "Widgets look right on tinted and clear Home Screens.",
+            "The app is smaller: the icons take less than half the space.",
+        ]),
         ("0.9", [
             "Stats: tap the dates to jump to any week, month or year.",
             "Looking at a past period? \"Back to now\" brings you back. Leaving Stats or the app also returns to now.",
