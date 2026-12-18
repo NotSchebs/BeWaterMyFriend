@@ -151,6 +151,11 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("1.6", [
+            "Monthly reports: one page per finished month, in Settings › Stats › Monthly reports. Premium.",
+            "Share a report as an image or a PDF, with or without alcohol and money.",
+            "With Premium, a short note tells you when a new month's report is ready.",
+        ]),
         ("1.5", [
             "Two new Premium widgets: This week (water each day with your goal) and Caffeine (now, at bedtime and your latest coffee), also on the Lock Screen.",
             "The SipSensei widget stays free.",

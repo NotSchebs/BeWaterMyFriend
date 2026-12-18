@@ -193,6 +193,18 @@ struct StatsSettingsPage: View {
             }
 
             Section {
+                NavigationLink { MonthlyReportsPage() } label: {
+                    HStack {
+                        Label("Monthly reports", systemImage: "doc.text.image")
+                        PremiumLock()
+                    }
+                }
+                .accessibilityIdentifier("monthlyReportsLink")
+            } footer: {
+                Text("One page per finished month, to look back on or share.")
+            }
+
+            Section {
                 habitToggle(.waterEarly, "Water in the morning")
                 if rules.enabled.contains(.waterEarly) {
                     DatePicker("At least \(Format.volume(HabitRules.waterBeforeML)) before", selection: timeBinding(rule(\.waterBeforeMinutes)), displayedComponents: .hourAndMinute)

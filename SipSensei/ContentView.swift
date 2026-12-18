@@ -9,6 +9,9 @@ struct ContentView: View {
     @State private var selectedTab = AppTab.today
     @AppStorage(SettingsKey.tutorialSeen) private var tutorialSeen = false
     @State private var saveWork: Task<Void, Never>?
+    /// Month-end pop-up (1.6): the report announced, and the one opened from it.
+    @State private var readyReport: Date?
+    @State private var openReport: Date?
     private var router = AppRouter.shared
 
     enum AppTab: Hashable { case today, history, stats, settings }
@@ -89,8 +92,25 @@ struct ContentView: View {
             if phase == .active {
                 WidgetBridge.drainPending(context: context)
                 WidgetBridge.publish(context: context)
+                if tutorialSeen, readyReport == nil {
+                    readyReport = MonthlyReportLoader.announcement(context: context)
+                }
             } else if phase == .background {
                 WidgetBridge.publish(context: context)
+            }
+        }
+        .alert(readyReport.map { String(localized: "Your \($0.formatted(.dateTime.month(.wide))) report is ready") } ?? "",
+               isPresented: Binding(get: { readyReport != nil }, set: { if !$0 { readyReport = nil } }),
+               presenting: readyReport) { month in
+            Button("Open") { openReport = month }
+            Button("Later", role: .cancel) {}
+        } message: { _ in
+            Text("You'll always find it in Settings › Stats › Monthly reports.")
+        }
+        .sheet(isPresented: Binding(get: { openReport != nil }, set: { if !$0 { openReport = nil } })) {
+            NavigationStack {
+                MonthlyReportScreen(month: openReport ?? .now)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { openReport = nil } } }
             }
         }
         .onChange(of: goalML) {

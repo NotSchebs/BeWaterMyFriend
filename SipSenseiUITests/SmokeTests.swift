@@ -366,6 +366,23 @@ final class SmokeTests: XCTestCase {
         assertAlive("the Alcohol page")
     }
 
+    /// Monthly reports (18 Dec 2026): Settings › Stats › Monthly reports opens a finished month.
+    func testMonthlyReportOpens() {
+        openSettings("settingsStats")
+        let link = app.buttons["monthlyReportsLink"]
+        scrollTo(link)
+        link.tap()
+        let month = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Goal on' OR label CONTAINS 'No drinks'")).firstMatch
+        if month.waitForExistence(timeout: 3) {
+            month.tap()
+            XCTAssertTrue(app.staticTexts["Water"].waitForExistence(timeout: 3) || app.staticTexts["No drinks logged this month."].exists)
+            attachScreenshot("monthly-report")
+        } else {
+            XCTAssertTrue(app.staticTexts["Your first report is ready after your first full month."].exists)
+        }
+        assertAlive("the monthly report")
+    }
+
     /// Drink colours: choose a preset, make a copy, delete it again.
     func testDrinkColours() {
         openSettings("settingsAppearance")

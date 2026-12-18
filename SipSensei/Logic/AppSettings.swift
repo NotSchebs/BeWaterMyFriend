@@ -5,6 +5,10 @@ enum SettingsKey {
     static let dailyGoalML = "dailyGoalML"
     /// `ChallengeLog` as JSON (18 Dec 2026).
     static let challenges = "challenges"
+    /// Monthly report (1.6): the last month announced ("2026-11"), and the share switches.
+    static let monthlyReportSeen = "monthlyReportSeen"
+    static let reportIncludesAlcohol = "reportIncludesAlcohol"
+    static let reportIncludesMoney = "reportIncludesMoney"
     static let dayEndMinutes = "dayEndMinutes"
     static let didSeedPresets = "didSeedPresets"
     static let dojoBestGoalDays = "dojoBestGoalDays"
