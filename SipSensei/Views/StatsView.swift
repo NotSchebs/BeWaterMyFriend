@@ -478,6 +478,8 @@ struct StatsView: View {
                                  value: String(localized: "\(data.loggedPoints.filter { $0.standardDrinks == 0 }.count) of \(data.loggedPoints.count) logged"))
                     StackedValue("Longest alcohol-free run",
                                  value: String(localized: "\(StatsExtras.alcoholFree(points: data.report.points).best) days"))
+                    AlcoholWeekLine(entries: data.allEntries, boundary: data.boundary, today: data.today)
+                    AlcoholPageLink(boundary: data.boundary)
                 }
             default:
                 StatsCardViews.content(card, data: data)

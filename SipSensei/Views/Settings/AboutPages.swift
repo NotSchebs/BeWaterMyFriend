@@ -151,6 +151,11 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("1.4", [
+            "Alcohol: tap \"Weekly limit, streaks and cost\" on the Alcohol card.",
+            "Set an optional weekly limit in standard drinks and see your current alcohol-free streak. Free.",
+            "Premium: your longest streak, alcohol-free days per week, the cost per month and when you drink.",
+        ]),
         ("1.3", [
             "Caffeine: tap \"Latest coffee, past days and sleep\" on the Caffeine card.",
             "See the latest time for a coffee that still leaves little caffeine at bedtime, also on Caffeine today. Free.",

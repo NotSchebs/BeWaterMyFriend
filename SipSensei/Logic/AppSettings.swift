@@ -72,6 +72,8 @@ enum SettingsKey {
     static let usualWeeklySpend = "usualWeeklySpend"
     /// The gentle monthly budget on the Money page (0 = none; 18 Dec 2026).
     static let monthlyBudget = "monthlyBudget"
+    /// The weekly standard-drink limit on the Alcohol page (0 = none; 18 Dec 2026).
+    static let alcoholWeeklyLimit = "alcoholWeeklyLimit"
     /// The intro screens were shown (or skipped). Settings › About shows them again.
     static let tutorialSeen = "tutorialSeen"
     /// `WeekStart` raw value. Missing = the region's first day of the week.

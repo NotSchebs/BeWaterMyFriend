@@ -348,6 +348,24 @@ final class SmokeTests: XCTestCase {
         assertAlive("the Caffeine page")
     }
 
+    /// Alcohol page (18 Dec 2026): opens from the Alcohol card, sets a weekly limit, closes.
+    func testAlcoholPageOpens() {
+        tab("Stats")
+        app.navigationBars.buttons["Edit"].firstMatch.tap()
+        let add = app.buttons["addCard-alcohol"]
+        for _ in 0..<6 where !add.isHittable { app.swipeUp() }
+        add.tap()
+        app.navigationBars.buttons["Done"].firstMatch.tap()
+        let open = app.buttons["openAlcoholPage"]
+        scrollTo(open)
+        open.tap()
+        XCTAssertTrue(app.staticTexts["This week"].waitForExistence(timeout: 3))
+        app.steppers["alcoholWeeklyLimit"].buttons.element(boundBy: 1).tap()
+        attachScreenshot("alcohol-page")
+        app.buttons["Done"].firstMatch.tap()
+        assertAlive("the Alcohol page")
+    }
+
     /// Drink colours: choose a preset, make a copy, delete it again.
     func testDrinkColours() {
         openSettings("settingsAppearance")
