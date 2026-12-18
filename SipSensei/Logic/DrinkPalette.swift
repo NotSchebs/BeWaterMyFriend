@@ -69,11 +69,16 @@ nonisolated struct DrinkPalette: Codable, Hashable, Identifiable, Sendable {
     ])
     /// Clear Sight first: the default since 6 Nov 2026 (Classic fails for colour blindness).
     static let presets = [clearSight, dojo, steps, garden, forest, waterfall, sakura, torii, gold]
-    /// Locked in the palette list without Premium (PaletteSettingsView).
-    /// shortcut: a Premium palette chosen during the trial stays active after it ends (this file is shared
-    /// with the widget and can't see PremiumAccess); fall back in PaletteStore if that ever matters.
+    /// Locked in the palette list without Premium (PaletteSettingsView). While locked (trial ended,
+    /// refund) a chosen one isn't drawn: see `shown(selected:premiumUnlocked:)`.
     static let premiumIDs: Set<String> = [sakura.id, torii.id, gold.id]
     var isPremium: Bool { Self.premiumIDs.contains(id) }
+
+    /// What's drawn: the chosen palette, or the default while it needs Premium that isn't there.
+    /// The choice itself stays saved, so it comes back after buying or restoring (18 Dec 2026).
+    static func shown(selected: DrinkPalette, premiumUnlocked: Bool) -> DrinkPalette {
+        selected.isPremium && !premiumUnlocked ? .standard : selected
+    }
     /// For new installs. Older installs keep Classic (`FirstLaunch`).
     static let standard = clearSight
 
@@ -195,6 +200,18 @@ final class PaletteStore {
 
     var all: [DrinkPalette] { DrinkPalette.presets + custom }
 
+    /// Set by the app from `PremiumAccess` (this file is shared with the widget, which draws the
+    /// snapshot's palette and never sets it).
+    var premiumUnlocked = true {
+        didSet { if premiumUnlocked != oldValue { showSelected() } }
+    }
+
+    private func showSelected() {
+        let selected = all.first { $0.id == defaults.string(forKey: SettingsKey.selectedPalette) } ?? .standard
+        let shown = DrinkPalette.shown(selected: selected, premiumUnlocked: premiumUnlocked)
+        if shown != active { show(shown) }
+    }
+
     init(defaults: UserDefaults) {
         self.defaults = defaults
         reload()
@@ -207,8 +224,8 @@ final class PaletteStore {
         // Palettes saved before the no-twins rule are fixed once here.
         custom = saved.map { $0.withoutLookalikes() }
         if custom != saved { saveCustom() }
-        let selected = defaults.string(forKey: SettingsKey.selectedPalette)
-        show(all.first { $0.id == selected } ?? .standard)
+        let selected = all.first { $0.id == defaults.string(forKey: SettingsKey.selectedPalette) } ?? .standard
+        show(DrinkPalette.shown(selected: selected, premiumUnlocked: premiumUnlocked))
     }
 
     func select(_ palette: DrinkPalette) {

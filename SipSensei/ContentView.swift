@@ -113,6 +113,20 @@ struct ContentView: View {
                     .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { openReport = nil } } }
             }
         }
+        // Premium looks while Premium is locked: shown again once it's back (PremiumFallback).
+        // Only once purchases are known, so a slow App Store never takes anything away.
+        .task(id: premiumLooksKey) {
+            guard !PremiumAccess.enforced || PurchaseStore.shared.loaded else { return }
+            let unlocked = PremiumAccess.isUnlocked(.looks)
+            PaletteStore.shared.premiumUnlocked = unlocked
+            let defaults = UserDefaults.standard
+            let result = PremiumFallback.icon(current: UIApplication.shared.alternateIconName,
+                                              setAside: defaults.string(forKey: SettingsKey.lockedAppIcon), unlocked: unlocked)
+            defaults.set(result.setAside, forKey: SettingsKey.lockedAppIcon)
+            if case .switchTo(let name) = result.change {
+                try? await UIApplication.shared.setAlternateIconName(name)
+            }
+        }
         .onChange(of: goalML) {
             guard !AppEnvironment.isUITest else { return }
             DayGoalRecorder.recordToday(context: context)
@@ -138,6 +152,10 @@ struct ContentView: View {
                 await BackgroundJobs.afterSave(context: context)
             }
         }
+    }
+
+    private var premiumLooksKey: String {
+        "\(PremiumAccess.enforced)-\(PurchaseStore.shared.loaded)-\(PremiumAccess.isUnlocked(.looks))"
     }
 
     /// `nil` follows the system setting.

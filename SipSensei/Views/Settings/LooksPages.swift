@@ -238,6 +238,8 @@ struct AppIconPage: View {
             Task {
                 // iOS shows its own short note that the icon changed.
                 try? await UIApplication.shared.setAlternateIconName(name)
+                // A new pick replaces any Premium icon set aside while locked.
+                UserDefaults.standard.removeObject(forKey: SettingsKey.lockedAppIcon)
                 current = UIApplication.shared.alternateIconName
             }
         } label: {

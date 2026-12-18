@@ -7,6 +7,8 @@ enum SettingsKey {
     static let challenges = "challenges"
     /// Monthly report (1.6): the last month announced ("2026-11"), and the share switches.
     static let monthlyReportSeen = "monthlyReportSeen"
+    /// A Premium app icon set aside while Premium is locked, put back once it's unlocked again (1.7).
+    static let lockedAppIcon = "lockedAppIcon"
     static let reportIncludesAlcohol = "reportIncludesAlcohol"
     static let reportIncludesMoney = "reportIncludesMoney"
     static let dayEndMinutes = "dayEndMinutes"

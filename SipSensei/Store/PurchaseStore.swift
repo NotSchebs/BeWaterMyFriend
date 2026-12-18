@@ -16,6 +16,9 @@ final class PurchaseStore {
     static let shared = PurchaseStore()
 
     private(set) var entitlements = PremiumEntitlements.none
+    /// True once purchases have been read: before that "free" only means "not known yet",
+    /// so nothing is taken away on that basis (`PremiumFallback`).
+    private(set) var loaded = false
     private(set) var products: [String: Product] = [:]
     /// The App Store couldn't be reached or has no products yet (before they're set up in App Store Connect).
     private(set) var productsMissing = false
@@ -64,6 +67,7 @@ final class PurchaseStore {
             records.append(PurchaseRecord(productID: t.productID, purchaseDate: t.purchaseDate, revoked: t.revocationDate != nil))
         }
         entitlements = PremiumEntitlements(records: records, now: now(), calendar: .current)
+        loaded = true
     }
 
     func buy(_ id: String) async -> Outcome {

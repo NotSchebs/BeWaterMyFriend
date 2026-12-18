@@ -151,6 +151,9 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("1.7", [
+            "If Premium ends (a trial or a refund), Premium colours and app icons switch back to the normal ones. Your choice is kept and returns once Premium is back.",
+        ]),
         ("1.6", [
             "Monthly reports: one page per finished month, in Settings › Stats › Monthly reports. Premium.",
             "Share a report as an image or a PDF, with or without alcohol and money.",
