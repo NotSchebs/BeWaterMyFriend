@@ -224,7 +224,7 @@ struct StatsView: View {
                     }
                 } else {
                     // "Caffeine today" is about now: not shown for other periods.
-                    ForEach(layout.visible.filter { isCurrent || $0 != .caffeineLeft }) { card in
+                    ForEach(layout.visible.filter { isCurrent || ($0 != .caffeineLeft && $0 != .challenges) }) { card in
                         Group {
                             Section {
                                 cardWithDrop(card, data: data, spot: spot)

@@ -28,6 +28,8 @@ struct TodayView: View {
     @AppStorage(SettingsKey.dailyGoalML) private var goalML = SettingsDefault.dailyGoalML
     @AppStorage(SettingsKey.dayEndMinutes) private var dayEndMinutes = SettingsDefault.dayEndMinutes
     @AppStorage(SettingsKey.paceNotes) private var paceNotes = true
+    @AppStorage(SettingsKey.challenges) private var challengesStored = ""
+    @AppStorage(SettingsKey.habits) private var habitsStored = ""
 
     /// Highest goal-day count ever reached; belts are based on it so they're never lost.
     @AppStorage(SettingsKey.dojoBestGoalDays) private var bestGoalDays = 0
@@ -150,6 +152,11 @@ struct TodayView: View {
                               note: paceNote.map(HydrationPace.text(for:)), reaction: reactionCount, belt: belt,
                               prestige: prestigeLevel, stats: stats,
                               goalDaysTowardBelt: goalDays) { showDojo = true }
+                if let line = challengeLine(today: today, boundary: boundary) {
+                    ChallengeTodayLine(text: line)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityIdentifier("todayChallengeLine")
+                }
             }
             .listRowBackground(
                 ZStack {
@@ -249,6 +256,16 @@ struct TodayView: View {
 
     /// Counts finished days older than a week into the stored archive. On first
     /// launch this reads the whole history once; afterwards only a day or two.
+    /// "Day 9 of 30 · No caffeine after 15:00", only while a challenge runs.
+    private func challengeLine(today: Date, boundary: DayBoundary) -> String? {
+        guard let challenge = ChallengeLog(stored: challengesStored).active,
+              !Challenges.isOver(challenge, today: today, calendar: boundary.calendar) else { return nil }
+        let day = Challenges.dayNumber(challenge, today: today, calendar: boundary.calendar)
+        let name = ChallengeText.title(challenge.kind, rules: HabitRules(stored: habitsStored),
+                                       limitMg: challenge.caffeineLimitMg, boundary: boundary)
+        return String(localized: "Day \(day) of \(challenge.length) · \(name)")
+    }
+
     private func advanceArchive(today: Date, boundary: DayBoundary) {
         let current = archive
         let limit = DojoArchive.archiveLimit(today: today, calendar: boundary.calendar)

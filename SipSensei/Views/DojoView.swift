@@ -15,6 +15,7 @@ struct DojoView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var confirmPrestige = false
+    @AppStorage(SettingsKey.challenges) private var challengesStored = ""
 
     var body: some View {
         NavigationStack {
@@ -36,6 +37,27 @@ struct DojoView: View {
                         StatTile(title: "Best streak", value: "\(stats.bestStreak)", symbol: "trophy.fill")
                     }
                     .padding(.vertical, 4)
+                }
+
+                let stamps = ChallengeLog(stored: challengesStored).history.filter(\.earnsStamp)
+                if !stamps.isEmpty {
+                    Section {
+                        ScrollView(.horizontal) {
+                            HStack(spacing: 16) {
+                                ForEach(Array(stamps.enumerated()), id: \.offset) { _, stamp in
+                                    ChallengeStamp(symbol: ChallengeText.symbol(stamp.kind),
+                                                   date: Challenges.day(fromKey: stamp.startKey, calendar: .current)?
+                                                       .formatted(.dateTime.month(.abbreviated).year()) ?? "")
+                                }
+                            }
+                            .padding(.vertical, 6)
+                        }
+                        .scrollIndicators(.hidden)
+                    } header: {
+                        Text("Challenge stamps")
+                    } footer: {
+                        Text("One for each 30-day challenge kept on at least 80 % of the days with data.")
+                    }
                 }
 
                 Section("Belts") {

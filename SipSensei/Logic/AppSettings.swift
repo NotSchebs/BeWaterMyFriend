@@ -3,6 +3,8 @@ import Foundation
 /// UserDefaults keys and defaults for `@AppStorage`.
 enum SettingsKey {
     static let dailyGoalML = "dailyGoalML"
+    /// `ChallengeLog` as JSON (18 Dec 2026).
+    static let challenges = "challenges"
     static let dayEndMinutes = "dayEndMinutes"
     static let didSeedPresets = "didSeedPresets"
     static let dojoBestGoalDays = "dojoBestGoalDays"

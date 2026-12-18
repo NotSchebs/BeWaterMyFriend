@@ -71,7 +71,7 @@ enum StatsCompanion {
         case .caffeine, .caffeineLeft: return .jittery
         case .alcohol: return .concerned
         case .drinkTypes: return .peekWithCup
-        case .habits, .money: return .proud
+        case .habits, .money, .challenges: return .proud
         case .timeOfDay: return .sprinting
         case .compare: return .studying
         case .workouts: return .flexing

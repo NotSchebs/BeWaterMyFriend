@@ -151,6 +151,11 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("1.1", [
+            "Challenges: pick one rule for 7 or 30 days, like no caffeine after 15:00 or nothing spent on drinks. A missed day never ends it.",
+            "The challenge shows on Stats and as a small line under the drop on Today.",
+            "Keep a 30-day challenge on most days for a stamp in the Dojo.",
+        ]),
         ("1.0", [
             "New app icon: a white belt, like every beginner. The black-belt icon now has the classic red ends.",
             "Two new icons to earn: 1st–5th Dan and 6th–10th Dan.",

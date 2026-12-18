@@ -293,6 +293,28 @@ final class SmokeTests: XCTestCase {
         assertAlive("picking a Stats period")
     }
 
+    /// Challenges (18 Dec 2026): start one on Stats, see it on Today, end it early.
+    func testChallengeStartShowsOnTodayAndEndsEarly() {
+        tab("Stats")
+        let start = app.buttons["startChallenge"]
+        scrollTo(start)
+        start.tap()
+        let confirm = app.buttons["confirmStartChallenge"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3))
+        confirm.tap()
+        tab("Today")
+        XCTAssertTrue(app.staticTexts["todayChallengeLine"].waitForExistence(timeout: 3)
+                      || app.descendants(matching: .any)["todayChallengeLine"].waitForExistence(timeout: 1))
+        tab("Stats")
+        let end = app.buttons["End early"]
+        scrollTo(end)
+        end.tap()
+        app.buttons["End challenge"].firstMatch.tap()
+        scrollTo(start)
+        XCTAssertTrue(start.waitForExistence(timeout: 3))
+        assertAlive("a challenge")
+    }
+
     /// Drink colours: choose a preset, make a copy, delete it again.
     func testDrinkColours() {
         openSettings("settingsAppearance")

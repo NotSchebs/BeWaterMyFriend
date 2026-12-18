@@ -3,19 +3,27 @@ import XCTest
 
 @MainActor
 final class StatsCardsTests: XCTestCase {
-    /// The 12 cards of the overhaul (11 Nov 2026); never more than 15.
+    /// The 12 cards of the overhaul (11 Nov 2026) plus Challenge (18 Dec); never more than 15.
     func testTheCardSet() {
-        XCTAssertEqual(StatsCard.allCases.count, 12)
+        XCTAssertEqual(StatsCard.allCases.count, 13)
+        XCTAssertFalse(StatsCard.challenges.isPremium, "challenges are free")
         XCTAssertLessThanOrEqual(StatsCard.allCases.count, 15)
         XCTAssertEqual(StatsCard.allCases.filter(\.isPremium), [.compare, .money, .sleep])
         XCTAssertFalse(StatsCard.workouts.isPremium, "Training & weather is free (user, 16 Dec 2026)")
         XCTAssertFalse(StatsCard.caffeineLeft.isPremium, "the caffeine curve stays free")
     }
 
-    func testDefaultShowsFourCards() {
+    func testDefaultShowsFiveCards() {
         let layout = StatsLayout(stored: "")
+        XCTAssertEqual(layout.visible, [.daily, .drinkTypes, .caffeine, .habits, .challenges])
+        XCTAssertEqual(layout.hidden, Set(StatsCard.allCases).subtracting([.daily, .drinkTypes, .caffeine, .habits, .challenges]))
+    }
+
+    /// Existing users (a stored layout from before 1.1) find Challenge in the Add tray, not on screen.
+    func testExistingLayoutsGetChallengeHidden() {
+        let layout = StatsLayout(stored: "daily,drinkTypes,caffeine,habits")
         XCTAssertEqual(layout.visible, [.daily, .drinkTypes, .caffeine, .habits])
-        XCTAssertEqual(layout.hidden, Set(StatsCard.allCases).subtracting([.daily, .drinkTypes, .caffeine, .habits]))
+        XCTAssertTrue(layout.addable.contains(.challenges))
     }
 
     func testRoundTripKeepsOrderAndHidden() {
@@ -24,7 +32,7 @@ final class StatsCardsTests: XCTestCase {
         layout.toggle(.daily)
         let reloaded = StatsLayout(stored: layout.stored)
         XCTAssertEqual(reloaded, layout)
-        XCTAssertEqual(reloaded.visible, [.drinkTypes, .caffeine, .habits, .alcohol])
+        XCTAssertEqual(reloaded.visible, [.drinkTypes, .caffeine, .habits, .challenges, .alcohol])
     }
 
     func testUnknownKeysAreDroppedAndMissingCardsAddedHidden() {
@@ -49,12 +57,12 @@ final class StatsCardsTests: XCTestCase {
     func testMoveReordersOnlyTheShownCards() {
         var layout = StatsLayout(stored: "")
         layout.show(.alcohol)
-        XCTAssertEqual(layout.visible, [.daily, .drinkTypes, .caffeine, .habits, .alcohol], "a shown card goes to the end")
-        layout.move(fromOffsets: IndexSet(integer: 4), toOffset: 0)
-        XCTAssertEqual(layout.visible, [.alcohol, .daily, .drinkTypes, .caffeine, .habits])
+        XCTAssertEqual(layout.visible, [.daily, .drinkTypes, .caffeine, .habits, .challenges, .alcohol], "a shown card goes to the end")
+        layout.move(fromOffsets: IndexSet(integer: 5), toOffset: 0)
+        XCTAssertEqual(layout.visible, [.alcohol, .daily, .drinkTypes, .caffeine, .habits, .challenges])
         XCTAssertEqual(StatsLayout(stored: layout.stored).visible, layout.visible)
         layout.hide(.daily)
-        XCTAssertEqual(layout.visible, [.alcohol, .drinkTypes, .caffeine, .habits])
+        XCTAssertEqual(layout.visible, [.alcohol, .drinkTypes, .caffeine, .habits, .challenges])
         XCTAssertEqual(layout.addable.first, .daily, "the tray lists the hidden cards")
     }
 }

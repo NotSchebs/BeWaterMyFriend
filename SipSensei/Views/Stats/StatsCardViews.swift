@@ -66,7 +66,7 @@ struct StatsCardData {
     /// "Not enough data yet" and the drop sleeps on it.
     func hasContent(_ card: StatsCard) -> Bool {
         switch card {
-        case .daily, .compare, .caffeineLeft, .sleep: true
+        case .daily, .compare, .caffeineLeft, .sleep, .challenges: true
         case .weekday: weekdays.count > 1
         case .drinkTypes, .timeOfDay, .alcohol: !entries.isEmpty
         case .caffeine: entries.contains { $0.caffeineMg > 0 }
@@ -88,6 +88,7 @@ extension StatsCard {
         case .caffeine: "Caffeine"
         case .alcohol: "Alcohol"
         case .habits: "Habits"
+        case .challenges: "Challenge"
         case .timeOfDay: "Routine"
         case .caffeineLeft: "Caffeine today"
         case .workouts: "Training & weather"
@@ -105,6 +106,7 @@ extension StatsCard {
         case .caffeine: "cup.and.saucer.fill"
         case .alcohol: "wineglass.fill"
         case .habits: "checklist"
+        case .challenges: "flag.checkered"
         case .timeOfDay: "clock.fill"
         case .caffeineLeft: "waveform.path.ecg"
         case .workouts: "figure.run"
@@ -177,6 +179,7 @@ enum StatsCardViews {
     static func content(_ card: StatsCard, data: StatsCardData) -> some View {
         switch card {
         case .habits: HabitsCard(data: data)
+        case .challenges: ChallengesCard(data: data)
         case .timeOfDay: RoutineCard(data: data)
         case .caffeineLeft: CaffeineTodayCard(data: data)
         case .money: MoneyCard(data: data)
@@ -208,6 +211,7 @@ enum StatsCardViews {
         case .caffeine: "The dashed line is 400 mg a day, the most EFSA considers safe for healthy adults. Not medical advice."
         case .alcohol: "1 standard drink = 10 g of pure alcohol. Days without any entries are skipped, not counted as alcohol-free."
         case .habits: "A day without drinks counts as no data, not as missed. Choose habits and times in Settings › Stats."
+        case .challenges: "One rule for 7 or 30 days. Days without drinks don't count either way, and a missed day never ends it. Keep a 30-day challenge on 80 % of the days with data for a stamp in the Dojo."
         case .timeOfDay: "Times are averages over the days you logged; after midnight counts for the day before if your day ends later. On pace means half your goal by 15:00."
         case .caffeineLeft: "A rough estimate, not medical advice: caffeine is taken up over about 45 minutes, then halves every \(halfLifeHours) hours. People differ a lot (about 3 to 7 hours); change it in Settings › Stats."
         case .workouts: "From the suggested goal: workouts from Apple Health, temperature from the weather. With a manual goal there's nothing to show."

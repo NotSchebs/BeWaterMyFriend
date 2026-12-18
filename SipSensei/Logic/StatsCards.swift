@@ -6,6 +6,8 @@ enum StatsCard: String, CaseIterable, Identifiable {
     // The overhaul (11 Nov 2026): 12 cards, at most 15. Kept raw values got new
     // titles: timeOfDay = Routine, caffeineLeft = Caffeine today, workouts = Training & weather.
     case daily, weekday, drinkTypes, caffeine, alcohol, habits, timeOfDay, caffeineLeft, workouts
+    // Free, 18 Dec 2026. Existing users get it at the end of their order, hidden.
+    case challenges
     // Premium: marked with a lock, unlocked through `PremiumAccess`. Training & weather is free (16 Dec 2026).
     case compare, money, sleep
 
@@ -45,8 +47,9 @@ struct StatsLayout: Equatable {
     private(set) var order: [StatsCard]
     private(set) var hidden: Set<StatsCard>
 
-    /// New users start with Daily amount, What you drank, Caffeine and Habits.
-    static let defaultHidden = Set(StatsCard.allCases).subtracting([.daily, .drinkTypes, .caffeine, .habits])
+    /// New users start with Daily amount, What you drank, Caffeine, Habits and Challenge (since 1.1).
+    /// Existing users find Challenge in the Add tray (cards missing from the stored text are added hidden).
+    static let defaultHidden = Set(StatsCard.allCases).subtracting([.daily, .drinkTypes, .caffeine, .habits, .challenges])
 
     /// Reads the stored text. Empty → the default. Unknown keys (from another
     /// version) are dropped; cards missing from the text are added hidden.

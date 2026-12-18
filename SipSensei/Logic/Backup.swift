@@ -93,7 +93,7 @@ enum Backup {
         SettingsKey.statsCards, SettingsKey.statsCalendarMonth, SettingsKey.habits, SettingsKey.caffeineSpeed,
         SettingsKey.bedtimeMinutes, SettingsKey.currencyCode, SettingsKey.usualWeeklySpend, SettingsKey.dropCup,
         SettingsKey.dojoBestStreak, SettingsKey.todayBackground, SettingsKey.dropHat, SettingsKey.dropPlate,
-        SettingsKey.dropHand, SettingsKey.dropSuit,
+        SettingsKey.dropHand, SettingsKey.dropSuit, SettingsKey.challenges,
     ]
 
     @MainActor

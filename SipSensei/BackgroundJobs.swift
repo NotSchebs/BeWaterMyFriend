@@ -20,6 +20,7 @@ enum BackgroundJobs {
         WidgetBridge.publish(context: context)
         try? await Task.sleep(for: .seconds(2))
         AutoBackup.runIfDue(context: context)  // weekly, if turned on
+        Challenges.settle(context: context)  // a challenge that ended moves into the history
         try? await Task.sleep(for: .seconds(53))
         while !Task.isCancelled {
             await syncHealth(context: context)
