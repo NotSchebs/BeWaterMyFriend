@@ -1,5 +1,8 @@
 # Premium on sale: App Store Connect checklist (step 7, 18 Dec 2026)
 
+**Status: parked (user, 18 Dec 2026)** until the paid Apple Developer account, expected in a few weeks.
+Premium stays off sale until then, so everything stays unlocked as before.
+
 Everything here is done by the developer in the browser or on the iPhone. Claude changes no code until
 the last box: then `PremiumAccess.onSale` becomes `true` (one line), after the developer says go.
 
