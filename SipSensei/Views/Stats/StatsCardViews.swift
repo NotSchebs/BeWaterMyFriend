@@ -392,32 +392,11 @@ private struct CaffeineTodayCard: View {
             StackedValue(healthBedtime == nil ? "At bedtime (\(bedtime.formatted(date: .omitted, time: .shortened)))"
                                               : "At your usual bedtime (\(bedtime.formatted(date: .omitted, time: .shortened)))",
                          value: Format.mg(atBedtime))
-            Chart {
-                ForEach(curve) { point in
-                    AreaMark(x: .value("Time", point.time), y: .value("mg", point.mg))
-                        .foregroundStyle(DrinkTint.coffee.color.opacity(0.25))
-                    LineMark(x: .value("Time", point.time), y: .value("mg", point.mg))
-                        .foregroundStyle(DrinkTint.coffee.color)
-                        .lineStyle(StrokeStyle(lineWidth: 2))
-                }
-                RuleMark(x: .value("Now", Date.now))
-                    .foregroundStyle(.secondary)
-                RuleMark(x: .value("Bedtime", bedtime))
-                    .foregroundStyle(.primary)
-                    .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                    .annotation(position: .top, alignment: .trailing) {
-                        Image(systemName: "bed.double.fill").font(.caption2).foregroundStyle(.secondary)
-                    }
-            }
-            .chartYScale(domain: 0...(top * 1.2))
-            .chartXAxis {
-                AxisMarks(values: .stride(by: .hour, count: 6)) { _ in AxisGridLine(); AxisValueLabel(format: .dateTime.hour()) }
-            }
-            .chartYAxisLabel("mg")
-            .frame(height: 130)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .accessibilityLabel("Estimated caffeine through the day")
+            CaffeineCurveChart(curve: curve, bedtime: bedtime, now: .now)
+                .frame(height: 130)
             .accessibilityValue(String(localized: "About \(Format.mg(now)) now, \(Format.mg(atBedtime)) at bedtime"))
+            Text(CaffeineText.latestCoffee(entries: recent, today: data.today, bedtime: bedtime, speed: speed))
+                .font(.subheadline)
             Text("Rough estimate. Not medical advice.")
                 .font(.caption)
                 .foregroundStyle(.secondary)

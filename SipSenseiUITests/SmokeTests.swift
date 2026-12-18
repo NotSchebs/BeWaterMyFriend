@@ -334,6 +334,20 @@ final class SmokeTests: XCTestCase {
         assertAlive("the Money page")
     }
 
+    /// Caffeine page (18 Dec 2026): opens from the Caffeine card, steps back a day, closes.
+    func testCaffeinePageOpens() {
+        tab("Stats")
+        let open = app.buttons["openCaffeinePage"]
+        scrollTo(open)
+        XCTAssertTrue(open.exists, "the Caffeine card is shown by default")
+        open.tap()
+        XCTAssertTrue(app.staticTexts["Latest coffee today"].waitForExistence(timeout: 3))
+        app.buttons["Earlier day"].firstMatch.tap()
+        attachScreenshot("caffeine-page")
+        app.buttons["Done"].firstMatch.tap()
+        assertAlive("the Caffeine page")
+    }
+
     /// Drink colours: choose a preset, make a copy, delete it again.
     func testDrinkColours() {
         openSettings("settingsAppearance")

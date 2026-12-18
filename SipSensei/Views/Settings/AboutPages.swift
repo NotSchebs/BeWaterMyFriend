@@ -151,6 +151,11 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("1.3", [
+            "Caffeine: tap \"Latest coffee, past days and sleep\" on the Caffeine card.",
+            "See the latest time for a coffee that still leaves little caffeine at bedtime, also on Caffeine today. Free.",
+            "Premium: the caffeine curve of earlier days, caffeine before short nights (with sleep from Apple Health) and how late your last coffee is each week.",
+        ]),
         ("1.2", [
             "Money (Premium): tap \"By month, budget and this year\" on the Money card for a year of spending, each drink type, cost per day and your most expensive habit.",
             "Set an optional monthly budget. It only shows on that page: no reminders.",

@@ -465,6 +465,7 @@ struct StatsView: View {
                     if let last = StatsExtras.lastCaffeine(entries: data.entries, boundary: data.boundary) {
                         StackedValue("Last caffeine, usually", value: StatsCardViews.clock(last, on: data.today))
                     }
+                    CaffeinePageLink(boundary: data.boundary)
                 }
             case .alcohol:
                 VStack(alignment: .leading, spacing: 8) {
