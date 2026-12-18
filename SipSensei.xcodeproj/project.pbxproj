@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		A10000000000000000000038 /* SipSenseiWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A10000000000000000000031 /* SipSenseiWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A10000000000000000000040 /* SipSenseiWatchWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A10000000000000000000044 /* SipSenseiWatchWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A10000000000000000000058 /* SipSenseiWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A10000000000000000000043 /* SipSenseiWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -32,6 +34,20 @@
 			remoteGlobalIDString = A10000000000000000000030;
 			remoteInfo = SipSenseiWidgetExtension;
 		};
+		A10000000000000000000041 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000050;
+			remoteInfo = SipSenseiWatchWidgetExtension;
+		};
+		A10000000000000000000059 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1000000000000000000004F;
+			remoteInfo = SipSenseiWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -46,6 +62,28 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000000042 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A10000000000000000000040 /* SipSenseiWatchWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000005A /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				A10000000000000000000058 /* SipSenseiWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -54,6 +92,8 @@
 		A10000000000000000000005 /* SipSenseiTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SipSenseiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1000000000000000000001B /* SipSenseiUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SipSenseiUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000031 /* SipSenseiWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SipSenseiWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000043 /* SipSenseiWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SipSenseiWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000044 /* SipSenseiWatchWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SipSenseiWatchWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -86,6 +126,66 @@
 			);
 			target = A10000000000000000000030 /* SipSenseiWidgetExtension */;
 		};
+		A10000000000000000000045 /* Exceptions for "SipSensei" folder in "SipSenseiWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Localizable.xcstrings,
+				Logic/AppSettings.swift,
+				Logic/ColorContrast.swift,
+				Logic/CompanionLines.swift,
+				Logic/CompanionMood.swift,
+				Logic/Cosmetics.swift,
+				Logic/DayBoundary.swift,
+				Logic/DayGoals.swift,
+				Logic/DojoProgress.swift,
+				Logic/DrinkMath.swift,
+				Logic/DrinkPalette.swift,
+				Logic/Summaries.swift,
+				Logic/VolumeUnit.swift,
+				Logic/WatchSync.swift,
+				Logic/WidgetData.swift,
+				Model/DrinkCategory.swift,
+				Model/DrinkEntry.swift,
+				Model/Nutrients.swift,
+				Views/Belts.swift,
+				Views/Formatting.swift,
+				Views/NinjaDrop.swift,
+				Views/ProgressRing.swift,
+				Views/Theme.swift,
+				Views/WatchViews.swift,
+			);
+			target = A1000000000000000000004F /* SipSenseiWatch */;
+		};
+		A10000000000000000000046 /* Exceptions for "SipSensei" folder in "SipSenseiWatchWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Localizable.xcstrings,
+				Logic/AppSettings.swift,
+				Logic/ColorContrast.swift,
+				Logic/CompanionLines.swift,
+				Logic/CompanionMood.swift,
+				Logic/Cosmetics.swift,
+				Logic/DayBoundary.swift,
+				Logic/DayGoals.swift,
+				Logic/DojoProgress.swift,
+				Logic/DrinkMath.swift,
+				Logic/DrinkPalette.swift,
+				Logic/Summaries.swift,
+				Logic/VolumeUnit.swift,
+				Logic/WatchSync.swift,
+				Logic/WidgetData.swift,
+				Model/DrinkCategory.swift,
+				Model/DrinkEntry.swift,
+				Model/Nutrients.swift,
+				Views/Belts.swift,
+				Views/Formatting.swift,
+				Views/NinjaDrop.swift,
+				Views/ProgressRing.swift,
+				Views/Theme.swift,
+				Views/WatchViews.swift,
+			);
+			target = A10000000000000000000050 /* SipSenseiWatchWidgetExtension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -93,6 +193,8 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				A1000000000000000000003A /* Exceptions for "SipSensei" folder in "SipSenseiWidgetExtension" target */,
+				A10000000000000000000045 /* Exceptions for "SipSensei" folder in "SipSenseiWatch" target */,
+				A10000000000000000000046 /* Exceptions for "SipSensei" folder in "SipSenseiWatchWidgetExtension" target */,
 			);
 			path = SipSensei;
 			sourceTree = "<group>";
@@ -110,6 +212,16 @@
 		A10000000000000000000032 /* SipSenseiWidget */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = SipSenseiWidget;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000047 /* SipSenseiWatch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SipSenseiWatch;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000048 /* SipSenseiWatchWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SipSenseiWatchWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -143,6 +255,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000000049 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000004A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -154,6 +280,8 @@
 				A10000000000000000000007 /* SipSenseiTests */,
 				A1000000000000000000001C /* SipSenseiUITests */,
 				A10000000000000000000032 /* SipSenseiWidget */,
+				A10000000000000000000047 /* SipSenseiWatch */,
+				A10000000000000000000048 /* SipSenseiWatchWidget */,
 				A10000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -165,6 +293,8 @@
 				A10000000000000000000005 /* SipSenseiTests.xctest */,
 				A1000000000000000000001B /* SipSenseiUITests.xctest */,
 				A10000000000000000000031 /* SipSenseiWidgetExtension.appex */,
+				A10000000000000000000043 /* SipSenseiWatch.app */,
+				A10000000000000000000044 /* SipSenseiWatchWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -180,11 +310,13 @@
 				A1000000000000000000000B /* Frameworks */,
 				A1000000000000000000000C /* Resources */,
 				A10000000000000000000039 /* Embed Foundation Extensions */,
+				A1000000000000000000005A /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				A1000000000000000000003B /* PBXTargetDependency */,
+				A1000000000000000000005B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A10000000000000000000006 /* SipSensei */,
@@ -256,6 +388,48 @@
 			productReference = A10000000000000000000031 /* SipSenseiWidgetExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		A1000000000000000000004F /* SipSenseiWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000052 /* Build configuration list for PBXNativeTarget "SipSenseiWatch" */;
+			buildPhases = (
+				A1000000000000000000004D /* Sources */,
+				A10000000000000000000049 /* Frameworks */,
+				A1000000000000000000004B /* Resources */,
+				A10000000000000000000042 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000000000000000000051 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000047 /* SipSenseiWatch */,
+			);
+			name = SipSenseiWatch;
+			productName = SipSenseiWatch;
+			productReference = A10000000000000000000043 /* SipSenseiWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A10000000000000000000050 /* SipSenseiWatchWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000053 /* Build configuration list for PBXNativeTarget "SipSenseiWatchWidgetExtension" */;
+			buildPhases = (
+				A1000000000000000000004E /* Sources */,
+				A1000000000000000000004A /* Frameworks */,
+				A1000000000000000000004C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000048 /* SipSenseiWatchWidget */,
+			);
+			name = SipSenseiWatchWidgetExtension;
+			productName = SipSenseiWatchWidgetExtension;
+			productReference = A10000000000000000000044 /* SipSenseiWatchWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -280,6 +454,12 @@
 					A10000000000000000000030 = {
 						CreatedOnToolsVersion = 27.0;
 					};
+					A1000000000000000000004F = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					A10000000000000000000050 = {
+						CreatedOnToolsVersion = 27.0;
+					};
 				};
 			};
 			buildConfigurationList = A10000000000000000000012 /* Build configuration list for PBXProject "SipSensei" */;
@@ -300,6 +480,8 @@
 				A10000000000000000000009 /* SipSenseiTests */,
 				A1000000000000000000001D /* SipSenseiUITests */,
 				A10000000000000000000030 /* SipSenseiWidgetExtension */,
+				A1000000000000000000004F /* SipSenseiWatch */,
+				A10000000000000000000050 /* SipSenseiWatchWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -327,6 +509,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A10000000000000000000035 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000004B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000004C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -364,6 +560,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1000000000000000000004D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000004E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -381,6 +591,16 @@
 			isa = PBXTargetDependency;
 			target = A10000000000000000000030 /* SipSenseiWidgetExtension */;
 			targetProxy = A10000000000000000000037 /* PBXContainerItemProxy */;
+		};
+		A10000000000000000000051 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000050 /* SipSenseiWatchWidgetExtension */;
+			targetProxy = A10000000000000000000041 /* PBXContainerItemProxy */;
+		};
+		A1000000000000000000005B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1000000000000000000004F /* SipSenseiWatch */;
+			targetProxy = A10000000000000000000059 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -446,7 +666,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SipSensei/SipSensei.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = NWWYFZZWSP;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -464,7 +684,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = com.notschebs.BeWaterMyFriend;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -483,7 +703,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SipSensei/SipSensei.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = NWWYFZZWSP;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -501,7 +721,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = com.notschebs.BeWaterMyFriend;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -517,10 +737,10 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = com.notschebs.BeWaterMyFriendTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -536,10 +756,10 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = com.notschebs.BeWaterMyFriendTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -554,10 +774,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = NWWYFZZWSP;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = com.notschebs.BeWaterMyFriendUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -572,10 +792,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = NWWYFZZWSP;
 				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = com.notschebs.BeWaterMyFriendUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -592,7 +812,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SipSenseiWidget/SipSenseiWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = NWWYFZZWSP;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SipSenseiWidget-Info.plist";
@@ -602,7 +822,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = com.notschebs.BeWaterMyFriend.Widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -620,7 +840,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SipSenseiWidget/SipSenseiWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 17;
+				CURRENT_PROJECT_VERSION = 18;
 				DEVELOPMENT_TEAM = NWWYFZZWSP;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "SipSenseiWidget-Info.plist";
@@ -630,7 +850,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.7;
+				MARKETING_VERSION = 1.8;
 				PRODUCT_BUNDLE_IDENTIFIER = com.notschebs.BeWaterMyFriend.Widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -639,6 +859,130 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A10000000000000000000054 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 18;
+				DEVELOPMENT_TEAM = NWWYFZZWSP;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = SipSensei;
+				MARKETING_VERSION = 1.8;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = SipSenseiWatch/SipSenseiWatch.entitlements;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.notschebs.BeWaterMyFriend;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.notschebs.BeWaterMyFriend.watchkitapp;
+			};
+			name = Debug;
+		};
+		A10000000000000000000055 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 18;
+				DEVELOPMENT_TEAM = NWWYFZZWSP;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = SipSensei;
+				MARKETING_VERSION = 1.8;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = SipSenseiWatch/SipSenseiWatch.entitlements;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.notschebs.BeWaterMyFriend;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.notschebs.BeWaterMyFriend.watchkitapp;
+			};
+			name = Release;
+		};
+		A10000000000000000000056 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 18;
+				DEVELOPMENT_TEAM = NWWYFZZWSP;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = SipSensei;
+				MARKETING_VERSION = 1.8;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+				CODE_SIGN_ENTITLEMENTS = SipSenseiWatchWidget/SipSenseiWatchWidget.entitlements;
+				INFOPLIST_FILE = "SipSenseiWatchWidget-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.notschebs.BeWaterMyFriend.watchkitapp.Complications;
+			};
+			name = Debug;
+		};
+		A10000000000000000000057 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 18;
+				DEVELOPMENT_TEAM = NWWYFZZWSP;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = SipSensei;
+				MARKETING_VERSION = 1.8;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+				CODE_SIGN_ENTITLEMENTS = SipSenseiWatchWidget/SipSenseiWatchWidget.entitlements;
+				INFOPLIST_FILE = "SipSenseiWatchWidget-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.notschebs.BeWaterMyFriend.watchkitapp.Complications;
 			};
 			name = Release;
 		};
@@ -686,6 +1030,24 @@
 			buildConfigurations = (
 				A1000000000000000000003D /* Debug */,
 				A1000000000000000000003E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000052 /* Build configuration list for PBXNativeTarget "SipSenseiWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000054 /* Debug */,
+				A10000000000000000000055 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000053 /* Build configuration list for PBXNativeTarget "SipSenseiWatchWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000056 /* Debug */,
+				A10000000000000000000057 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

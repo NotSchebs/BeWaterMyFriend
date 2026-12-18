@@ -81,6 +81,7 @@ enum WidgetBridge {
         guard !isSame(snapshot, WidgetStore.snapshot(in: store)) else { return }
         WidgetStore.save(snapshot, in: store)
         WidgetCenter.shared.reloadAllTimelines()
+        PhoneWatchLink.shared.send(snapshot, defaults: store)
     }
 
     static func isSame(_ a: WidgetSnapshot, _ b: WidgetSnapshot?) -> Bool {
@@ -103,5 +104,7 @@ enum WidgetBridge {
         // Only forgotten once they are safely saved.
         guard (try? context.save()) != nil else { return }
         WidgetStore.removePending(ids: Set(pending.map(\.id)), in: store)
+        // The watch forgets its notes once they're real drinks (WatchSync).
+        PhoneWatchLink.shared.markApplied(pending.map(\.id), defaults: store)
     }
 }

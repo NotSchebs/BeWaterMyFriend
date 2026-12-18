@@ -26,7 +26,11 @@ extension Color {
     /// closure counted as main-actor code, and Swift's runtime check stopped the
     /// app whenever it ran off the main thread (crash found 29 Oct, day replay).
     nonisolated init(light: UIColor, dark: UIColor) {
+        #if os(watchOS)
+        self.init(uiColor: dark)  // the watch is always dark
+        #else
         self.init(uiColor: UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? dark : light })
+        #endif
     }
 }
 

@@ -127,6 +127,16 @@ struct ContentView: View {
                 try? await UIApplication.shared.setAlternateIconName(name)
             }
         }
+        // Apple Watch (1.8): a tap there arrives as a widget note; save it like one.
+        .task {
+            guard !AppEnvironment.isUITest else { return }
+            PhoneWatchLink.shared.start()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: PhoneWatchLink.noteArrived)) { _ in
+            guard !AppEnvironment.isUITest, scenePhase == .active else { return }
+            WidgetBridge.drainPending(context: context)
+            WidgetBridge.publish(context: context)
+        }
         .onChange(of: goalML) {
             guard !AppEnvironment.isUITest else { return }
             DayGoalRecorder.recordToday(context: context)

@@ -151,6 +151,11 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("1.8", [
+            "SipSensei on Apple Watch: today's ring with the drop, and your three starred drinks one tap away, with a short Undo.",
+            "Watch faces: a ring with today's %, a rectangle with the drop, and a corner gauge.",
+            "Drinks logged on the watch are saved by your iPhone, the same way as from a widget.",
+        ]),
         ("1.7", [
             "If Premium ends (a trial or a refund), Premium colours and app icons switch back to the normal ones. Your choice is kept and returns once Premium is back.",
         ]),
