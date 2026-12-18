@@ -35,6 +35,8 @@ struct StatsView: View {
     /// 0 = the current period, -1 the one before … (block 3, 16 Dec 2026).
     @State private var offset = 0
     @State private var showPremium = false
+    /// The dates were tapped: pick any week, month or year (18 Dec 2026).
+    @State private var showPicker = false
     /// The current week or month: the drop's insights only talk about these.
     private var isCurrent: Bool { offset == 0 && period != .year }
     /// Which cards show, stored as text (`StatsLayout`). Empty = the simple default.
@@ -94,8 +96,9 @@ struct StatsView: View {
             if isActive { stats } else { Color.clear }
         }
         // Leaving the tab or the app, or sharing a card, ends editing like Done.
-        .onChange(of: isActive) { finishEditing() }
-        .onChange(of: scenePhase) { _, phase in if phase == .background { finishEditing() } }
+        // Leaving also goes back to the current period (user, 18 Dec 2026).
+        .onChange(of: isActive) { finishEditing(); offset = 0 }
+        .onChange(of: scenePhase) { _, phase in if phase == .background { finishEditing(); offset = 0 } }
         .onChange(of: sharing != nil) { _, open in if open { finishEditing() } }
     }
 
@@ -127,26 +130,53 @@ struct StatsView: View {
                             ForEach(Period.allCases) { Text($0 == .week ? "Week" : $0 == .month ? "Month" : "Year").tag($0) }
                         }
                         .pickerStyle(.segmented)
-                        let earliest = StatsPeriods.earliestOffset(period, firstDay: firstEntry.first.map { boundary.logicalDay(for: $0.timestamp) },
-                                                                   today: today, calendar: boundary.calendar)
+                        let firstDay = firstEntry.first.map { boundary.logicalDay(for: $0.timestamp) }
+                        let earliest = StatsPeriods.earliestOffset(period, firstDay: firstDay, today: today, calendar: boundary.calendar)
                         HStack {
                             Button("Earlier", systemImage: "chevron.left") {
                                 if PremiumAccess.isUnlocked(.stats) { offset -= 1 } else { showPremium = true }
                             }
                             .disabled(offset <= earliest)
-                            // The name is the section header below; here the dates.
-                            Text(data.periodDays.first.flatMap { first in data.periodDays.last.map { (first..<$0) } }?
-                                .formatted(.interval.day().month(.abbreviated).year()) ?? "")
-                                .font(.subheadline.weight(.semibold))
-                                .monospacedDigit()
-                                .frame(maxWidth: .infinity)
+                            // The name is the section header below; here the dates. Tapping them opens the picker.
+                            Button {
+                                if PremiumAccess.isUnlocked(.stats) { showPicker = true } else { showPremium = true }
+                            } label: {
+                                Text(data.periodDays.first.flatMap { first in data.periodDays.last.map { (first..<$0) } }?
+                                    .formatted(.interval.day().month(.abbreviated).year()) ?? "")
+                                    .font(.subheadline.weight(.semibold))
+                                    .monospacedDigit()
+                                    .foregroundStyle(Color.primary)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .labelStyle(.titleOnly)
+                            .accessibilityHint("Pick a period")
+                            .accessibilityIdentifier("statsPeriodDates")
+                            .sheet(isPresented: $showPicker) {
+                                NavigationStack {
+                                    StatsPeriodPicker(span: period, first: firstDay ?? today, today: today,
+                                                      shown: data.periodDays.last ?? today, calendar: boundary.calendar) { day in
+                                        offset = max(StatsPeriods.offset(period, containing: day, today: today,
+                                                                         calendar: boundary.calendar), earliest)
+                                        showPicker = false
+                                    }
+                                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { showPicker = false } } }
+                                }
+                                .presentationDetents([.medium, .large])
+                            }
                             Button("Later", systemImage: "chevron.right") { offset += 1 }
                                 .disabled(offset >= 0)
                         }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.borderless)
                         .padding(.horizontal, 8)
-                        .accessibilityIdentifier("statsPeriodNav")
+                        if offset != 0 {
+                            Button("Back to now", systemImage: "arrow.uturn.forward") { offset = 0 }
+                                .font(.footnote.weight(.semibold))
+                                .buttonStyle(.bordered)
+                                .buttonBorderShape(.capsule)
+                                .tint(Dojo.ink)
+                                .accessibilityIdentifier("statsBackToNow")
+                        }
                         if period == .month && offset == 0 {
                             Picker("Month", selection: $calendarMonth) {
                                 Text("Last 30 days").tag(false)

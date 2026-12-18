@@ -151,6 +151,10 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("0.9", [
+            "Stats: tap the dates to jump to any week, month or year.",
+            "Looking at a past period? \"Back to now\" brings you back. Leaving Stats or the app also returns to now.",
+        ]),
         ("0.8", [
             "With the hat and the forehead plate on, the plate's ends now hang behind the drop.",
             "The Golden Dragon background is softer in dark mode, so the text on it is easier to read.",

@@ -75,6 +75,16 @@ final class StatsBrowseTests: XCTestCase {
         XCTAssertEqual(StatsPeriods.earliestOffset(.week, firstDay: nil, today: today, calendar: calendar), 0)
     }
 
+    func testOffsetOfAPickedDay() {
+        // today is Wed 16 Dec 2026, weeks start on Monday.
+        XCTAssertEqual(StatsPeriods.offset(.week, containing: day(2026, 12, 14), today: today, calendar: calendar), 0)
+        XCTAssertEqual(StatsPeriods.offset(.week, containing: day(2026, 12, 13), today: today, calendar: calendar), -1)
+        XCTAssertEqual(StatsPeriods.offset(.month, containing: day(2026, 11, 30), today: today, calendar: calendar), -1)
+        XCTAssertEqual(StatsPeriods.offset(.month, containing: day(2025, 12, 31), today: today, calendar: calendar), -12)
+        XCTAssertEqual(StatsPeriods.offset(.year, containing: day(2024, 6, 1), today: today, calendar: calendar), -2)
+        XCTAssertEqual(StatsPeriods.offset(.month, containing: day(2027, 1, 5), today: today, calendar: calendar), 0)
+    }
+
     func testMonthlyAveragesOnlyLoggedDays() {
         let points = [
             DayPoint(day: day(2026, 1, 1), ml: 2000, caffeineMg: 100, standardDrinks: 0, goalML: 2000, goalReached: true),

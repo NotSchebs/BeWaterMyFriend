@@ -271,6 +271,28 @@ final class SmokeTests: XCTestCase {
         assertAlive("tapping the Stats charts")
     }
 
+    /// Stats periods (18 Dec 2026): ‹ shows "Back to now", which returns; the dates open the picker;
+    /// leaving the tab goes back to the current period.
+    func testStatsPeriodPickerAndBackToNow() {
+        tab("Stats")
+        let back = app.buttons["statsBackToNow"]
+        XCTAssertFalse(back.exists)
+        app.buttons["Earlier"].firstMatch.tap()
+        XCTAssertTrue(back.waitForExistence(timeout: 3))
+        back.tap()
+        XCTAssertTrue(back.waitForNonExistence(timeout: 3))
+        app.buttons["statsPeriodDates"].tap()
+        XCTAssertTrue(app.navigationBars["Pick a week"].waitForExistence(timeout: 3))
+        app.buttons["Close"].firstMatch.tap()
+        app.buttons["Earlier"].firstMatch.tap()
+        XCTAssertTrue(back.waitForExistence(timeout: 3))
+        tab("History")
+        tab("Stats")
+        XCTAssertTrue(app.buttons["Earlier"].waitForExistence(timeout: 3))
+        XCTAssertFalse(back.exists)
+        assertAlive("picking a Stats period")
+    }
+
     /// Drink colours: choose a preset, make a copy, delete it again.
     func testDrinkColours() {
         openSettings("settingsAppearance")

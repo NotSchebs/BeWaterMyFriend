@@ -44,7 +44,13 @@ extension StatsPeriods {
     /// How far ‹ may go: the period that holds the first drink ever logged (0 without drinks).
     static func earliestOffset(_ span: StatsSpan, firstDay: Date?, today: Date, calendar: Calendar) -> Int {
         guard let firstDay else { return 0 }
-        let steps = calendar.dateComponents([span.component], from: start(span.component, of: firstDay, calendar),
+        return offset(span, containing: firstDay, today: today, calendar: calendar)
+    }
+
+    /// The offset of the week, month or year that holds `day` (the calendar picker, 18 Dec 2026).
+    /// 0 for the current one and for future days.
+    static func offset(_ span: StatsSpan, containing day: Date, today: Date, calendar: Calendar) -> Int {
+        let steps = calendar.dateComponents([span.component], from: start(span.component, of: day, calendar),
                                             to: start(span.component, of: today, calendar)).value(for: span.component) ?? 0
         return -max(steps, 0)
     }
