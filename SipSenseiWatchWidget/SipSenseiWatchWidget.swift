@@ -47,11 +47,13 @@ struct WatchFaceView: View {
             switch family {
             case .accessoryRectangular: WatchBarFace(state: state)
             case .accessoryCorner:
-                Image(systemName: "drop.fill")
-                    .font(.title3)
+                Text(Format.lockRingPercent(state.progress))
+                    .font(.title3.weight(.semibold))
+                    .widgetCurvesContent()
                     .widgetLabel {
-                        Gauge(value: min(state.progress, 1)) { Text(Format.percent(state.progress)) }
-                            .gaugeStyle(.accessoryLinearCapacity)
+                        // A Gauge here draws the whole arc in one colour with only a dot for the value.
+                        ProgressView(value: min(state.progress, 1))
+                            .tint(.blue)
                     }
             default: WatchRingFace(state: state)
             }

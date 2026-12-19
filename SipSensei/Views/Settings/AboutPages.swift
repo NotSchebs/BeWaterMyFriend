@@ -151,6 +151,9 @@ struct AboutCreditsView: View {
 struct AboutWhatsNewView: View {
     /// Newest first. Updated at the end of every batch, with the version number (CLAUDE.md).
     private let versions: [(number: String, items: [LocalizedStringResource])] = [
+        ("1.10", [
+            "The watch face corner shows today's % with a blue arc that fills up as you drink.",
+        ]),
         ("1.9", [
             "The app icon starts on the white belt in dark and tinted mode too.",
         ]),
