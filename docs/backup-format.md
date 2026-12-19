@@ -17,6 +17,8 @@ A backup is one UTF-8 JSON file, made by Settings › Data & Health (manual or a
 
 Dates are ISO 8601 with a time zone, e.g. `2026-12-16T09:30:00Z`. Amounts are always millilitres, whatever unit the app shows.
 
+**Writing from another app (e.g. Android):** fields marked optional may be left out, and fields this app doesn't know are ignored, so a file may carry extra ones (`writtenBy`, say). Dates may have fractions of a second and any offset (`2026-12-16T09:30:00.5+01:00`); SipSensei writes whole seconds in UTC. `nutrientsPer100ml` is required but may be `{}`. `BackupFormatTests` imports such a file, and fails if a field name here and in the code differ.
+
 ## Drink
 
 | Field | Type | Notes |
@@ -29,7 +31,7 @@ Dates are ISO 8601 with a time zone, e.g. `2026-12-16T09:30:00Z`. Amounts are al
 | `hydrationPercent` | number, optional | How much of it counts as water; missing = the category's default. |
 | `powderGrams` | number, optional | For powders and tablets: set means the nutrients are per 100 g of powder, not per 100 ml. |
 | `nutrientsPer100ml` | Nutrients | See below. |
-| `source` | text | `manual`, `preset` or `scan`. |
+| `source` | text | `manual`, `preset` or `scan`. Unknown values are read as `manual`. |
 | `barcode` | text, optional | |
 | `healthSyncID` | UUID text, optional | Ties the drink to its Apple Health samples. |
 | `healthWrittenAt` | date, optional | Set when the drink is already in Apple Health, so importing never writes it twice. |
