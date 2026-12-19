@@ -1,5 +1,5 @@
 """App icons (block 4, 16 Dec 2026; reworked 18 Dec): the default icon (white belt, with iOS dark and
-tinted versions in the old black-band look), one per coloured belt (free, earned; black = the old
+tinted versions, all white belt since 19 Dec), one per coloured belt (free, earned; black = the old
 default with red ends, like a BJJ black belt), two Dan icons, and the Premium light, gold and ink
 icons. Writes SVGs, renders them with Quick Look, compresses them with pngquant (if installed;
 about half the size, no visible banding) and puts each into SipSensei/Assets.xcassets/<Name>.appiconset.
@@ -46,7 +46,7 @@ VARIANTS.update({
                    "band": "#111111", "tails": ["#111111", "#333333"], "seal": "#B8302A"},
 })
 
-# The default icon: a white belt. Its iOS dark and tinted versions keep the old black band (user, 18 Dec).
+# The default icon: a white belt, also in its iOS dark and tinted versions (user, 19 Dec).
 WHITE = {"band": "#F7F7F7", "tails": ["#F7F7F7", "#DCDCDC"], "eyes": "#262626", "bandStroke": "#0A1C40",
          "tailStroke": "#0A1C40", "edgeWidth": 10}
 DARK = {"bg": ["#222833", "#141820", "#07090D"], "waves": "#8FA3C7", "wavesOpacity": 0.05, "shadow": "#000000",
@@ -54,6 +54,9 @@ DARK = {"bg": ["#222833", "#141820", "#07090D"], "waves": "#8FA3C7", "wavesOpaci
 TINTED = {"bg": ["#000000", "#000000", "#000000"], "wavesOpacity": 0.0, "water": ["#D0D0D0", "#A0A0A0"],
           "body": "#FFFFFF", "outline": "#5A5A5A", "shadow": "#000000", "band": "#3A3A3A",
           "tails": ["#8A8A8A", "#6A6A6A"], "seal": "#7A7A7A", "sealText": "#000000"}
+DARK = {**DARK, **WHITE}
+TINTED = {**TINTED, "band": "#E6E6E6", "tails": ["#E6E6E6", "#BDBDBD"], "eyes": "#1A1A1A", "bandStroke": "#5A5A5A",
+          "tailStroke": "#5A5A5A", "edgeWidth": 10}
 
 
 def image(file, appearance=None):
