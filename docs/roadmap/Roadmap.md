@@ -78,7 +78,7 @@ The paid Apple developer account (about CHF 99 a year) is bought only once the p
 ## 6. Android
 
 - For now only the backup format (block 1) is made official, so drinks can move both ways.
-- Building an Android app is decided after the iOS launch.
+- Building an Android app is decided after the iOS launch. The plan (stack, porting order, Wear OS, Premium on both): [Android.md](Android.md).
 
 ## Later or parked
 
