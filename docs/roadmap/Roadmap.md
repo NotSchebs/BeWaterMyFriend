@@ -73,7 +73,7 @@ The paid Apple developer account (about CHF 99 a year) is bought only once the p
 
 - Free. Logging only: ★1–★3 as big buttons first, then all drinks with search, and Undo. Complication A: ring with the drop on the left, today's amount and the next ★ drink on the right.
 - The phone keeps the only database and the only Health writing; the watch sends small notes over WatchConnectivity (plan in Concepts.md §4).
-- Built for the current watchOS and tested in the simulator. The user's Apple Watch SE (2021, likely first generation) probably stops at watchOS 10, so it can't run it; a real watch test comes later.
+- Runs from watchOS 10 (since 1.11, 26 Dec), so any Apple Watch SE, the user's watch, can install it. Tested in the simulator on the current watchOS only; not yet on a real watch or on watchOS 10.
 
 ## 6. Android
 
